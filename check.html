@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+window.__errs = [];
+window.addEventListener('error', function(e){ window.__errs.push('error: ' + (e.message || (e.target && e.target.src) || 'unknown')); }, true);
+window.addEventListener('unhandledrejection', function(e){ window.__errs.push('rejection: ' + String(e.reason)); });
+(function(){ var ce = console.error; console.error = function(){ window.__errs.push('console.error: ' + Array.prototype.map.call(arguments, String).join(' ')); return ce.apply(console, arguments); }; })();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="러블리핏 수선실">
+<title>러블리핏 수선실 · 수선 접수 관리</title>
+<style>
+/* ============ 기본 ============ */
+:root{
+  --bg:#f6f0e6;
+  --bg-2:#efe6d7;
+  --paper:#fffcf6;
+  --paper-2:#fdf8f0;
+  --ink:#243049;
+  --ink-2:#4a5670;
+  --muted:#8a8272;
+  --line:#e7dcc9;
+  --line-2:#f0e7d8;
+  --terra:#c2653f;
+  --terra-d:#a9552f;
+  --terra-soft:#f7e4d8;
+  --navy:#243049;
+  --sage:#4f7a5f;
+  --sage-soft:#e2efe6;
+  --amber:#a97a26;
+  --amber-soft:#f8eed6;
+  --slate:#43628f;
+  --slate-soft:#e2eaf5;
+  --danger:#b4442f;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(36,48,73,.06), 0 6px 18px -10px rgba(36,48,73,.18);
+  --shadow-lg:0 18px 50px -22px rgba(36,48,73,.45);
+  --font:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 520px at 82% -12%, #fdf7ec 0%, rgba(253,247,236,0) 62%),
+    radial-gradient(880px 460px at 6% 8%, #f8efe1 0%, rgba(248,239,225,0) 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  font-size:15px;
+  line-height:1.45;
+  min-height:100vh;
+}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+a{color:var(--terra);text-decoration:none}
+::selection{background:var(--terra-soft)}
+
+/* ============ 헤더 ============ */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,252,246,.9);
+  backdrop-filter:saturate(1.2) blur(10px);
+  -webkit-backdrop-filter:saturate(1.2) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.head-inner{
+  max-width:1180px;margin:0 auto;padding:10px 18px;
+  display:flex;align-items:center;gap:18px;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+  display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(150deg,#fbeade,#f3cdb6);
+  border:1px solid #eed6c3;
+  box-shadow:inset 0 1px 0 #fff9;
+}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-text strong{font-size:17px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text small{font-size:11.5px;color:var(--muted);letter-spacing:-.01em}
+.head-tools{display:flex;align-items:center;gap:10px}
+.tabs.desktop-anchor{margin-left:auto}
+.today-chip{
+  font-size:12.5px;color:var(--ink-2);background:var(--paper);
+  border:1px solid var(--line);border-radius:999px;padding:7px 13px;white-space:nowrap;
+  box-shadow:0 1px 0 #fff inset;
+}
+.today-chip b{color:var(--terra);font-weight:700}
+.today-chip .ds{display:none}
+.tabs{margin-left:auto;display:flex;gap:4px;background:#f2ead9;padding:4px;border-radius:14px;border:1px solid #ecdfc9}
+.tab{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 15px;border-radius:11px;font-size:14px;font-weight:600;
+  color:#6a6355;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap;
+}
+.tab .ti{font-size:15px;line-height:1}
+.tab .tab-count{
+  font-size:11px;font-weight:700;background:#e7dcc6;color:#7b6d54;
+  border-radius:999px;padding:1px 6px;min-width:18px;text-align:center;
+}
+.tab:hover{color:var(--ink)}
+.tab.on{background:var(--paper);color:var(--navy);box-shadow:0 1px 2px rgba(36,48,73,.12);font-weight:800}
+.tab.on .ti{filter:saturate(1.2)}
+.tab.on .tab-count{background:var(--terra);color:#fff}
+
+/* ============ 레이아웃 ============ */
+main{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
+.view-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.view-head h2{font-size:21px;font-weight:850;letter-spacing:-.035em}
+.view-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.view-head .grow{flex:1}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;
+  box-shadow:0 1px 0 #fff inset;transition:.15s;
+}
+.chip .n{font-size:11.5px;font-weight:800;color:#9b8f79}
+.chip:hover{border-color:#dccdb2}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 16px -10px rgba(36,48,73,.8)}
+.chip.on .n{color:#e8d9c5}
+.search{
+  position:relative;flex:1;min-width:210px;
+}
+.search input{
+  width:100%;height:42px;border-radius:12px;border:1px solid var(--line);
+  background:var(--paper);padding:0 14px 0 38px;outline:none;
+  box-shadow:0 1px 0 #fff inset;transition:.15s;
+}
+.search input:focus{border-color:#d9bda4;box-shadow:0 0 0 3px rgba(194,101,63,.13)}
+.search .ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.55}
+.seg{display:inline-flex;background:#f1e8d8;border:1px solid #e9ddc8;border-radius:12px;padding:4px;gap:4px}
+.seg button{padding:7px 13px;border-radius:9px;font-size:13px;font-weight:700;color:#7d7362}
+.seg button.on{background:var(--paper);color:var(--navy);box-shadow:0 1px 2px rgba(36,48,73,.14)}
+
+/* ============ 버튼 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:42px;padding:0 16px;border-radius:12px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  font-size:14px;font-weight:700;letter-spacing:-.01em;
+  box-shadow:0 1px 0 #fff inset;transition:.15s;white-space:nowrap;
+}
+.btn:hover{border-color:#dccdb2;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(180deg,#cb6f47,#bb5c34);border-color:#b1532d;color:#fff;box-shadow:0 6px 16px -10px rgba(185,84,45,.9)}
+.btn.primary:hover{background:linear-gradient(180deg,#d4784e,#c2653f)}
+.btn.navy{background:var(--navy);border-color:#1b2438;color:#fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.danger{color:var(--danger);border-color:#edd4cc;background:#fdf3f0}
+.btn.sm{min-height:34px;padding:0 11px;border-radius:10px;font-size:12.5px;gap:5px}
+.btn.block{width:100%}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--paper);font-size:15px;color:var(--ink-2);
+}
+.icon-btn:hover{background:#fbf4e9}
+.fab{
+  display:none;position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));
+  z-index:55;height:54px;padding:0 20px 0 16px;border-radius:999px;
+  background:linear-gradient(180deg,#cb6f47,#b9582f);color:#fff;font-weight:800;font-size:15px;
+  box-shadow:0 14px 30px -12px rgba(160,70,35,.85), 0 2px 0 #ffffff33 inset;
+  align-items:center;gap:6px;
+}
+
+/* ============ 칸반 ============ */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.kanban .kcol{min-height:390px}
+.kcol{
+  background:linear-gradient(180deg,rgba(241,232,216,.72),rgba(246,240,230,.35));
+  border:1px solid var(--line-2);border-radius:18px;padding:10px 9px 12px;
+  min-height:120px;
+}
+.kcol-head{display:flex;align-items:center;gap:8px;padding:4px 6px 10px}
+.dot{width:9px;height:9px;border-radius:999px;flex:0 0 9px}
+.dot.received{background:var(--slate)}
+.dot.working{background:var(--amber)}
+.dot.done{background:var(--sage)}
+.dot.pickedup{background:#9b9080}
+.kcol-head h3{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.kcol-head .cnt{margin-left:auto;font-size:11.5px;font-weight:800;color:#8b7f6b;background:#fffdf8;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.kstack{display:flex;flex-direction:column;gap:9px}
+
+/* ============ 작업 카드 ============ */
+.job-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:14px;
+  padding:11px 11px 9px;box-shadow:var(--shadow);transition:.15s;position:relative;
+}
+.job-card:hover{border-color:#ddc9ab;transform:translateY(-1px);box-shadow:0 10px 24px -16px rgba(36,48,73,.5)}
+.jc-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.jc-no{font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#a08f74;font-variant-numeric:tabular-nums}
+.flag{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:-.01em}
+.flag.today{background:#fbe3d8;color:#a9502b}
+.flag.late{background:#fae0da;color:#a83c25}
+.flag.soon{background:var(--amber-soft);color:#8d6418}
+.flag.over{background:#efe7da;color:#7a6a50}
+.jc-name{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.jc-item{font-size:11px;font-weight:700;color:#8a7558;background:#f5eddf;border-radius:6px;padding:2px 6px;letter-spacing:-.01em}
+.jc-detail{font-size:12.5px;color:var(--ink-2);margin:5px 0 8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#7d7466;margin-bottom:8px}
+.jc-meta .price{margin-left:auto;font-weight:850;color:var(--ink);font-size:13px;letter-spacing:-.02em}
+.jc-thumb{width:100%;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line-2);margin-bottom:8px;display:block;background:#f3ece1}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:0 0 8px}
+.steps button{
+  font-size:10.5px;font-weight:700;letter-spacing:-.03em;padding:6px 0;border-radius:7px;
+  background:#f4ecdf;color:#8a7d68;border:1px solid transparent;transition:.12s;line-height:1.2;
+}
+.steps button:hover{background:#ece0cd;color:var(--ink)}
+.steps button.on{background:var(--navy);color:#fff;font-weight:800}
+.steps button.on.st-working{background:var(--amber)}
+.steps button.on.st-done{background:var(--sage)}
+.steps button.on.st-pickedup{background:#7d7364}
+.jc-actions{display:flex;gap:4px;border-top:1px dashed var(--line-2);padding-top:8px}
+.jc-actions .btn{flex:1;min-height:32px;padding:0 6px;font-size:11.5px;border-radius:9px;box-shadow:none}
+.jc-actions .btn.msg{color:var(--terra-d);border-color:#eed6c6;background:#fdf2ea;font-weight:800}
+.jc-actions .btn.ico-only{flex:0 0 34px;padding:0}
+.notified{font-size:10.5px;color:var(--sage);font-weight:700}
+
+/* ============ 리스트 뷰 ============ */
+.list-group{margin-bottom:18px}
+.list-group h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#6f6553;margin:0 0 8px;padding-left:2px}
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{
+  display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  box-shadow:0 1px 2px rgba(36,48,73,.04);transition:.15s;
+}
+.row:hover{border-color:#ddc9ab}
+.row .rname{font-weight:800;font-size:14px;letter-spacing:-.02em}
+.row .rmeta{font-size:12px;color:#7d7466;margin-top:2px}
+.row .rprice{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .racts{display:flex;gap:5px}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tip{display:flex;gap:9px;align-items:flex-start;background:rgba(255,252,246,.62);border:1px solid var(--line-2);border-radius:14px;padding:11px 13px}
+.tip .ti{font-size:16px;line-height:1.2;opacity:.9}
+.tip b{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:#5b5446}
+.tip p{margin:2px 0 0;font-size:11.5px;color:#8f8574;line-height:1.45}
+.empty{
+  text-align:center;padding:40px 16px;color:#9a8f7c;font-size:13.5px;
+  border:1.5px dashed var(--line);border-radius:16px;background:rgba(255,252,246,.5);
+}
+.empty .em{font-size:30px;display:block;margin-bottom:8px;opacity:.7}
+
+/* ============ 요약 카드 ============ */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sum{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 15px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.sum::after{content:"";position:absolute;right:-20px;top:-20px;width:74px;height:74px;border-radius:999px;background:var(--terra-soft);opacity:.5}
+.sum .lab{font-size:12px;color:#8c8069;font-weight:700;letter-spacing:-.02em;position:relative}
+.sum .val{font-size:23px;font-weight:850;letter-spacing:-.045em;margin-top:5px;position:relative;font-variant-numeric:tabular-nums}
+.sum .sub{font-size:11.5px;color:#9b9080;margin-top:3px;position:relative}
+.sum.terra .val{color:var(--terra-d)}
+.sum.navy .val{color:var(--navy)}
+.sum.amber .val{color:#9a6c1d}
+
+/* ============ 차트 ============ */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panel-head h3{font-size:14.5px;font-weight:800;letter-spacing:-.03em}
+.panel-head .tot{font-size:12.5px;color:#8b8170;font-weight:700}
+.bar-row{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;margin-bottom:9px}
+.bar-label{font-size:12.5px;color:#6d6455;font-weight:700;letter-spacing:-.02em}
+.bar-track{height:22px;border-radius:7px;background:#f2ebdd;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;transition:width .5s cubic-bezier(.2,.8,.3,1);min-width:0}
+.bar-fill.c1{background:linear-gradient(90deg,#7f9ac7,#5b7bab)}
+.bar-fill.c2{background:linear-gradient(90deg,#8db39a,#5d8a70)}
+.bar-fill.c3{background:linear-gradient(90deg,#d79a7a,#c0704a)}
+.bar-val{font-size:12.5px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel-foot{margin-top:auto;padding-top:11px;border-top:1px dashed var(--line-2);font-size:11.5px;color:#8f8574;display:flex;justify-content:space-between;gap:8px}
+.panel-foot b{color:var(--ink-2);font-weight:800}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-size:11.5px;color:#948974;font-weight:700;padding:0 8px 7px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:middle}
+.tbl td.num{text-align:right;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:-.01em}
+.pill.received{background:var(--slate-soft);color:#3a5a86}
+.pill.working{background:var(--amber-soft);color:#8a5f16}
+.pill.done{background:var(--sage-soft);color:#3d6a4d}
+.pill.pickedup{background:#efe9dd;color:#6f6553}
+.pill.prepaid{background:var(--sage-soft);color:#3d6a4d}
+.pill.pickup{background:var(--terra-soft);color:#a1542f}
+
+/* ============ 고객 ============ */
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}
+.cust{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;
+  box-shadow:var(--shadow);transition:.15s;cursor:pointer;
+}
+.cust:hover{border-color:#ddc9ab;transform:translateY(-1px)}
+.cust-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(150deg,#f6e6d8,#eed3bd);color:#a4613f;font-weight:850;font-size:15px;border:1px solid #eedbca;
+}
+.cust-name{font-size:15px;font-weight:850;letter-spacing:-.03em}
+.cust-phone{font-size:12px;color:#8c8271;font-variant-numeric:tabular-nums;margin-top:1px}
+.cust-stats{display:flex;gap:14px;padding:9px 0;border-top:1px dashed var(--line-2);border-bottom:1px dashed var(--line-2);margin-bottom:9px}
+.cust-stats div{font-size:11px;color:#948974;font-weight:700}
+.cust-stats b{display:block;font-size:14.5px;color:var(--ink);font-weight:850;letter-spacing:-.03em;margin-top:1px}
+.cust-memo{font-size:12px;color:var(--ink-2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cust-memo .k{color:#a2937a;font-weight:800;font-size:11px;margin-right:4px}
+
+/* ============ 설정 ============ */
+.settings-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.card + .card{margin-top:14px}
+.card h3{font-size:15px;font-weight:850;letter-spacing:-.03em;margin-bottom:4px}
+.card .desc{font-size:12.5px;color:#8f8574;margin:0 0 14px}
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+.field > label{display:block;font-size:12px;font-weight:800;color:#7b7161;margin-bottom:6px;letter-spacing:-.01em}
+.input,textarea.input,select.input{
+  width:100%;min-height:43px;border-radius:11px;border:1px solid var(--line);
+  background:#fffdf8;padding:10px 12px;outline:none;transition:.15s;box-shadow:0 1px 0 #fff inset;
+}
+.input:focus{border-color:#d9bda4;box-shadow:0 0 0 3px rgba(194,101,63,.13)}
+textarea.input{min-height:74px;resize:vertical;line-height:1.5}
+.hint{font-size:11.5px;color:#9a9080;margin-top:5px;line-height:1.5}
+.hint code{background:#f4ecdf;border-radius:5px;padding:1px 4px;font-size:11px;color:#8a6d4c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.danger-zone{border:1px dashed #e8cfc4;border-radius:14px;padding:14px;background:#fdf5f1}
+.danger-zone h4{font-size:12.5px;color:#a6512f;font-weight:850;margin:0 0 4px}
+.danger-zone p{font-size:11.5px;color:#96786b;margin:0 0 10px;line-height:1.5}
+.dz-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============ 오버레이/모달 ============ */
+.overlay{
+  position:fixed;inset:0;z-index:100;background:rgba(36,32,26,.42);
+  backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fade .16s ease-out;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet{
+  background:var(--paper);border-radius:20px;width:min(560px,100%);max-height:min(90vh,940px);
+  display:flex;flex-direction:column;box-shadow:var(--shadow-lg);animation:rise .2s ease-out;
+  border:1px solid #fff;
+}
+.sheet.wide{width:min(760px,100%)}
+.sheet-head{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--line-2)}
+.sheet-head h2{font-size:17px;font-weight:850;letter-spacing:-.035em}
+.sheet-head .sub{font-size:11.5px;color:#9a9080;margin:3px 0 0;font-variant-numeric:tabular-nums}
+.sheet-head .icon-btn{margin-left:auto}
+.sheet-body{padding:16px 18px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1}
+.sheet-foot{display:flex;gap:8px;padding:13px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line-2);background:#fffdf8;border-radius:0 0 20px 20px}
+.sheet-foot .btn{flex:1}
+
+/* 세그먼트/픽 */
+.pick-row{display:flex;gap:6px;flex-wrap:wrap}
+.pick{
+  border:1px solid var(--line);background:#fffdf8;border-radius:10px;
+  padding:9px 12px;font-size:12.5px;font-weight:700;color:#7a7060;transition:.12s;
+}
+.pick.on{background:var(--terra);border-color:var(--terra-d);color:#fff;box-shadow:0 6px 14px -10px rgba(194,101,63,.9)}
+.pick:hover:not(.on){border-color:#dccdb2;color:var(--ink)}
+.seg-line{display:flex;gap:6px;background:#f4ecdf;border-radius:12px;padding:4px}
+.seg-line button{flex:1;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:#7d7362;transition:.12s}
+.seg-line button.on{background:#fff;color:var(--navy);font-weight:850;box-shadow:0 1px 3px rgba(36,48,73,.14)}
+
+/* 사진 */
+.photo-box{border:1.5px dashed var(--line);border-radius:13px;padding:8px;background:#fffdf8}
+.photo-pick{display:block;text-align:center;padding:18px 10px;color:#8e8473;font-size:13px;font-weight:700;cursor:pointer}
+.photo-pick small{display:block;font-size:11.5px;font-weight:600;color:#a49a89;margin-top:3px}
+.photo-pick:hover{color:var(--terra)}
+.photo-box img{width:100%;max-height:230px;object-fit:contain;border-radius:9px;background:#f4ecdf;display:block}
+.photo-actions{display:flex;gap:6px;margin-top:8px}
+
+/* 메시지 모달 */
+.msg-note{
+  display:flex;gap:8px;font-size:11.5px;line-height:1.45;color:#8a6b4e;background:var(--amber-soft);
+  border:1px solid #f0e0bf;border-radius:11px;padding:9px 11px;margin-bottom:13px;
+}
+.msg-text{min-height:118px;font-size:13.5px;line-height:1.6}
+.who{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#f7f0e4;border-radius:11px;margin-bottom:12px}
+.who .n{font-weight:850;font-size:13.5px}
+.who .p{font-size:12px;color:#8f8574;font-variant-numeric:tabular-nums}
+
+/* ============ 접수증(pdf/print) ============ */
+.paper{
+  background:#fff;width:100%;max-width:520px;margin:0 auto;padding:20px 24px;
+  border-radius:6px;border:1px solid #eee6d8;box-shadow:0 10px 30px -18px rgba(0,0,0,.4);
+  color:#1d1d1d;
+}
+.paper-wrap{padding:16px;background:#f1ead9;border-radius:12px}
+.rc-shop{display:flex;align-items:center;gap:9px;border-bottom:2px solid #243049;padding-bottom:8px;margin-bottom:10px}
+.rc-shop .mk{width:30px;height:30px;border-radius:9px;background:#f7e4d8;display:grid;place-items:center;font-size:15px}
+.rc-shop .nm{font-weight:800;font-size:16px;letter-spacing:-.03em}
+.rc-shop .tel{margin-left:auto;font-size:11.5px;color:#555;font-variant-numeric:tabular-nums}
+.rc-title{text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.22em;color:#444;margin:0 0 10px}
+.rc-row{display:flex;gap:10px;padding:4.5px 0;border-bottom:1px dotted #e2dbcd;font-size:12.5px}
+.rc-row .k{width:78px;flex:0 0 78px;color:#6d6d6d;font-weight:700}
+.rc-row .v{flex:1;font-weight:700;white-space:pre-wrap;word-break:break-word}
+.rc-row .v.big{font-size:14px}
+.rc-price{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:2px solid #243049}
+.rc-price .k{font-size:12px;color:#666;font-weight:700}
+.rc-price .v{font-size:20px;font-weight:850;letter-spacing:-.03em}
+.tag-paper{max-width:360px;border:2px dashed #cfc3ad;border-radius:8px}
+.tag-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #333;padding-bottom:6px;font-size:11px}
+.tag-top b{font-size:12.5px;letter-spacing:-.02em}
+.tag-top span{font-variant-numeric:tabular-nums;font-weight:700;color:#444}
+.tag-name{font-size:22px;font-weight:850;letter-spacing:-.04em;margin:9px 0 2px;display:flex;align-items:baseline;gap:6px}
+.tag-name small{font-size:11px;font-weight:600;color:#777;letter-spacing:0}
+.tag-row{font-size:12.5px;color:#333;margin-top:3px;font-weight:600}
+.tag-price{font-size:17px;font-weight:850;margin-top:8px;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:baseline}
+.tag-price span{font-size:11px;font-weight:700;color:#777;letter-spacing:0}
+.tag-memo{font-size:10.5px;color:#555;margin-top:6px;border-top:1px dotted #ccc;padding-top:5px;line-height:1.4}
+.barcode{display:flex;align-items:flex-end;gap:0;height:40px;margin:12px 0 3px;justify-content:center}
+.barcode i{display:block;background:#111;height:100%;margin-right:1.5px}
+.barcode .guard{width:3px;background:#111;margin-right:5px}
+.bc-num{text-align:center;font-size:12px;letter-spacing:.28em;font-variant-numeric:tabular-nums;color:#333;font-weight:700}
+.rc-foot{margin-top:10px;padding-top:8px;border-top:1px dashed #ddd5c6;font-size:10.5px;color:#777;line-height:1.55;white-space:pre-wrap}
+.rc-note{margin-top:10px;font-size:10.5px;color:#999;text-align:center}
+
+/* 인쇄 전용 */
+.print-root{display:none}
+.print-doc{padding:0}
+.pd-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:12px}
+.pd-head b{font-size:16px}
+.pd-head span{font-size:11px;color:#555}
+.pd-table{width:100%;border-collapse:collapse;font-size:11px}
+.pd-table th{border-bottom:1px solid #333;border-top:1px solid #333;padding:6px 5px;text-align:left;background:#f7f7f7}
+.pd-table td{border-bottom:1px solid #ddd;padding:5px}
+.pd-foot{margin-top:12px;font-size:10.5px;color:#555}
+
+/* 토스트 */
+#toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{
+  background:rgba(36,48,73,.95);color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.6);animation:rise .18s ease-out;max-width:90vw;text-align:center;
+}
+.toast.ok{background:rgba(63,110,81,.96)}
+.toast.warn{background:rgba(170,80,45,.96)}
+
+/* ============ 실시간 동기화 · 잠금 ============ */
+.sync-badge{
+  display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:-.01em;
+  border-radius:999px;padding:3px 9px;border:1px solid transparent;vertical-align:2px;margin-left:7px;white-space:nowrap;
+}
+.sync-badge::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor;flex:0 0 6px}
+.sync-badge.off{background:#f1e9da;color:#8d8168;border-color:#e7dcc8}
+.sync-badge.connecting{background:var(--amber-soft);color:#8d6418;border-color:#f0e0bf}
+.sync-badge.online{background:var(--sage-soft);color:#3d6a4d;border-color:#cfe4d6}
+.sync-badge.offline{background:#eee7db;color:#7a6a50;border-color:#e2d8c6}
+.sync-badge.error{background:#fae0da;color:#a83c25;border-color:#f0cdc4}
+.sync-state{margin:10px 0 0;padding:10px 12px;border-radius:11px;background:#f8f1e5;border:1px solid #eee0cb;font-size:12px;color:#7a6c56;line-height:1.6}
+.sync-state b{color:var(--ink-2)}
+.sync-help{font-size:11.5px;color:#8f8574;line-height:1.62}
+.sync-help ol{margin:6px 0 0;padding-left:18px}
+.sync-help li{margin-bottom:3px}
+.sync-help code{background:#f4ecdf;border-radius:5px;padding:1px 4px;font-size:11px;color:#8a6d4c;word-break:break-all}
+details.sync-guide{border:1px solid var(--line-2);border-radius:12px;margin-top:13px;background:#fffdf8;overflow:hidden}
+details.sync-guide summary{cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:800;color:#6f6553;list-style:none}
+details.sync-guide summary::-webkit-details-marker{display:none}
+details.sync-guide summary::before{content:"📖 ";opacity:.85}
+details.sync-guide[open] summary{border-bottom:1px solid var(--line-2)}
+details.sync-guide .inner{padding:11px 13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+
+/* 잠금 화면 */
+.lock{
+  position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:
+    radial-gradient(760px 460px at 50% -12%, #fdf6ea 0%, rgba(253,246,234,0) 62%),
+    var(--bg);
+  padding:24px;text-align:center;
+}
+.lock .lk-mark{
+  width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(150deg,#fbeade,#f3cdb6);border:1px solid #eed6c3;
+  box-shadow:0 12px 30px -18px rgba(160,70,35,.7), inset 0 1px 0 #fff9;
+}
+.lock h2{font-size:19px;font-weight:850;letter-spacing:-.035em}
+.lock p{margin:0;font-size:12.5px;color:#8f8574}
+.lock-dots{display:flex;gap:12px;margin:2px 0 0}
+.lock-dots i{width:14px;height:14px;border-radius:999px;background:#e8dcc9;border:1px solid #dccdb2;transition:.14s}
+.lock-dots i.on{background:var(--terra);border-color:var(--terra-d);transform:scale(1.1)}
+.lock-pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;margin-top:4px}
+.lock-pad button{
+  height:60px;border-radius:16px;background:var(--paper);border:1px solid var(--line);
+  font-size:21px;font-weight:800;color:var(--ink);box-shadow:var(--shadow);transition:.12s;
+}
+.lock-pad button:active{transform:scale(.95);background:#f7efe2}
+.lock-pad button:focus{outline:none}
+.lock-pad button:focus-visible{outline:3px solid #e2bda4;outline-offset:2px}
+.lock-pad button.act{font-size:13.5px;font-weight:800;color:#7a6a50}
+.lock-msg{min-height:19px;font-size:12.5px;font-weight:700;color:var(--danger)}
+.shake{animation:shake .34s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* ============ 반응형 ============ */
+@media (max-width:1020px){
+  .settings-grid{grid-template-columns:1fr}
+  .panels{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  body{padding-bottom:calc(80px + env(safe-area-inset-bottom));font-size:15px}
+  .app-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fffcf6}
+  .head-inner{padding:9px 14px;gap:10px}
+  .brand-mark{width:38px;height:38px;flex-basis:38px;border-radius:12px;font-size:19px}
+  .brand-text strong{font-size:16px}
+  .brand-text small{font-size:10.5px}
+  .head-new{display:none}
+  .today-chip{display:inline-flex;align-items:center;padding:6px 11px;font-size:11.5px;background:#fff8ee}
+  .today-chip .dl{display:none}
+  .today-chip .ds{display:inline}
+  .head-tools{margin-left:auto}
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:rgba(255,252,246,.97);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);border-radius:0;
+    box-shadow:0 -6px 22px -18px rgba(36,48,73,.6);
+  }
+  .tab{flex-direction:column;gap:3px;padding:7px 2px;border-radius:12px;font-size:10.5px;font-weight:700;min-height:50px;justify-content:center}
+  .tab .ti{font-size:19px}
+  .tab .tab-count{position:absolute;top:4px;margin-left:22px;font-size:9.5px;padding:0 5px;min-width:16px}
+  .tab{position:relative}
+  .tab.on{background:var(--terra-soft);color:var(--terra-d);box-shadow:none;font-weight:800}
+  .tab.on .tab-count{background:var(--terra);color:#fff}
+  .fab{display:inline-flex}
+  body[data-tab="settings"] .fab{display:none}
+  main{padding:14px 12px 30px}
+  .view-head h2{font-size:19px}
+  .summary{grid-template-columns:1fr 1fr;gap:9px}
+  .sum{padding:12px}
+  .sum .val{font-size:20px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
+  .kanban{
+    display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:11px;
+    padding:2px 2px 12px;margin:0 -12px;padding-left:12px;padding-right:12px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .kanban::-webkit-scrollbar{display:none}
+  .kcol{flex:0 0 84%;scroll-snap-align:start}
+  .kanban .kcol{min-height:0}
+  .tips{display:none}
+  .job-card{padding:12px}
+  .jc-actions .btn{min-height:44px;font-size:12.5px}
+  .jc-actions .btn.ico-only{flex:0 0 44px}
+  .steps button{padding:13px 0;font-size:11.5px}
+  .row{
+    grid-template-columns:1fr auto;gap:6px 10px;padding:12px 13px;
+    grid-template-areas:"no price" "main main" "acts acts";
+  }
+  .row > div:nth-child(1){grid-area:no;min-width:0 !important}
+  .row > div:nth-child(2){grid-area:main}
+  .row .rprice{grid-area:price;justify-self:end;font-size:15px}
+  .row .racts{grid-area:acts;justify-self:end}
+  .cust-grid{grid-template-columns:1fr}
+  .overlay{padding:0;align-items:flex-end}
+  .sheet{width:100%;max-height:93vh;border-radius:20px 20px 0 0;animation:sheetUp .24s cubic-bezier(.2,.85,.3,1)}
+  .sheet-foot{border-radius:0}
+  .two{grid-template-columns:1fr}
+  .toast{bottom:96px}
+  .bar-row{grid-template-columns:66px 1fr auto;gap:8px}
+  .paper-wrap{padding:10px}
+  .paper{padding:18px 16px}
+  .paper-wrap{padding:8px;background:transparent}
+  .rc-row .k{width:66px;flex-basis:66px;font-size:11.5px}
+  .lock-pad{grid-template-columns:repeat(3,66px);gap:9px}
+  .lock-pad button{height:56px;font-size:20px}
+  .sync-badge{font-size:10.5px;padding:3px 8px}
+}
+@media print{
+  html,body{background:#fff!important;padding:0!important;margin:0!important}
+  .app-header,.tabs,main,.fab,#modalRoot,#toastRoot{display:none!important}
+  .print-root{display:block!important}
+  .print-root .paper{box-shadow:none;border:0;max-width:130mm;margin:0 auto;padding:0}
+  .print-root .tag-paper{max-width:95mm;border:1.5px dashed #777;padding:4mm}
+  .print-root .paper-wrap{background:#fff;padding:0}
+  .print-root .rc-note{display:none}
+  @page{margin:12mm}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🧵</span>
+      <span class="brand-text">
+        <strong id="brandName">러블리핏 수선실</strong>
+        <small id="brandSub">수선 접수 · 작업 관리</small>
+      </span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="주요 화면">
+      <button class="tab on" data-tab="jobs" role="tab"><span class="ti">📋</span><span class="tl">접수·작업</span><span class="tab-count" id="tabCountJobs">0</span></button>
+      <button class="tab" data-tab="sales" role="tab"><span class="ti">💰</span><span class="tl">매출</span></button>
+      <button class="tab" data-tab="customers" role="tab"><span class="ti">👥</span><span class="tl">단골</span></button>
+      <button class="tab" data-tab="settings" role="tab"><span class="ti">⚙️</span><span class="tl">설정</span></button>
+    </nav>
+    <div class="head-tools">
+      <span class="today-chip" id="todayChip"></span>
+      <button class="btn primary sm head-new" data-act="new" id="headNew">＋ 새 접수</button>
+    </div>
+  </div>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<button class="fab" data-act="new" id="fabNew">＋ 새 접수</button>
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+<div id="printRoot" class="print-root"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   러블리핏 수선실 — 수선 접수·작업·매출 관리 (단일 HTML 파일)
+   · Firebase를 연결하지 않으면 예전처럼 이 브라우저(localStorage)에만 저장됩니다.
+   · Firebase를 연결하면 두 폰(아내분 아이폰 · 내 폰)이 같은 데이터를 실시간으로 함께 씁니다.
+   ===================================================================== */
+
+/* =====================================================================
+   ▼▼▼  FIREBASE 설정  ────────────────────────────────────────────────
+   아래 FIREBASE_CONFIG 에 firebaseConfig 를 넣으면 앱을 열 때 바로 연결됩니다.
+   (앱의 [설정] 탭 → ☁️ 실시간 동기화 에서 붙여넣어도 같은 곳에 저장됩니다.)
+   null 이면 로컬 모드로만 동작합니다.
+
+   const FIREBASE_CONFIG = {
+     apiKey: "AIza...",
+     authDomain: "my-shop.firebaseapp.com",
+     databaseURL: "https://my-shop-default-rtdb.asia-southeast1.firebasedatabase.app",
+     projectId: "my-shop",
+     storageBucket: "my-shop.appspot.com",
+     messagingSenderId: "000000000000",
+     appId: "1:000000000000:web:abcdef"
+   };
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBkq5xmLsTpojjqPjX5dUQw1jT3MR5fLAM",
+  authDomain: "lovelyfit-501ae.firebaseapp.com",
+  databaseURL: "https://lovelyfit-501ae-default-rtdb.firebaseio.com",
+  projectId: "lovelyfit-501ae",
+  storageBucket: "lovelyfit-501ae.firebasestorage.app",
+  messagingSenderId: "874021778680",
+  appId: "1:874021778680:web:8b8d56183584f3cf85f70d",
+  measurementId: "G-4FVQC2S3FY"
+};
+
+/* 두 폰이 같은 매장 데이터를 보려면 이 키를 같게 쓰면 됩니다. */
+const FIREBASE_SHOP_KEY = "lovelyfit-main";
+/* ▲▲▲  FIREBASE 설정 끝  ─────────────────────────────────────────── */
+
+/* ---------------- 상수 ---------------- */
+const STORE_KEY = "lovelyfit.data.v1";
+const ITEMS = ["바지 기장","자켓/코트","원피스/스커트","교복/체육복","지퍼/단추","리폼/기타"];
+const STATUSES = [
+  { id:"received", label:"접수",      cls:"received" },
+  { id:"working",  label:"작업중",    cls:"working"  },
+  { id:"done",     label:"수선완료",  cls:"done"     },
+  { id:"pickedup", label:"픽업완료",  cls:"pickedup" }
+];
+const ST_LABEL = Object.fromEntries(STATUSES.map(s=>[s.id,s.label]));
+const PAY_STATUS = { prepaid:"선불완료", pickup:"픽업시결제" };
+const PAY_METHODS = { card:"카드", cash:"현금", transfer:"계좌이체" };
+const DEFAULT_SETTINGS = {
+  shopName: "러블리핏 수선실",
+  shopPhone: "",
+  receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
+  smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)"
+};
+
+/* =====================================================================
+   실시간 동기화 (Firebase Realtime Database) · 매장 PIN
+   ─────────────────────────────────────────────────────────────────────
+   구조:  shops/{매장데이터키}/jobs/{접수id}   ← 접수 1건당 1개 노드 (동시 편집 안전)
+          shops/{매장데이터키}/settings       ← 가게 정보·문구
+   접수는 id 단위로 올리고 지우므로, 두 사람이 서로 다른 접수를 동시에
+   고쳐도 상대 것을 덮어쓰지 않습니다.
+   ===================================================================== */
+const SYNC_KEY  = "lovelyfit.sync.v1";   // 이 기기에 저장되는 연결 설정
+const PIN_KEY   = "lovelyfit.pin.v1";    // 이 기기에 저장되는 매장 PIN
+const SDK_URLS = [
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
+];
+const SYNC_LABEL = { off:"미연결", connecting:"연결 중…", online:"실시간 연결됨", offline:"오프라인", error:"연결 오류" };
+
+const sync = {
+  config: null,
+  shopKey: FIREBASE_SHOP_KEY,
+  app: null,
+  db: null,
+  status: "off",          // off | connecting | online | offline | error
+  message: "",
+  lastSync: "",
+  cloudEmpty: null,       // true = 클라우드는 비어 있고 이 폰에만 데이터가 있음
+  initialJobs: false,
+  initialSettings: false,
+  canWrite: false,
+  connected: false,      // .info/connected 값 (소켓이 살아 있는지)
+  sdkReady: false,
+  sdkLoading: null,
+  pushed: { jobs: new Map(), settings: "" }
+};
+let syncMode = "json";   // json | fields
+let syncDraft = null;    // 입력 중인 설정 (모드 전환해도 내용 유지)
+let pushTimer = null;
+
+const pin = { enabled:false, code:"" };
+let lockEntry = "";
+let unlocked = false;      // 이번에 연 화면에서 PIN을 풀었는지 (새로고침하면 다시 묻습니다)
+
+/* ---------------- 동기화 유틸 ---------------- */
+const sanitizeKey = k => (String(k==null?"":k).trim().replace(/[.#$/\[\]]/g,"-") || "main");
+function basePath(){ return "shops/" + sanitizeKey(sync.shopKey); }
+
+function canonical(v){
+  if(v===null || typeof v !== "object") return v;
+  if(Array.isArray(v)) return v.map(canonical);
+  const out = {};
+  Object.keys(v).sort().forEach(k=>{ out[k] = canonical(v[k]); });
+  return out;
+}
+const stableJson = v => JSON.stringify(canonical(v));
+function jobsFingerprint(list){
+  return (list||[]).map(j=>String(j && j.id) + "=" + stableJson(j)).sort().join("\n");
+}
+function mergeJobLists(primary, secondary){
+  const map = new Map();
+  (primary||[]).forEach(j=>{ if(j && j.id) map.set(j.id, j); });
+  (secondary||[]).forEach(j=>{ if(j && j.id && !map.has(j.id)) map.set(j.id, j); });
+  return Array.from(map.values());
+}
+
+function loadSyncPrefs(){
+  try{
+    const raw = localStorage.getItem(SYNC_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && p.config && p.config.databaseURL) sync.config = p.config;
+      if(p && p.shopKey) sync.shopKey = sanitizeKey(p.shopKey);
+    }
+  }catch(e){ console.warn("동기화 설정을 읽지 못했습니다", e); }
+  if(!sync.config && FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL){
+    sync.config = Object.assign({}, FIREBASE_CONFIG);
+  }
+}
+function saveSyncPrefs(){
+  try{ localStorage.setItem(SYNC_KEY, JSON.stringify({ config: sync.config, shopKey: sync.shopKey })); }
+  catch(e){ console.warn("동기화 설정을 저장하지 못했습니다", e); }
+}
+
+function syncStatusCls(){
+  return sync.status==="online" ? "online" : sync.status==="error" ? "error"
+       : sync.status==="offline" ? "offline" : sync.status==="connecting" ? "connecting" : "off";
+}
+function syncStatusLabel(){ return SYNC_LABEL[sync.status] || "미연결"; }
+function setSyncStatus(status, message){
+  sync.status = status;
+  if(message !== undefined) sync.message = message;
+  updateSyncBadge();
+}
+function updateSyncBadge(){
+  if(!document.body) return;
+  $$(".sync-badge").forEach(b=>{
+    b.className = "sync-badge " + syncStatusCls();
+    b.textContent = syncStatusLabel();
+  });
+  const st = $("#syncState");
+  if(st) st.innerHTML = syncStateHTML();
+}
+function syncStateHTML(){
+  const cfg = sync.config;
+  const lines = [];
+  if(!cfg || !cfg.databaseURL){
+    lines.push("이 기기에만 저장하는 <b>로컬 모드</b>로 동작 중입니다. 아래 설정을 넣고 <b>저장 후 연결</b>을 누르면 두 폰이 같은 데이터를 함께 봅니다.");
+    return lines.map(l=>"<div>"+l+"</div>").join("");
+  }
+  lines.push("프로젝트 <b>" + esc(cfg.projectId || cfg.databaseURL) + "</b> · 매장 데이터 키 <b>" + esc(sync.shopKey) + "</b>");
+  if(sync.status==="online"){
+    lines.push("접수 <b>" + state.jobs.length + "건</b>을 클라우드와 실시간으로 맞추는 중입니다." + (sync.lastSync ? " (마지막 수신 " + esc(sync.lastSync) + ")" : ""));
+    if(sync.cloudEmpty) lines.push("☁️ 클라우드가 아직 비어 있습니다. 아래 <b>이 폰 데이터를 클라우드로 올리기</b>를 한 번 눌러 주세요.");
+  }
+  else if(sync.status==="offline") lines.push("인터넷이 끊겨 있습니다. 지금 한 작업은 이 기기에 저장되고, 연결되면 자동으로 클라우드에 올라갑니다.");
+  else if(sync.status==="error") lines.push("연결하지 못했습니다. " + esc(sync.message || "설정값과 데이터베이스 규칙을 확인해 주세요."));
+  else if(sync.status==="connecting") lines.push("Firebase에 연결하는 중입니다…");
+  else lines.push("저장된 설정이 있습니다. <b>저장 후 연결</b>을 눌러 연결하세요.");
+  return lines.map(l=>"<div>"+l+"</div>").join("");
+}
+
+/* ---------------- Firebase SDK / 연결 ---------------- */
+function loadScriptOnce(src){
+  return new Promise((resolve, reject)=>{
+    const exist = Array.from(document.scripts).find(s=>s.src===src);
+    if(exist){ if(exist.dataset.loaded==="1") resolve(true); else { exist.addEventListener("load", ()=>resolve(true)); exist.addEventListener("error", ()=>reject(new Error("Firebase SDK 로드 실패"))); } return; }
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ()=>{ s.dataset.loaded="1"; resolve(true); };
+    s.onerror = ()=>reject(new Error("Firebase SDK를 불러오지 못했습니다 (인터넷 연결을 확인해 주세요)"));
+    document.head.appendChild(s);
+  });
+}
+function ensureFirebaseSDK(){
+  if(typeof firebase !== "undefined"){ sync.sdkReady = true; return Promise.resolve(true); }
+  if(sync.sdkLoading) return sync.sdkLoading;
+  sync.sdkLoading = SDK_URLS.reduce((p, src)=>p.then(()=>loadScriptOnce(src)), Promise.resolve())
+    .then(()=>{ sync.sdkReady = typeof firebase !== "undefined"; sync.sdkLoading = null; return sync.sdkReady; })
+    .catch(err=>{ sync.sdkLoading = null; throw err; });
+  return sync.sdkLoading;
+}
+function dropSyncApp(exceptName){
+  return Promise.all(firebase.apps
+    .filter(a=>a.name==="lovelyfitApp" || (exceptName && a.name===exceptName))
+    .map(a=>Promise.resolve(a.delete()).catch(()=>{})));
+}
+/* 연결이 안 되는 주소에서 영원히 기다리지 않도록 시간 제한을 둔다. */
+function withTimeout(promise, ms, label){
+  return new Promise((resolve, reject)=>{
+    let done = false;
+    const t = setTimeout(()=>{
+      if(done) return;
+      done = true;
+      reject(new Error((label || "데이터베이스 응답") + "이(가) 없습니다. databaseURL과 데이터베이스 규칙을 확인해 주세요"));
+    }, ms);
+    Promise.resolve(promise).then(
+      v=>{ if(!done){ done = true; clearTimeout(t); resolve(v); } },
+      e=>{ if(!done){ done = true; clearTimeout(t); reject(e); } }
+    );
+  });
+}
+
+async function connectSync(){
+  if(!sync.config || !sync.config.databaseURL){
+    setSyncStatus("off");
+    return { ok:false, error:"databaseURL이 없습니다" };
+  }
+  setSyncStatus("connecting");
+  try{
+    const ready = await ensureFirebaseSDK();
+    if(!ready) throw new Error("Firebase SDK를 불러오지 못했습니다");
+    let app = firebase.apps.find(a=>a.name==="lovelyfitApp");
+    if(app){
+      const cur = app.options || {};
+      const same = ["apiKey","databaseURL","projectId","appId"].every(k=>String(cur[k]||"")===String(sync.config[k]||""));
+      if(!same){ await dropSyncApp(); app = null; }
+    }
+    if(!app) app = firebase.initializeApp(sync.config, "lovelyfitApp");
+    sync.app = app;
+    sync.db = firebase.database(app);
+    sync.pushed = { jobs:new Map(), settings:"" };
+    sync.initialJobs = false;
+    sync.initialSettings = false;
+    sync.canWrite = false;
+    sync.cloudEmpty = null;
+    attachSyncListeners();
+    // 권한·주소 확인 (규칙에서 막혔거나 주소가 틀리면 여기서 알려 준다)
+    await withTimeout(sync.db.ref(basePath() + "/jobs").limitToFirst(1).once("value"), 9000, "데이터베이스 응답");
+    return { ok:true };
+  }catch(err){
+    const msg = (err && err.message) ? err.message : String(err);
+    setSyncStatus("error", msg);
+    return { ok:false, error: msg };
+  }
+}
+
+function attachSyncListeners(){
+  const db = sync.db;
+  if(!db) return;
+  db.ref(".info/connected").on("value", snap=>{
+    sync.connected = snap.val() === true;
+    if(sync.connected){
+      if(sync.status !== "error") setSyncStatus(sync.initialJobs ? "online" : "connecting");
+      sync.lastSync = fmtDateTime(new Date().toISOString());
+      updateSyncBadge();
+    }else if(sync.status !== "error"){
+      setSyncStatus("offline");
+    }
+  }, err=>setSyncStatus("error", err.message));
+  db.ref(basePath() + "/jobs").on("value", handleRemoteJobs, err=>setSyncStatus("error", "접수 읽기 실패: " + err.message));
+  db.ref(basePath() + "/settings").on("value", handleRemoteSettings, err=>setSyncStatus("error", "설정 읽기 실패: " + err.message));
+}
+
+/* ---------------- 클라우드 → 이 기기 ---------------- */
+function normalizeRemoteJob(raw, key){
+  const j = Object.assign({}, raw);
+  j.id = j.id || key;
+  if(!j.customer || typeof j.customer !== "object") j.customer = { name:"", phone:"" };
+  j.statusHistory = Array.isArray(j.statusHistory) ? j.statusHistory : [];
+  return j;
+}
+function handleRemoteJobs(snap){
+  const val = snap.val();
+  let remote = [];
+  if(val && typeof val === "object"){
+    remote = Object.keys(val).map(k=>normalizeRemoteJob(val[k] || {}, k)).filter(j=>j.id);
+  }
+  if(!sync.initialJobs){
+    sync.initialJobs = true;
+    sync.canWrite = true;
+    sync.cloudEmpty = remote.length === 0;
+    const remoteIds = new Set(remote.map(j=>j.id));
+    const localOnly = state.jobs.filter(j=>!remoteIds.has(j.id));
+    if(remote.length){
+      state.jobs = mergeJobLists(remote, state.jobs);
+      persistLocal();
+    }
+    sync.pushed.jobs = new Map(state.jobs.map(j=>[j.id, stableJson(j)]));
+    maybeGoOnline();
+    if(remote.length) toast("클라우드 접수 " + remote.length + "건을 이 기기와 맞췄습니다", "ok");
+    renderRemote();
+    if(remote.length && localOnly.length){
+      localOnly.forEach(j=>pushJobToCloud(j));
+      toast("이 기기에만 있던 접수 " + localOnly.length + "건도 클라우드에 올렸습니다", "ok");
+    }
+    return;
+  }
+  if(jobsFingerprint(remote) === jobsFingerprint(state.jobs)){ updateSyncBadge(); return; }
+  state.jobs = remote;
+  sync.cloudEmpty = remote.length === 0;
+  sync.pushed.jobs = new Map(remote.map(j=>[j.id, stableJson(j)]));
+  persistLocal();
+  sync.lastSync = fmtDateTime(new Date().toISOString());
+  renderRemote();
+  maybeGoOnline();
+}
+/* 첫 접수 수신과 소켓 연결 순서가 엇갈려도 배지가 '연결 중…'에 머물지 않도록 */
+function maybeGoOnline(){
+  if(sync.status === "error") return;
+  if(sync.connected && sync.initialJobs) setSyncStatus("online");
+}
+function handleRemoteSettings(snap){
+  const val = snap.val();
+  const next = (val && typeof val === "object") ? Object.assign({}, DEFAULT_SETTINGS, val) : null;
+  if(!sync.initialSettings){
+    sync.initialSettings = true;
+    if(next){
+      state.settings = next;
+      sync.pushed.settings = stableJson(next);
+      persistLocal();
+      renderRemoteSettings();
+    }else{
+      sync.pushed.settings = "";   // 클라우드에 없음 → 올리기 버튼/설정 변경 시 업로드
+    }
+    return;
+  }
+  if(!next) return;
+  if(stableJson(next) === stableJson(state.settings)) return;
+  state.settings = next;
+  sync.pushed.settings = stableJson(next);
+  persistLocal();
+  renderRemoteSettings();
+}
+function renderRemote(){
+  updateHeader();
+  if(tab === "jobs") renderJobBody();
+  else if(tab === "sales" || tab === "customers") render();
+  updateSyncBadge();
+}
+function renderRemoteSettings(){
+  updateHeader();
+  if(tab !== "settings") return;
+  const a = document.activeElement;
+  if(a && a.matches && a.matches("[data-set], #syncConfigText, #syncKeyInput, #syncDatabaseURL, #syncApiKey, #syncAuthDomain, #syncProjectId, #syncAppId, #syncStorageBucket")) return;
+  render();
+}
+
+/* ---------------- 이 기기 → 클라우드 ---------------- */
+function schedulePush(){
+  if(!sync.canWrite) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(syncPush, 320);
+}
+function pushJobToCloud(j){
+  if(!sync.db || !j || !j.id) return;
+  const json = stableJson(j);
+  sync.pushed.jobs.set(j.id, json);
+  sync.db.ref(basePath() + "/jobs/" + j.id).set(canonical(j))
+    .catch(err=>{ sync.pushed.jobs.delete(j.id); setSyncStatus("error", "접수 저장 실패: " + err.message); });
+}
+function syncPush(){
+  if(!sync.db || !sync.canWrite) return;
+  const jobsRef = sync.db.ref(basePath() + "/jobs");
+  const cur = new Map(state.jobs.map(j=>[j.id, stableJson(j)]));
+  let pushed = false;
+  cur.forEach((json, id)=>{
+    if(sync.pushed.jobs.get(id) === json) return;
+    sync.pushed.jobs.set(id, json);
+    const job = state.jobs.find(j=>j.id===id);
+    if(!job) return;
+    pushed = true;
+    jobsRef.child(id).set(canonical(job))
+      .catch(err=>{ sync.pushed.jobs.delete(id); setSyncStatus("error", "접수 저장 실패: " + err.message); });
+  });
+  Array.from(sync.pushed.jobs.keys()).forEach(id=>{
+    if(cur.has(id)) return;
+    sync.pushed.jobs.delete(id);
+    pushed = true;
+    jobsRef.child(id).remove().catch(err=>setSyncStatus("error", "접수 삭제 실패: " + err.message));
+  });
+  const sJson = stableJson(state.settings);
+  if(sync.initialSettings && sync.pushed.settings !== sJson){
+    sync.pushed.settings = sJson;
+    pushed = true;
+    sync.db.ref(basePath() + "/settings").set(canonical(state.settings))
+      .catch(err=>{ sync.pushed.settings = ""; setSyncStatus("error", "설정 저장 실패: " + err.message); });
+  }
+  if(pushed) sync.cloudEmpty = false;
+  updateSyncBadge();
+}
+
+/* firebaseConfig 텍스트 → 객체 (콘솔에서 복사한 JS 블록도 허용) */
+function parseConfigText(text){
+  let s = String(text||"").trim();
+  if(!s) throw new Error("empty");
+  s = s.replace(/^\s*(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*/, "");
+  s = s.replace(/;+\s*$/, "");
+  s = s.replace(/\/\*[\s\S]*?\*\//g, "");
+  s = s.replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
+  s = s.trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if(a === -1 || b === -1 || b < a) throw new Error("braces");
+  s = s.slice(a, b+1);
+  s = s.replace(/,\s*([}\]])/g, "$1");
+  s = s.replace(/([{\[,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":');
+  s = s.replace(/'/g, '"');
+  const obj = JSON.parse(s);
+  if(!obj || typeof obj !== "object") throw new Error("notObject");
+  return obj;
+}
+
+/* =====================================================================
+   매장 PIN (이 브라우저에만 저장)
+   ===================================================================== */
+function loadPin(){
+  try{
+    const raw = localStorage.getItem(PIN_KEY);
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(p && /^\d{4}$/.test(String(p.code||""))) pin.code = String(p.code);
+    pin.enabled = !!(p && p.enabled && pin.code);
+  }catch(e){ console.warn("PIN 설정을 읽지 못했습니다", e); }
+}
+function savePinPrefs(){
+  try{ localStorage.setItem(PIN_KEY, JSON.stringify({ enabled: pin.enabled, code: pin.code })); }catch(e){}
+}
+function pinActive(){ return pin.enabled && /^\d{4}$/.test(pin.code); }
+function isUnlocked(){ return unlocked; }
+function paintLockDots(){
+  const dots = $$("#lockDots i");
+  dots.forEach((d,i)=>d.classList.toggle("on", i < lockEntry.length));
+}
+function showLockScreen(){
+  if(!pinActive() || $("#lockRoot")) return;
+  lockEntry = "";
+  const wrap = document.createElement("div");  wrap.className = "lock";
+  wrap.id = "lockRoot";
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-modal", "true");
+  wrap.innerHTML = `
+    <div class="lk-mark" aria-hidden="true">🧵</div>
+    <div>
+      <h2>${esc(state.settings.shopName || "러블리핏 수선실")}</h2>
+      <p>매장 PIN 4자리를 입력해 주세요</p>
+    </div>
+    <div class="lock-dots" id="lockDots">${[0,1,2,3].map(()=>"<i></i>").join("")}</div>
+    <div class="lock-msg" id="lockMsg"></div>
+    <div class="lock-pad" id="lockPad">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-pin="${n}">${n}</button>`).join("")}
+      <button type="button" class="act" data-pin="clear">지우기</button>
+      <button type="button" data-pin="0">0</button>
+      <button type="button" class="act" data-pin="none" aria-hidden="true" tabindex="-1" style="visibility:hidden">·</button>
+    </div>`;
+  document.body.appendChild(wrap);
+  document.body.style.overflow = "hidden";
+  // 잠금 중에는 뒤 화면을 탭/키보드로 조작할 수 없게 막는다
+  $$(".app-header, main, .fab").forEach(el=>{ try{ el.inert = true; el.setAttribute("aria-hidden", "true"); }catch(e){} });
+  setTimeout(()=>{ const b = wrap.querySelector("[data-pin='1']"); if(b) b.focus(); }, 60);
+}
+function closeLockScreen(){
+  const el = $("#lockRoot");
+  if(el) el.remove();
+  $$(".app-header, main, .fab").forEach(el=>{ try{ el.inert = false; el.removeAttribute("aria-hidden"); }catch(e){} });
+  if(!$$("#modalRoot .overlay").length) document.body.style.overflow = "";
+}
+function pinPress(k){
+  const msg = $("#lockMsg");
+  if(k === "clear"){ lockEntry = ""; if(msg) msg.textContent = ""; paintLockDots(); return; }
+  if(k === "none") return;
+  if(/^\d$/.test(k)){
+    if(lockEntry.length >= 4) return;
+    lockEntry += k;
+  }
+  paintLockDots();
+  if(msg) msg.textContent = "";
+  if(lockEntry.length === 4){
+    if(lockEntry === pin.code){
+      unlocked = true;
+      lockEntry = "";
+      closeLockScreen();
+      toast("잠금을 풀었습니다", "ok");
+    }else{
+      const pad = $("#lockPad");
+      if(pad){ pad.classList.remove("shake"); void pad.offsetWidth; pad.classList.add("shake"); }
+      if(msg) msg.textContent = "PIN이 맞지 않습니다. 다시 입력해 주세요.";
+      lockEntry = "";
+      setTimeout(paintLockDots, 180);
+      try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+    }
+  }
+}
+
+/* ---------------- 유틸 ---------------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad2 = n => String(n).padStart(2,"0");
+const num  = n => Number(n||0).toLocaleString("ko-KR");
+const won  = n => num(n) + "원";
+const digits = s => String(s||"").replace(/[^0-9]/g,"");
+const uid = () => "j" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function isoDate(d=new Date()){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
+function todayISO(){ return isoDate(); }
+function parseISO(iso){ const [y,m,d] = String(iso).split("-").map(Number); return new Date(y, m-1, d); }
+function addDaysISO(iso, n){ const d = parseISO(iso); d.setDate(d.getDate()+n); return isoDate(d); }
+function daysFromToday(iso){ const a = parseISO(todayISO()).getTime(), b = parseISO(iso).getTime(); return Math.round((b-a)/86400000); }
+function daysSince(isoTime){
+  if(!isoTime) return 0;
+  const d = new Date(isoTime), t = new Date();
+  const a = new Date(t.getFullYear(),t.getMonth(),t.getDate()).getTime();
+  const b = new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  return Math.round((a-b)/86400000);
+}
+function localDate(isoTime){ return isoTime ? isoDate(new Date(isoTime)) : ""; }
+function fmtMD(iso){ if(!iso) return "-"; const d = parseISO(iso); return (d.getMonth()+1)+"/"+d.getDate(); }
+function fmtFull(iso){ if(!iso) return "-"; const d = parseISO(iso); return d.getFullYear()+". "+pad2(d.getMonth()+1)+". "+pad2(d.getDate())+"."; }
+function fmtTime(isoTime){ if(!isoTime) return ""; const d = new Date(isoTime); return pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+function fmtDateTime(isoTime){ if(!isoTime) return "-"; const d = new Date(isoTime); return (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+function monthKey(isoOrTime){
+  if(!isoOrTime) return "";
+  const d = String(isoOrTime).length<=10 ? parseISO(isoOrTime) : new Date(isoOrTime);
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1);
+}
+function inRange(isoTime, period){
+  if(!isoTime) return false;
+  const mk = monthKey(isoTime);
+  if(period==="month") return mk === monthKey(todayISO());
+  if(period==="30d") return daysSince(isoTime) <= 29;
+  return true;
+}
+const WD = ["일","월","화","수","목","금","토"];
+
+/* ---------------- 상태 ---------------- */
+let state = loadState();
+let tab = "jobs";
+let filter = { status:"all", q:"" };
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && Array.isArray(p.jobs)){
+        return { settings: Object.assign({}, DEFAULT_SETTINGS, p.settings||{}), jobs: p.jobs };
+      }
+    }
+  }catch(e){ console.warn("저장된 데이터를 읽지 못했습니다", e); }
+  const seeded = { settings: Object.assign({}, DEFAULT_SETTINGS), jobs: seedJobs() };
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(seeded)); }catch(e){}
+  return seeded;
+}
+function persistLocal(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ toast("저장 공간이 부족합니다. 사진이 많은 경우 백업 후 사진을 줄여 주세요.", "warn"); }
+}
+function persist(){
+  persistLocal();
+  schedulePush();          // 클라우드가 연결돼 있으면 잠시 뒤 올림 (미연결이면 아무 일도 없음)
+}
+function save(){ persist(); render(); }
+function getJob(id){ return state.jobs.find(j=>j.id===id) || null; }
+
+/* ---------------- 샘플 데이터 ---------------- */
+function seedJobs(){
+  const t = todayISO();
+  const at = (daysAgo, h, m)=>{ const d = parseISO(addDaysISO(t, -daysAgo)); d.setHours(h, m, 0, 0); return d.toISOString(); };
+  return [
+    { // 1. 접수
+      id: uid(), no: "LF-"+pad2(parseISO(t).getMonth()+1)+pad2(parseISO(t).getDate())+"-01",
+      customer: { name:"김서연", phone:"010-2451-7788" },
+      item:"바지 기장", detail:"검정 슬랙스 밑단 3cm 줄임 (원단 여유 있음)",
+      price: 9000, payStatus:"prepaid", payMethod:"card", dueDate: addDaysISO(t, 2),
+      memo:"허리 27인치 / 총장 100cm → 97cm로. 밑단 접힘선 남겨 주세요.",
+      photo:null, status:"received", createdAt: at(0,10,20), paidAt: at(0,10,20),
+      doneAt:null, pickedUpAt:null, notifiedAt:null,
+      statusHistory:[{status:"received", at: at(0,10,20)}]
+    },
+    { // 2. 작업중
+      id: uid(), no: "LF-"+pad2(parseISO(t).getMonth()+1)+pad2(parseISO(t).getDate())+"-02",
+      customer: { name:"박민지", phone:"010-3382-1140" },
+      item:"자켓/코트", detail:"울 코트 소매 2cm 줄임 + 안감 정리",
+      price: 25000, payStatus:"pickup", payMethod:"card", dueDate: t,
+      memo:"어깨 41cm / 소매 60cm → 58cm. 안감이 길어서 같이 올려 주세요.",
+      photo:null, status:"working", createdAt: at(1,16,40), paidAt:null,
+      doneAt:null, pickedUpAt:null, notifiedAt:null,
+      statusHistory:[{status:"received", at: at(1,16,40)}, {status:"working", at: at(0,9,15)}]
+    },
+    { // 3. 수선완료 (9일 경과 → 미픽업)
+      id: uid(), no: "LF-"+pad2(parseISO(t).getMonth()+1)+pad2(parseISO(t).getDate())+"-03",
+      customer: { name:"이정훈", phone:"010-5517-9032" },
+      item:"교복/체육복", detail:"체육복 상의 지퍼 교체 + 소매 밑단 정리",
+      price: 12000, payStatus:"prepaid", payMethod:"cash", dueDate: addDaysISO(t,-9),
+      memo:"하의 허리 76cm, 밑단 2cm 줄임. 상의는 어깨 44cm.",
+      photo:null, status:"done", createdAt: at(12,11,5), paidAt: at(12,11,5),
+      doneAt: at(9,18,20), pickedUpAt:null, notifiedAt: at(9,18,25),
+      statusHistory:[{status:"received", at: at(12,11,5)}, {status:"working", at: at(11,9,0)}, {status:"done", at: at(9,18,20)}]
+    },
+    { // 4. 픽업완료
+      id: uid(), no: "LF-"+pad2(parseISO(t).getMonth()+1)+pad2(parseISO(t).getDate())+"-04",
+      customer: { name:"최유진", phone:"010-8890-4471" },
+      item:"원피스/스커트", detail:"니트 원피스 허리 4cm 줄임",
+      price: 15000, payStatus:"pickup", payMethod:"card", dueDate: addDaysISO(t,-1),
+      memo:"허리 68cm / 총장 115cm. 늘어난 니트라 안감 없이 잡아 주세요.",
+      photo:null, status:"pickedup", createdAt: at(4,15,10), paidAt: at(0,11,5),
+      doneAt: at(1,17,40), pickedUpAt: at(0,11,5), notifiedAt: at(1,17,45),
+      statusHistory:[{status:"received", at: at(4,15,10)}, {status:"working", at: at(3,9,0)}, {status:"done", at: at(1,17,40)}, {status:"pickedup", at: at(0,11,5)}]
+    }
+  ];
+}
+
+/* ---------------- 접수번호 채번 ---------------- */
+function makeJobNo(){
+  const d = new Date();
+  const prefix = "LF-" + pad2(d.getMonth()+1) + pad2(d.getDate()) + "-";
+  let max = 0;
+  state.jobs.forEach(j=>{
+    if(j.no && j.no.indexOf(prefix)===0){
+      const n = parseInt(j.no.slice(prefix.length), 10);
+      if(!isNaN(n) && n > max) max = n;
+    }
+  });
+  return prefix + pad2(max+1);
+}
+
+/* ---------------- 토스트 ---------------- */
+function toast(msg, kind){
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " "+kind : "");
+  el.textContent = msg;
+  const root = $("#toastRoot");
+  root.appendChild(el);
+  while(root.children.length > 3) root.removeChild(root.firstChild);
+  setTimeout(()=>{ el.style.transition="opacity .3s"; el.style.opacity="0"; setTimeout(()=>el.remove(), 320); }, 2400);
+}
+
+/* ---------------- 헤더/탭 ---------------- */
+function updateHeader(){
+  document.body.setAttribute("data-tab", tab);
+  $("#brandName").textContent = state.settings.shopName || "러블리핏 수선실";
+  document.title = (state.settings.shopName||"러블리핏 수선실") + " · 수선 접수 관리";
+  const now = new Date();
+  const dS = parseISO(todayISO());
+  $("#todayChip").innerHTML =
+    '<span class="dl">' + fmtFull(todayISO()) + ' <b>' + WD[now.getDay()] + '요일</b></span>' +
+    '<span class="ds">' + (dS.getMonth()+1) + '/' + dS.getDate() + ' <b>' + WD[now.getDay()] + '</b></span>';
+  const active = state.jobs.filter(j=>j.status==="received"||j.status==="working").length;
+  const c = $("#tabCountJobs");
+  if(c) c.textContent = active;
+  $$("#tabs .tab").forEach(b=>{
+    const on = b.dataset.tab === tab;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+function setTab(t){
+  tab = t;
+  render();
+  window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
+}
+
+/* ---------------- 렌더 ---------------- */
+function render(){
+  updateHeader();
+  const v = $("#view");
+  if(tab==="jobs") v.innerHTML = jobsViewHTML();
+  else if(tab==="sales") v.innerHTML = salesViewHTML();
+  else if(tab==="customers") v.innerHTML = customersViewHTML();
+  else v.innerHTML = settingsViewHTML();
+  afterRender();
+}
+function afterRender(){
+  if(tab==="settings") bindSettings();
+  if(tab==="jobs"){
+    const s = $("#jobSearch");
+    if(s){ s.addEventListener("input", e=>{ filter.q = e.target.value; renderJobBody(); }); }
+  }
+  if(tab==="customers"){
+    const s = $("#custSearch");
+    if(s){ s.addEventListener("input", e=>{ custQ = e.target.value; renderCustomerBody(); }); }
+  }
+  if(tab==="sales"){
+    const f = $("#restoreInputSales");
+    if(f) f.addEventListener("change", handleRestoreFile);
+  }
+}
+
+/* ================= 접수·작업 탭 ================= */
+function jobCounts(){
+  return state.jobs.reduce((a,j)=>{ a[j.status]=(a[j.status]||0)+1; return a; }, {});
+}
+function chipCounts(){
+  const today = todayISO();
+  return {
+    all: state.jobs.length,
+    today: state.jobs.filter(j=>j.status!=="pickedup" && j.dueDate===today).length,
+    working: state.jobs.filter(j=>j.status==="working").length,
+    waitpick: state.jobs.filter(j=>j.status==="done").length,
+    overdue: state.jobs.filter(j=>j.status==="done" && daysSince(j.doneAt||j.createdAt)>=7).length
+  };
+}
+function matchFilter(j, f){
+  if(f==="all") return true;
+  if(f==="today") return j.status!=="pickedup" && j.dueDate===todayISO();
+  if(f==="working") return j.status==="working";
+  if(f==="waitpick") return j.status==="done";
+  if(f==="overdue") return j.status==="done" && daysSince(j.doneAt||j.createdAt)>=7;
+  return true;
+}
+function filteredJobs(){
+  const q = filter.q.trim().toLowerCase();
+  const list = state.jobs.filter(j=>{
+    if(!matchFilter(j, filter.status)) return false;
+    if(!q) return true;
+    const hay = [j.customer.name, digits(j.customer.phone), j.item, j.detail, j.no, j.memo]
+      .join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1 || digits(j.customer.phone).indexOf(q) !== -1;
+  });
+  return list.sort((a,b)=>{
+    const ad = a.dueDate||"9999-99-99", bd = b.dueDate||"9999-99-99";
+    if(ad!==bd) return ad < bd ? -1 : 1;
+    return (a.createdAt||"") < (b.createdAt||"") ? -1 : 1;
+  });
+}
+let jobView = "kanban";
+try{ jobView = localStorage.getItem("lovelyfit.view") || "kanban"; }catch(e){}
+
+function jobsViewHTML(){
+  return `
+    <div class="view-head">
+      <div>
+        <h2>접수 · 작업</h2>
+        <p>오늘 <b>${state.jobs.filter(j=>j.status!=="pickedup" && j.dueDate===todayISO()).length}건</b> 마감 · 진행 중 <b>${state.jobs.filter(j=>j.status==="received"||j.status==="working").length}건</b></p>
+      </div>
+      <div class="grow"></div>
+      <div class="seg" role="group" aria-label="보기 방식">
+        <button class="${jobView==="kanban"?"on":""}" data-act="view" data-view="kanban">칸반</button>
+        <button class="${jobView==="list"?"on":""}" data-act="view" data-view="list">리스트</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="jobChips">${chipsHTML()}</div>
+      <div class="search">
+        <span class="ico">🔍</span>
+        <input id="jobSearch" type="search" value="${esc(filter.q)}" placeholder="고객명 · 전화번호 · 품목 검색" autocomplete="off">
+      </div>
+    </div>
+    <div id="jobBody">${jobBodyHTML()}</div>
+    <div class="tips">
+      <div class="tip"><span class="ti">📞</span><div><b>단골 자동 인식</b><p>전화번호 뒷자리만 넣어도 지난 사이즈 메모가 따라옵니다.</p></div></div>
+      <div class="tip"><span class="ti">💬</span><div><b>완성 안내 한 번에</b><p>수선완료로 바꾸면 문자 문구가 자동으로 채워집니다.</p></div></div>
+      <div class="tip"><span class="ti">🖨</span><div><b>접수증 · 옷 태그</b><p>바코드가 찍힌 접수증과 옷에 다는 태그를 바로 인쇄합니다.</p></div></div>
+    </div>
+  `;
+}
+function chipsHTML(){
+  const c = chipCounts();
+  const defs = [["all","전체",c.all],["today","오늘 마감",c.today],["working","작업중",c.working],["waitpick","픽업대기",c.waitpick],["overdue","미픽업 7일+",c.overdue]];
+  return defs.map(([id,label,n])=>`<button class="chip ${filter.status===id?"on":""}" data-act="filter" data-filter="${id}">${label} <span class="n">${n}</span></button>`).join("");
+}
+function renderJobBody(){
+  const body = $("#jobBody");
+  if(!body) return;
+  body.innerHTML = jobBodyHTML();
+  const chips = $("#jobChips");
+  if(chips) chips.innerHTML = chipsHTML();
+}
+function jobBodyHTML(){
+  const jobs = filteredJobs();
+  if(!jobs.length){
+    return `<div class="empty"><span class="em">🧺</span>${filter.q||filter.status!=="all" ? "조건에 맞는 접수가 없어요." : "아직 접수된 수선물이 없어요.<br><b>＋ 새 접수</b> 버튼으로 첫 접수를 만들어 보세요."}</div>`;
+  }
+  return jobView==="kanban" ? kanbanHTML(jobs) : listHTML(jobs);
+}
+function kanbanHTML(jobs){
+  return `<div class="kanban">` + STATUSES.map(st=>{
+    const arr = jobs.filter(j=>j.status===st.id);
+    return `<section class="kcol" data-status="${st.id}">
+      <div class="kcol-head"><span class="dot ${st.cls}"></span><h3>${st.label}</h3><span class="cnt">${arr.length}</span></div>
+      <div class="kstack">${arr.length ? arr.map(jobCardHTML).join("") : `<div class="empty" style="padding:18px 8px;font-size:12px;border-radius:12px">비어 있음</div>`}</div>
+    </section>`;
+  }).join("") + `</div>`;
+}
+function listHTML(jobs){
+  return STATUSES.map(st=>{
+    const arr = jobs.filter(j=>j.status===st.id);
+    if(!arr.length) return "";
+    return `<div class="list-group">
+      <h3><span class="dot ${st.cls}"></span>${st.label} <span style="color:#a99c85">${arr.length}</span></h3>
+      <div class="rows">${arr.map(j=>`
+        <div class="row job-card" data-id="${j.id}" style="box-shadow:none">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:64px">
+            <span class="jc-no">${esc(j.no)}</span>
+            <span style="font-size:11px;color:#9a8f7c">${fmtMD(j.dueDate)} 마감</span>
+          </div>
+          <div>
+            <div class="rname">${esc(j.customer.name)} ${dueFlagHTML(j)}</div>
+            <div class="rmeta">${esc(j.item)} · ${esc((j.detail||"").slice(0,34))}${(j.detail||"").length>34?"…":""}</div>
+          </div>
+          <div class="rprice">${won(j.price)}</div>
+          <div class="racts">
+            <button class="btn sm" data-act="msg" data-id="${j.id}" title="완성 안내 문자">💬</button>
+            <button class="btn sm" data-act="print" data-id="${j.id}" title="접수증 인쇄">🖨</button>
+            <button class="btn sm" data-act="edit" data-id="${j.id}">상세</button>
+          </div>
+        </div>`).join("")}</div>
+    </div>`;
+  }).join("");
+}
+function dueFlagHTML(j){
+  if(j.status==="pickedup") return "";
+  const today = todayISO();
+  if(j.status==="done"){
+    const n = daysSince(j.doneAt||j.createdAt);
+    return n>=7 ? `<span class="flag late">미픽업 ${n}일</span>` : `<span class="flag over">픽업 대기</span>`;
+  }
+  if(!j.dueDate) return "";
+  const d = daysFromToday(j.dueDate);
+  if(d===0) return `<span class="flag today">오늘 마감</span>`;
+  if(d<0) return `<span class="flag late">${-d}일 지남</span>`;
+  if(d===1) return `<span class="flag soon">내일 마감</span>`;
+  return "";
+}
+function jobCardHTML(j){
+  return `<article class="job-card" data-id="${j.id}" tabindex="0">
+    <div class="jc-top">
+      <span class="jc-no">${esc(j.no)}</span>
+      ${dueFlagHTML(j)}
+      ${j.notifiedAt ? `<span class="notified" style="margin-left:auto">✓ 안내 ${fmtMD(localDate(j.notifiedAt))}</span>` : ""}
+    </div>
+    ${j.photo ? `<img class="jc-thumb" src="${j.photo}" alt="${esc(j.customer.name)} 수선 사진" loading="lazy">` : ""}
+    <div class="jc-name">${esc(j.customer.name)}<span class="jc-item">${esc(j.item)}</span></div>
+    <div class="jc-detail">${esc(j.detail||"수선 내용 미기재")}</div>
+    <div class="jc-meta">
+      <span>📅 ${fmtMD(j.dueDate)}</span>
+      <span>${j.payStatus==="prepaid" ? "💳 "+PAY_STATUS.prepaid : "🧾 "+PAY_STATUS.pickup}</span>
+      <span class="price">${won(j.price)}</span>
+    </div>
+    <div class="steps" role="group" aria-label="상태 변경">
+      ${STATUSES.map(s=>`<button class="${j.status===s.id?"on st-"+s.cls:""}" data-act="status" data-id="${j.id}" data-status="${s.id}">${s.label}</button>`).join("")}
+    </div>
+    <div class="jc-actions">
+      <button class="btn msg" data-act="msg" data-id="${j.id}">💬 완성 안내</button>
+      <button class="btn ico-only" data-act="print" data-id="${j.id}" title="접수증 인쇄">🖨</button>
+      <button class="btn" data-act="edit" data-id="${j.id}">상세</button>
+    </div>
+  </article>`;
+}
+
+/* ================= 접수 폼(모달) ================= */
+let draft = null;
+let jobModalEl = null;
+
+function newDraft(){
+  return {
+    id:"", no:"",
+    customer:{ name:"", phone:"" },
+    item: ITEMS[0], detail:"", price:"",
+    payStatus:"prepaid", payMethod:"card",
+    dueDate: addDaysISO(todayISO(), 3),
+    memo:"", photo:null, status:"received",
+    createdAt: new Date().toISOString(), paidAt:null, doneAt:null, pickedUpAt:null, notifiedAt:null
+  };
+}
+function openJobModal(id, prefill){
+  const editing = !!id && !!getJob(id);
+  if(editing){
+    const j = getJob(id);
+    draft = JSON.parse(JSON.stringify(j));
+    draft.customer = draft.customer || { name:"", phone:"" };
+  }else{
+    draft = newDraft();
+    if(prefill){
+      if(prefill.name) draft.customer.name = prefill.name;
+      if(prefill.phone) draft.customer.phone = prefill.phone;
+      if(prefill.memo) draft.memo = prefill.memo;
+      if(prefill.item) draft.item = prefill.item;
+    }
+  }
+  jobModalEl = showOverlay(jobModalInner(editing), { wide:false });
+  bindJobModal(editing);
+}
+function jobModalInner(editing){
+  const d = draft;
+  return `<div class="sheet-head">
+      <div>
+        <h2>${editing ? "접수 상세" : "새 접수"}</h2>
+        <p class="sub">${editing ? esc(d.no)+" · "+fmtDateTime(d.createdAt)+" 접수" : "접수번호는 저장할 때 자동으로 부여됩니다"}</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <form class="sheet-body" id="jobForm" autocomplete="off">
+      ${editing ? statusBarHTML(d) : ""}
+      <div class="two">
+        <div class="field">
+          <label for="f-name">고객명 *</label>
+          <input class="input" id="f-name" name="name" value="${esc(d.customer.name)}" placeholder="예: 김서연">
+        </div>
+        <div class="field">
+          <label for="f-phone">연락처</label>
+          <input class="input" id="f-phone" name="phone" inputmode="tel" value="${esc(d.customer.phone)}" placeholder="010-0000-0000">
+        </div>
+      </div>
+      <div class="hint" id="lookupHint" style="margin:6px 0 12px"></div>
+
+      <div class="field">
+        <label>품목</label>
+        <div class="pick-row" id="itemPick">
+          ${ITEMS.map(it=>`<button type="button" class="pick ${d.item===it?"on":""}" data-act="pick-item" data-item="${esc(it)}">${esc(it)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-detail">수선 내용</label>
+        <input class="input" id="f-detail" name="detail" value="${esc(d.detail)}" placeholder="예: 밑단 3cm 줄임, 허리 2cm 줄임">
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <label for="f-price">금액(원)</label>
+          <input class="input" id="f-price" name="price" inputmode="numeric" value="${esc(d.price)}" placeholder="15000">
+        </div>
+        <div class="field">
+          <label for="f-due">완료 예정일</label>
+          <input class="input" id="f-due" name="dueDate" type="date" value="${esc(d.dueDate)}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>결제 상태</label>
+        <div class="seg-line" id="payStatusPick">
+          <button type="button" class="${d.payStatus==="prepaid"?"on":""}" data-act="pick-paystatus" data-v="prepaid">선불완료</button>
+          <button type="button" class="${d.payStatus==="pickup"?"on":""}" data-act="pick-paystatus" data-v="pickup">픽업시결제</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>결제 수단 ${d.payStatus==="pickup" ? `<span style="font-weight:600;color:#a49a89">(예상)</span>`:""}</label>
+        <div class="seg-line" id="payMethodPick">
+          <button type="button" class="${d.payMethod==="card"?"on":""}" data-act="pick-paymethod" data-v="card">카드</button>
+          <button type="button" class="${d.payMethod==="cash"?"on":""}" data-act="pick-paymethod" data-v="cash">현금</button>
+          <button type="button" class="${d.payMethod==="transfer"?"on":""}" data-act="pick-paymethod" data-v="transfer">계좌이체</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-memo">치수 · 특이사항 메모</label>
+        <textarea class="input" id="f-memo" name="memo" placeholder="예: 허리 27인치 / 총장 100 → 97cm, 밑단 접힘선 유지">${esc(d.memo)}</textarea>
+        <div class="hint">단골 고객은 전화번호 뒷자리만 입력해도 지난 사이즈 메모가 자동으로 불러와집니다.</div>
+      </div>
+
+      <div class="field">
+        <label>옷 · 수선 부위 사진</label>
+        <div class="photo-box" id="photoBox">${photoBoxHTML()}</div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+      </div>
+    </form>
+    <div class="sheet-foot">
+      ${editing ? `<button class="btn danger" data-act="del" data-id="${d.id}">삭제</button>` : `<button class="btn" data-close>취소</button>`}
+      <button class="btn primary" data-act="save">${editing ? "저장" : "접수 저장"}</button>
+    </div>`;
+}
+function photoBoxHTML(){
+  if(draft.photo){
+    return `<img src="${draft.photo}" alt="첨부된 사진">
+      <div class="photo-actions">
+        <button type="button" class="btn sm" data-act="photo-pick">사진 바꾸기</button>
+        <button type="button" class="btn sm danger" data-act="photo-del">사진 삭제</button>
+      </div>`;
+  }
+  return `<label class="photo-pick" for="photoInput">📷 사진 첨부
+      <small>옷 전체 또는 수선할 부위를 찍어 두세요 (자동으로 줄여 저장)</small></label>`;
+}
+function statusBarHTML(d){
+  return `<div class="field" style="margin-bottom:15px">
+      <label>진행 상태 <span style="font-weight:600;color:#a49a89">— 한 번 누르면 바로 바뀝니다</span></label>
+      <div class="seg-line">
+        ${STATUSES.map(s=>`<button type="button" class="${d.status===s.id?"on":""}" data-act="status" data-id="${d.id}" data-status="${s.id}">${s.label}</button>`).join("")}
+      </div>
+      ${d.status==="done" ? `<div class="hint" style="color:#a1542f">수선완료 상태입니다. 아래 <b>완성 안내 문자</b>로 바로 알려 주세요.</div>`:""}
+    </div>
+    <div style="display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap">
+      <button type="button" class="btn sm msg" data-act="msg" data-id="${d.id}" style="background:#fdf2ea;color:#a9552f;border-color:#eed6c6">💬 완성 안내 문자</button>
+      <button type="button" class="btn sm" data-act="print" data-id="${d.id}">🖨 접수증 인쇄</button>
+    </div>`;
+}
+function bindJobModal(editing){
+  const root = jobModalEl;
+  if(!root) return;
+  const form = $("#jobForm", root);
+  if(form){
+    form.addEventListener("submit", e=>{ e.preventDefault(); saveDraft(); });
+    form.addEventListener("input", e=>{
+      const t = e.target;
+      if(t.name==="phone"){ draft.customer.phone = t.value; lookupCustomer(); }
+      else if(t.name==="name"){ draft.customer.name = t.value; }
+      else if(t.name==="detail"){ draft.detail = t.value; }
+      else if(t.name==="price"){ draft.price = t.value; }
+      else if(t.name==="dueDate"){ draft.dueDate = t.value; }
+      else if(t.name==="memo"){ draft.memo = t.value; }
+    });
+  }
+  const pi = $("#photoInput", root);
+  if(pi){
+    pi.addEventListener("change", async e=>{
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      if(!/^image\//.test(f.type)){ toast("이미지 파일만 첨부할 수 있어요", "warn"); return; }
+      try{
+        const data = await resizeImage(f, 760);
+        draft.photo = data;
+        $("#photoBox", root).innerHTML = photoBoxHTML();
+        toast("사진을 첨부했습니다", "ok");
+      }catch(err){ toast(err.message || "사진을 처리하지 못했습니다", "warn"); }
+    });
+  }
+  if(editing) lookupCustomer(true);
+}
+function lookupCustomer(silent){
+  const hint = $("#lookupHint");
+  if(!hint) return;
+  const d = digits(draft.customer.phone);
+  if(d.length < 4){ hint.innerHTML = ""; return; }
+  const matches = state.jobs
+    .filter(j=>digits(j.customer.phone).endsWith(d) && j.id !== draft.id)
+    .sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1);
+  if(!matches.length){
+    hint.innerHTML = draft.id
+      ? `<span style="color:#a49a89">이 접수의 고객 정보입니다.</span>`
+      : `<span style="color:#a49a89">새 고객으로 저장됩니다.</span>`;
+    return;
+  }
+  const last = matches[0];
+  const name = last.customer.name;
+  const memo = matches.find(j=>j.memo && j.memo.trim())?.memo || "";
+  const visits = matches.length;
+  hint.innerHTML = `<span style="color:#4f7a5f;font-weight:700">✓ 단골 ${esc(name)} · ${visits}회 방문</span>` +
+    (memo ? ` <span style="color:#8a7d68">· 지난 메모: ${esc(memo.slice(0,42))}${memo.length>42?"…":""}</span>` : "");
+  if(!silent){
+    const nameEl = $("#f-name");
+    if(nameEl && !nameEl.value.trim() && name){ nameEl.value = name; draft.customer.name = name; }
+    const memoEl = $("#f-memo");
+    if(memoEl && !memoEl.value.trim() && memo){
+      memoEl.value = memo; draft.memo = memo;
+      toast(name+"님의 지난 사이즈 메모를 불러왔어요", "ok");
+    }
+  }
+}
+function resizeImage(file, max){
+  return new Promise((resolve, reject)=>{
+    if(!file || !/^image\//.test(file.type)){ reject(new Error("이미지 파일이 아닙니다")); return; }
+    const fr = new FileReader();
+    fr.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        try{
+          let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          const scale = Math.min(1, max/Math.max(w,h));
+          w = Math.max(1, Math.round(w*scale)); h = Math.max(1, Math.round(h*scale));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL("image/jpeg", 0.72));
+        }catch(err){ reject(new Error("사진을 변환하지 못했습니다")); }
+      };
+      img.onerror = ()=>reject(new Error("이미지를 읽을 수 없습니다"));
+      img.src = fr.result;
+    };
+    fr.onerror = ()=>reject(new Error("파일을 읽을 수 없습니다"));
+    fr.readAsDataURL(file);
+  });
+}
+function resolveFullPhone(phone){
+  const d = digits(phone);
+  if(d.length < 4 || d.length >= 10) return String(phone||"").trim();
+  const match = state.jobs.slice()
+    .sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1)
+    .find(j=> digits(j.customer.phone).endsWith(d));
+  return match ? match.customer.phone : String(phone||"").trim();
+}
+function saveDraft(){
+  if(!draft) return;
+  const name = (draft.customer.name||"").trim();
+  if(!name){ toast("고객명을 입력해 주세요", "warn"); const el=$("#f-name"); if(el) el.focus(); return; }
+  const price = Number(digits(draft.price) || 0);
+  if(draft.id){
+    const j = getJob(draft.id);
+    if(!j){ toast("접수 건을 찾지 못했습니다", "warn"); return; }
+    j.customer = { name, phone: resolveFullPhone(draft.customer.phone) };
+    j.item = draft.item; j.detail = (draft.detail||"").trim();
+    j.price = price; j.payStatus = draft.payStatus; j.payMethod = draft.payMethod;
+    j.dueDate = draft.dueDate || ""; j.memo = (draft.memo||"").trim(); j.photo = draft.photo;
+    syncPaidAt(j);
+    toast("저장했습니다", "ok");
+  }else{
+    const now = new Date().toISOString();
+    const job = {
+      id: uid(), no: makeJobNo(),
+      customer:{ name, phone: resolveFullPhone(draft.customer.phone) },
+      item: draft.item, detail:(draft.detail||"").trim(),
+      price: price, payStatus: draft.payStatus, payMethod: draft.payMethod,
+      dueDate: draft.dueDate || addDaysISO(todayISO(),3),
+      memo:(draft.memo||"").trim(), photo: draft.photo,
+      status:"received", createdAt: now,
+      paidAt: draft.payStatus==="prepaid" ? now : null,
+      doneAt:null, pickedUpAt:null, notifiedAt:null,
+      statusHistory:[{status:"received", at:now}]
+    };
+    state.jobs.push(job);
+    toast("접수 " + job.no + " 저장 완료", "ok");
+  }
+  closeOverlays();
+  jobModalEl = null; draft = null;
+  save();
+}
+function syncPaidAt(j){
+  if(j.payStatus==="prepaid"){ if(!j.paidAt) j.paidAt = j.createdAt; }
+  else { if(j.status!=="pickedup") j.paidAt = null; }
+  if(j.status!=="pickedup") j.pickedUpAt = null;
+}
+function setStatus(id, status){
+  const j = getJob(id);
+  if(!j) return;
+  const now = new Date().toISOString();
+  const prev = j.status;
+  j.status = status;
+  j.statusHistory = j.statusHistory || [];
+  j.statusHistory.push({ status, at: now });
+  if(status==="done"){
+    if(prev!=="done") j.doneAt = now;
+    j.pickedUpAt = null;
+  }else if(status==="pickedup"){
+    if(!j.doneAt) j.doneAt = now;
+    j.pickedUpAt = now;
+  }else{
+    if(prev==="done" || prev==="pickedup") j.doneAt = null;
+    j.pickedUpAt = null;
+  }
+  syncPaidAt(j);
+  save();
+  if(draft && draft.id===id){ draft = JSON.parse(JSON.stringify(j)); rerenderJobModal(); }
+  if(status==="done" && prev!=="done"){
+    openMessageModal(id, { auto:true });
+  }else{
+    toast("'" + ST_LABEL[status] + "' 단계로 바꿨습니다", "ok");
+  }
+}
+function rerenderJobModal(){
+  if(!jobModalEl || !draft) return;
+  const body = $("#jobForm", jobModalEl);
+  if(!body) return;
+  // 상태 바만 다시 그린다
+  const head = $(".sheet-head .sub", jobModalEl);
+  const holder = document.createElement("div");
+  holder.innerHTML = statusBarHTML(draft);
+  const oldBar = $("#jobForm > .field", jobModalEl);
+  const oldRow = $("#jobForm > div[style*='display:flex']", jobModalEl);
+  if(oldRow) oldRow.remove();
+  if(oldBar) oldBar.remove();
+  $("#jobForm", jobModalEl).insertAdjacentHTML("afterbegin", holder.innerHTML);
+  if(head) head.textContent = draft.no + " · " + fmtDateTime(draft.createdAt) + " 접수";
+}
+
+/* ================= 완성 안내 문자 ================= */
+function fillTemplate(tpl, j){
+  return String(tpl||"")
+    .replace(/\{shop\}/g, state.settings.shopName || "")
+    .replace(/\{name\}/g, (j.customer && j.customer.name) || "고객")
+    .replace(/\{item\}/g, j.item || "수선")
+    .replace(/\{price\}/g, num(j.price));
+}
+function openMessageModal(id, opt){
+  const j = getJob(id);
+  if(!j) return;
+  const text = fillTemplate(state.settings.smsTemplate, j);
+  const phone = digits(j.customer.phone);
+  const sms = "sms:" + phone + "?body=" + encodeURIComponent(text);
+  const el = showOverlay(`
+    <div class="sheet-head">
+      <div>
+        <h2>수선 완성 안내</h2>
+        <p class="sub">${esc(j.no)} · ${esc(j.item)}</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="msg-note">🤖 완전 무인 자동 발송은 추후 카카오 알림톡 / SMS API 연동 시 지원됩니다. 지금은 버튼 한 번으로 문자 앱에 문구와 번호가 채워집니다.</div>
+      <div class="who">
+        <span class="avatar" style="width:32px;height:32px;font-size:13px">${esc((j.customer.name||"?").slice(0,1))}</span>
+        <div><div class="n">${esc(j.customer.name)}</div><div class="p">${esc(j.customer.phone || "연락처 없음")}</div></div>
+        <div style="margin-left:auto;font-weight:850">${won(j.price)}</div>
+      </div>
+      <div class="field">
+        <label for="msgText">보낼 문구 <span style="font-weight:600;color:#a49a89">(이번 발송만 수정 가능)</span></label>
+        <textarea class="input msg-text" id="msgText">${esc(text)}</textarea>
+        <div class="hint">문구 틀은 <b>설정</b> 탭에서 바꿀 수 있어요. · <code>{name}</code> <code>{item}</code> <code>{price}</code></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" data-act="copy-msg" data-id="${j.id}">📋 카톡용 문구 복사</button>
+      <a class="btn primary" id="smsLink" href="${esc(sms)}" data-act="sms" data-id="${j.id}">📱 문자 앱 바로 열기</a>
+    </div>`);
+  const ta = $("#msgText", el);
+  const link = $("#smsLink", el);
+  if(ta && link){
+    ta.addEventListener("input", ()=>{ link.href = "sms:" + phone + "?body=" + encodeURIComponent(ta.value); });
+  }
+  if(opt && opt.auto) toast("수선완료! 안내 문구를 준비했어요");
+  return el;
+}
+async function copyText(t){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(t); return true;
+    }
+  }catch(e){}
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+function markNotified(id){
+  const j = getJob(id);
+  if(!j) return;
+  j.notifiedAt = new Date().toISOString();
+  save();
+}
+
+/* ================= 접수증 / 인쇄 ================= */
+function barcodeHTML(code){
+  const s = String(code||"");
+  let bars = "";
+  for(let i=0;i<s.length;i++){
+    const c = s.charCodeAt(i) + i*13;
+    for(let k=0;k<5;k++){
+      const w = ((c >> k) & 1) ? 3 : 1;
+      bars += `<i style="width:${w}px"></i>`;
+    }
+  }
+  return `<div class="barcode"><i class="guard" style="width:3px"></i>${bars}<i class="guard" style="width:3px"></i></div>`;
+}
+function receiptHTML(j){
+  const s = state.settings;
+  return `<div class="paper">
+    <div class="rc-shop">
+      <span class="mk">🧵</span>
+      <span class="nm">${esc(s.shopName || "러블리핏 수선실")}</span>
+      ${s.shopPhone ? `<span class="tel">${esc(s.shopPhone)}</span>` : ""}
+    </div>
+    <div class="rc-title">수 선 접 수 증</div>
+    <div class="rc-row"><span class="k">접수번호</span><span class="v big">${esc(j.no)}</span></div>
+    <div class="rc-row"><span class="k">접수일시</span><span class="v">${fmtDateTime(j.createdAt)}</span></div>
+    <div class="rc-row"><span class="k">고객명</span><span class="v big">${esc(j.customer.name)}</span></div>
+    <div class="rc-row"><span class="k">연락처</span><span class="v">${esc(j.customer.phone || "-")}</span></div>
+    <div class="rc-row"><span class="k">품목</span><span class="v">${esc(j.item)}</span></div>
+    <div class="rc-row"><span class="k">수선내용</span><span class="v">${esc(j.detail || "-")}</span></div>
+    <div class="rc-row"><span class="k">완료예정</span><span class="v">${fmtFull(j.dueDate)}</span></div>
+    ${j.memo ? `<div class="rc-row"><span class="k">메모</span><span class="v">${esc(j.memo)}</span></div>` : ""}
+    <div class="rc-price">
+      <span class="k">${PAY_STATUS[j.payStatus]||""} · ${PAY_METHODS[j.payMethod]||""}</span>
+      <span class="v">${won(j.price)}</span>
+    </div>
+    ${barcodeHTML(j.no)}
+    <div class="bc-num">${esc(j.no)}</div>
+    <div class="rc-foot">${esc(s.receiptFooter || "")}</div>
+    <div class="rc-note">${esc(s.shopName||"")}${s.shopPhone ? " · "+esc(s.shopPhone) : ""}</div>
+  </div>`;
+}
+function tagHTML(j){
+  const s = state.settings;
+  return `<div class="paper tag-paper">
+    <div class="tag-top"><b>${esc(s.shopName || "러블리핏 수선실")}</b><span>${esc(j.no)}</span></div>
+    <div class="tag-name">${esc(j.customer.name)} <small>${esc(digits(j.customer.phone).replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"))}</small></div>
+    <div class="tag-row">${esc(j.item)} · 완료 ${fmtMD(j.dueDate)}</div>
+    <div class="tag-row" style="font-size:11px;color:#666">${esc((j.detail||"").slice(0,60))}</div>
+    <div class="tag-price">${won(j.price)} <span>${PAY_STATUS[j.payStatus]||""}</span></div>
+    ${barcodeHTML(j.no)}
+    <div class="bc-num" style="font-size:11px">${esc(j.no)}</div>
+    ${j.memo ? `<div class="tag-memo">${esc(j.memo.slice(0,70))}</div>` : ""}
+  </div>`;
+}
+function openReceipt(id){
+  const j = getJob(id);
+  if(!j) return;
+  const el = showOverlay(`
+    <div class="sheet-head">
+      <div><h2>출력 미리보기</h2><p class="sub">${esc(j.no)} · ${esc(j.customer.name)}</p></div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div style="padding:12px 18px 0">
+      <div class="seg" role="group" aria-label="출력 종류" style="width:100%">
+        <button class="on" data-act="rc-mode" data-mode="receipt" style="flex:1">🧾 접수증</button>
+        <button data-act="rc-mode" data-mode="tag" style="flex:1">🏷 옷 태그</button>
+      </div>
+    </div>
+    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${receiptHTML(j)}</div></div>
+    <div class="sheet-foot">
+      <button class="btn" data-close>닫기</button>
+      <button class="btn primary" data-act="do-print" data-id="${j.id}">🖨 인쇄하기</button>
+    </div>`, { wide:true });
+  el.dataset.mode = "receipt";
+  return el;
+}
+function doPrint(html){
+  const root = $("#printRoot");
+  root.innerHTML = html;
+  try{ window.print(); }
+  catch(e){ toast("이 브라우저에서는 인쇄 창을 열 수 없습니다", "warn"); }
+}
+function printDocHTML(title, headers, rows, foot){
+  return `<div class="print-doc">
+    <div class="pd-head"><b>${esc(state.settings.shopName || "러블리핏 수선실")}</b><span>${esc(title)} · ${fmtFull(todayISO())}</span></div>
+    <table class="pd-table">
+      <thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table>
+    ${foot ? `<div class="pd-foot">${esc(foot)}</div>` : ""}
+  </div>`;
+}
+
+/* ================= 매출 탭 ================= */
+let salesPeriod = "30d";
+function paidJobs(period){
+  return state.jobs.filter(j=>j.paidAt && inRange(j.paidAt, period));
+}
+function salesViewHTML(){
+  const today = todayISO();
+  const todayRevenue = state.jobs.filter(j=>j.paidAt && localDate(j.paidAt)===today).reduce((a,j)=>a+Number(j.price||0),0);
+  const monthRevenue = state.jobs.filter(j=>j.paidAt && monthKey(j.paidAt)===monthKey(today)).reduce((a,j)=>a+Number(j.price||0),0);
+  const unpaid = state.jobs.filter(j=>j.payStatus==="pickup" && j.status!=="pickedup");
+  const unpaidSum = unpaid.reduce((a,j)=>a+Number(j.price||0),0);
+  const doneMonth = state.jobs.filter(j=>j.status==="pickedup" && j.pickedUpAt && monthKey(j.pickedUpAt)===monthKey(today)).length;
+  const paid = paidJobs(salesPeriod);
+  const total = paid.reduce((a,j)=>a+Number(j.price||0),0);
+
+  const byMethod = ["card","cash","transfer"].map(m=>({
+    key:m, label:PAY_METHODS[m],
+    value: paid.filter(j=>(j.payMethod||"card")===m).reduce((a,j)=>a+Number(j.price||0),0)
+  }));
+  const byItem = ITEMS.map(it=>({
+    key:it, label:it,
+    value: paid.filter(j=>j.item===it).reduce((a,j)=>a+Number(j.price||0),0)
+  })).concat([{ key:"기타", label:"기타", value: paid.filter(j=>ITEMS.indexOf(j.item)<0).reduce((a,j)=>a+Number(j.price||0),0) }])
+    .filter(r=>r.value>0 || r.key!=="기타")
+    .sort((a,b)=>b.value-a.value);
+
+  const recent = paid.slice().sort((a,b)=>(a.paidAt||"")<(b.paidAt||"")?1:-1).slice(0,8);
+
+  return `
+    <div class="view-head">
+      <div><h2>매출 · 장부</h2><p>${fmtFull(today)} 기준 · 결제된 건으로 집계됩니다</p></div>
+      <div class="grow"></div>
+      <button class="btn" data-act="print-sales">🖨 매출 내역 인쇄</button>
+      <button class="btn" data-act="csv">⬇ CSV(엑셀)</button>
+      <button class="btn primary" data-act="backup">💾 JSON 백업</button>
+    </div>
+
+    <div class="summary">
+      <div class="sum terra"><div class="lab">오늘 매출</div><div class="val">${won(todayRevenue)}</div><div class="sub">${state.jobs.filter(j=>j.paidAt && localDate(j.paidAt)===today).length}건 결제</div></div>
+      <div class="sum navy"><div class="lab">이번 달 누적</div><div class="val">${won(monthRevenue)}</div><div class="sub">${pad2(parseISO(today).getMonth()+1)}월 결제 합계</div></div>
+      <div class="sum amber"><div class="lab">미수금</div><div class="val">${won(unpaidSum)}</div><div class="sub">픽업 시 결제 예정 ${unpaid.length}건</div></div>
+      <div class="sum"><div class="lab">이번 달 픽업 완료</div><div class="val">${doneMonth}<span style="font-size:13px;font-weight:700;color:#9a9080">건</span></div><div class="sub">수선완료 대기 ${state.jobs.filter(j=>j.status==="done").length}건</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="집계 기간">
+        <button class="${salesPeriod==="30d"?"on":""}" data-act="period" data-period="30d">최근 30일</button>
+        <button class="${salesPeriod==="month"?"on":""}" data-act="period" data-period="month">이번 달</button>
+        <button class="${salesPeriod==="all"?"on":""}" data-act="period" data-period="all">전체</button>
+      </div>
+      <span style="font-size:12.5px;color:#8f8574">합계 <b style="color:#243049">${won(total)}</b> · ${paid.length}건</span>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-head"><h3>결제수단별</h3><span class="tot">${won(total)}</span></div>
+        ${barRows(byMethod, total, ["c1","c2","c3"])}
+        <div class="panel-foot"><span>건당 평균</span><b>${won(paid.length ? Math.round(total/paid.length) : 0)} · ${paid.length}건</b></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>품목별</h3><span class="tot">${won(total)}</span></div>
+        ${barRows(byItem, total, ["c3","c1","c2","c3","c1","c2","c1"])}
+        <div class="panel-foot"><span>가장 많은 품목</span><b>${byItem[0] ? esc(byItem[0].label)+" · "+won(byItem[0].value) : "-"}</b></div>
+      </div>
+    </div>
+
+    <div class="panels" style="margin-top:14px">
+      <div class="panel">
+        <div class="panel-head"><h3>최근 결제</h3><span class="tot">${paid.length}건</span></div>
+        ${recent.length ? `<table class="tbl"><thead><tr><th>결제일</th><th>고객</th><th>품목</th><th style="text-align:right">금액</th></tr></thead><tbody>
+          ${recent.map(j=>`<tr><td>${fmtMD(localDate(j.paidAt))}</td><td>${esc(j.customer.name)}</td><td>${esc(j.item)}</td><td class="num">${won(j.price)}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty" style="padding:22px">아직 결제 내역이 없습니다.</div>`}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>미수금 (픽업 시 결제)</h3><span class="tot">${won(unpaidSum)}</span></div>
+        ${unpaid.length ? `<table class="tbl"><thead><tr><th>접수번호</th><th>고객</th><th>상태</th><th style="text-align:right">금액</th></tr></thead><tbody>
+          ${unpaid.slice().sort((a,b)=>(a.dueDate||"")<(b.dueDate||"")?-1:1).map(j=>`<tr><td>${esc(j.no)}</td><td>${esc(j.customer.name)}</td><td><span class="pill ${j.status}">${ST_LABEL[j.status]}</span></td><td class="num">${won(j.price)}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty" style="padding:22px">미수금이 없습니다 👍</div>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>백업 · 복원</h3>
+      <p class="desc">☁️ 동기화를 켰다면 Firebase에, 안 켰다면 이 브라우저(localStorage)에 저장됩니다. 기기를 바꾸거나 브라우저 기록을 지우기 전에 JSON으로 백업해 두세요.</p>
+      <div class="dz-btns">
+        <button class="btn" data-act="backup">💾 전체 데이터 JSON 백업</button>
+        <button class="btn" data-act="restore">📂 백업 파일 복원</button>
+        <button class="btn" data-act="csv">⬇ 엑셀용 CSV</button>
+      </div>
+      <input type="file" id="restoreInputSales" accept="application/json,.json" hidden>
+      <div class="hint">현재 저장된 접수 <b>${state.jobs.length}건</b> · 약 ${Math.round(JSON.stringify(state).length/1024)}KB</div>
+    </div>
+  `;
+}
+function barRows(rows, total, colors){
+  const max = Math.max(1, ...rows.map(r=>r.value));
+  return rows.map((r,i)=>{
+    const pct = total>0 ? Math.round(r.value/total*100) : 0;
+    const w = r.value>0 ? Math.max(4, Math.round(r.value/max*100)) : 0;
+    return `<div class="bar-row">
+      <span class="bar-label">${esc(r.label)}</span>
+      <div class="bar-track"><div class="bar-fill ${colors[i%colors.length]}" style="width:${w}%"></div></div>
+      <span class="bar-val">${won(r.value)}${total>0&&r.value>0?` <span style="color:#a99c85;font-weight:700">${pct}%</span>`:""}</span>
+    </div>`;
+  }).join("");
+}
+
+/* ================= 고객 탭 ================= */
+let custQ = "";
+function customerList(){
+  const map = new Map();
+  state.jobs.forEach(j=>{
+    const key = digits(j.customer.phone) || ("name:"+j.customer.name);
+    let c = map.get(key);
+    if(!c){ c = { key, name:j.customer.name, phone:j.customer.phone, count:0, total:0, jobs:[], memo:"", memoAt:"", last:"" }; map.set(key,c); }
+    c.count++; c.total += Number(j.price||0);
+    c.jobs.push(j);
+    if(j.customer.name) c.name = j.customer.name;
+    if(j.memo && j.memo.trim() && (!c.memoAt || new Date(j.createdAt) > new Date(c.memoAt))){
+      c.memo = j.memo.trim(); c.memoAt = j.createdAt;
+    }
+    if(!c.last || new Date(j.createdAt) > new Date(c.last)) c.last = j.createdAt;
+  });
+  return Array.from(map.values()).sort((a,b)=> b.total - a.total || b.count - a.count);
+}
+function customersViewHTML(){
+  return `
+    <div class="view-head">
+      <div><h2>단골 고객</h2><p>전화번호 기준 자동 집계 · ${customerList().length}명</p></div>
+      <div class="grow"></div>
+      <button class="btn" data-act="print-customers">🖨 고객 목록 인쇄</button>
+    </div>
+    <div class="toolbar">
+      <div class="search"><span class="ico">🔍</span>
+        <input id="custSearch" type="search" value="${esc(custQ)}" placeholder="고객명 · 전화번호 검색" autocomplete="off">
+      </div>
+    </div>
+    <div id="custBody">${customerBodyHTML()}</div>
+  `;
+}
+function renderCustomerBody(){
+  const b = $("#custBody");
+  if(b) b.innerHTML = customerBodyHTML();
+}
+function customerBodyHTML(){
+  const q = custQ.trim().toLowerCase();
+  const list = customerList().filter(c=>{
+    if(!q) return true;
+    return (c.name||"").toLowerCase().indexOf(q) !== -1 || digits(c.phone).indexOf(q) !== -1;
+  });
+  if(!list.length) return `<div class="empty"><span class="em">👤</span>${q ? "조건에 맞는 고객이 없어요." : "접수 내역이 쌓이면 단골 고객이 자동으로 정리됩니다."}</div>`;
+  return `<div class="cust-grid">${list.map(c=>`
+    <div class="cust" data-act="cust" data-key="${esc(c.key)}" tabindex="0">
+      <div class="cust-top">
+        <span class="avatar">${esc((c.name||"?").slice(0,1))}</span>
+        <div style="min-width:0">
+          <div class="cust-name">${esc(c.name)}</div>
+          <div class="cust-phone">${esc(c.phone || "연락처 없음")}</div>
+        </div>
+        <span style="margin-left:auto;font-size:11px;color:#a99c85">최근 ${fmtMD(localDate(c.last))}</span>
+      </div>
+      <div class="cust-stats">
+        <div>방문·접수<b>${c.count}회</b></div>
+        <div>누적 이용<b>${won(c.total)}</b></div>
+        <div>픽업완료<b>${c.jobs.filter(j=>j.status==="pickedup").length}건</b></div>
+      </div>
+      <div class="cust-memo">${c.memo ? `<span class="k">최근 메모</span>${esc(c.memo)}` : `<span class="k">메모</span><span style="color:#a99c85">기록된 치수 메모가 없습니다.</span>`}</div>
+    </div>`).join("")}</div>`;
+}
+function openCustomerModal(key){
+  const c = customerList().find(x=>x.key===key);
+  if(!c) return;
+  const jobs = c.jobs.slice().sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1);
+  showOverlay(`
+    <div class="sheet-head">
+      <div>
+        <h2>${esc(c.name)}</h2>
+        <p class="sub">${esc(c.phone || "연락처 없음")} · 접수 ${c.count}회 · 누적 ${won(c.total)}</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      ${c.memo ? `<div class="card" style="padding:13px;margin-bottom:14px;background:#f8f1e5;box-shadow:none">
+        <div style="font-size:11px;color:#a2937a;font-weight:800;margin-bottom:4px">최근 치수 · 특이사항</div>
+        <div style="font-size:13px;line-height:1.55">${esc(c.memo)}</div>
+      </div>` : ""}
+      <div style="font-size:12px;font-weight:800;color:#7b7161;margin-bottom:8px">이용 이력</div>
+      <table class="tbl">
+        <thead><tr><th>접수일</th><th>접수번호</th><th>품목 · 내용</th><th style="text-align:right">금액</th><th>상태</th></tr></thead>
+        <tbody>${jobs.map(j=>`<tr>
+          <td>${fmtMD(localDate(j.createdAt))}</td>
+          <td style="font-variant-numeric:tabular-nums">${esc(j.no)}</td>
+          <td>${esc(j.item)}<div style="color:#a1978a;font-size:11px">${esc((j.detail||"").slice(0,26))}</div></td>
+          <td class="num">${won(j.price)}</td>
+          <td><span class="pill ${j.status}">${ST_LABEL[j.status]}</span></td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" data-close>닫기</button>
+      <button class="btn primary" data-act="new-for" data-key="${esc(c.key)}">＋ 이 고객으로 새 접수</button>
+    </div>`, { wide:true });
+}
+
+/* ================= 설정 탭 ================= */
+function syncCardHTML(){
+  const cfg = (syncDraft && syncDraft.config) || sync.config || {};
+  const keyVal = (syncDraft && syncDraft.shopKey) || sync.shopKey;
+  const cfgText = (cfg && cfg.databaseURL) ? JSON.stringify(cfg, null, 2) : (cfg && Object.keys(cfg).length ? JSON.stringify(cfg, null, 2) : "");
+  const field = (id, label, val, ph, extra) => `
+    <div class="field">
+      <label for="${id}">${label}</label>
+      <input class="input mono" id="${id}" value="${esc(val||"")}" placeholder="${esc(ph||"")}" spellcheck="false" autocomplete="off" ${extra||""}>
+    </div>`;
+  return `
+    <div class="card">
+      <h3>☁️ 실시간 동기화 <span class="sync-badge ${syncStatusCls()}">${syncStatusLabel()}</span></h3>
+      <p class="desc">아내분 아이폰과 이 폰에서 같은 접수·매출을 실시간으로 함께 봅니다. Firebase Realtime Database 무료 요금제로 동작합니다. 연결하지 않아도 앱은 지금처럼 이 기기에만 저장됩니다.</p>
+      <div class="sync-state" id="syncState">${syncStateHTML()}</div>
+
+      <div class="seg" role="group" aria-label="입력 방식" style="display:flex;width:100%;margin:13px 0 11px">
+        <button class="${syncMode==="json"?"on":""}" data-act="sync-mode" data-mode="json" style="flex:1;white-space:nowrap">config 붙여넣기</button>
+        <button class="${syncMode==="fields"?"on":""}" data-act="sync-mode" data-mode="fields" style="flex:1;white-space:nowrap">항목별 입력</button>
+      </div>
+
+      ${syncMode==="json" ? `
+        <div class="field">
+          <label for="syncConfigText">firebaseConfig</label>
+          <textarea class="input mono" id="syncConfigText" spellcheck="false" style="min-height:138px" placeholder='{ "apiKey": "AIza...", "databaseURL": "https://....firebaseio.com", "projectId": "...", "appId": "..." }'>${esc(cfgText)}</textarea>
+          <div class="hint">Firebase 콘솔의 <code>const firebaseConfig = { … }</code> 블록을 그대로 붙여넣어도 됩니다. (주석·작은따옴표·마지막 쉼표 허용)</div>
+        </div>` : `
+        ${field("syncDatabaseURL", "databaseURL *", cfg.databaseURL, "https://my-shop-default-rtdb.firebaseio.com")}
+        <div class="two">
+          ${field("syncProjectId", "projectId", cfg.projectId, "my-shop")}
+          ${field("syncApiKey", "apiKey", cfg.apiKey, "AIza...")}
+        </div>
+        <div class="two">
+          ${field("syncAuthDomain", "authDomain", cfg.authDomain, "my-shop.firebaseapp.com")}
+          ${field("syncAppId", "appId", cfg.appId, "1:000:web:abc")}
+        </div>
+        ${field("syncStorageBucket", "storageBucket", cfg.storageBucket, "my-shop.appspot.com")}`}
+
+      <div class="field">
+        <label for="syncKeyInput">매장 데이터 키</label>
+        <input class="input mono" id="syncKeyInput" value="${esc(keyVal)}" placeholder="lovelyfit-main" spellcheck="false" autocomplete="off">
+        <div class="hint">두 폰이 <b>같은 키</b>를 써야 같은 데이터를 봅니다. 다른 가게와 섞이지 않도록 한 번 정해 두세요.</div>
+      </div>
+
+      <div class="dz-btns">
+        <button class="btn" data-act="sync-test">🔌 연결 테스트</button>
+        <button class="btn primary" data-act="sync-save">저장 후 연결</button>
+        ${(sync.config && sync.config.databaseURL) ? `<button class="btn danger" data-act="sync-disconnect">연결 해제</button>` : ""}
+      </div>
+
+      <div style="margin-top:14px;border-top:1px dashed var(--line-2);padding-top:13px">
+        <div class="field" style="margin:0">
+          <label>기존 데이터 올리기</label>
+          <div class="hint" style="margin:0 0 8px">이 폰에 이미 쌓인 접수를 클라우드에 <b>추가만</b> 합니다. 클라우드에 있는 접수는 지우거나 덮어쓰지 않습니다.</div>
+          <button class="btn block" data-act="sync-migrate">⬆ 이 폰 데이터를 클라우드로 올리기</button>
+        </div>
+      </div>
+
+      <details class="sync-guide">
+        <summary>처음 한 번만 하면 됩니다 · 설정 방법</summary>
+        <div class="inner sync-help">
+          <ol>
+            <li><b>console.firebase.google.com</b> 접속 → 프로젝트 만들기</li>
+            <li>왼쪽 <b>빌드 → Realtime Database</b> → 데이터베이스 만들기 → 위치는 가까운 <b>asia-southeast1</b> → <b>테스트 모드</b>로 시작</li>
+            <li>프로젝트 설정(⚙) → 내 앱 → <b>웹 앱 추가</b> → 나오는 <code>firebaseConfig</code> 복사</li>
+            <li>위 칸에 붙여넣고 <b>저장 후 연결</b> → 초록색 <b>실시간 연결됨</b> 확인</li>
+            <li>이 폰에서 <b>이 폰 데이터를 클라우드로 올리기</b>를 한 번 누르기</li>
+            <li>아내분 폰에서도 같은 주소를 열고 <b>같은 firebaseConfig·매장 데이터 키</b>를 넣으면 접수가 자동으로 내려옵니다</li>
+          </ol>
+          <div style="margin-top:9px">⚠️ 무료 <b>테스트 모드</b> 규칙은 <b>30일 뒤 만료</b>됩니다. 그때는 Firebase 콘솔 → Realtime Database → 규칙에서 다시 열어 주세요. 주소를 아는 사람은 볼 수 있으니 아래 <b>매장 PIN</b>을 함께 켜 두세요.</div>
+        </div>
+      </details>
+    </div>`;
+}
+function pinCardHTML(){
+  const on = pinActive();
+  return `
+    <div class="card">
+      <h3>🔒 매장 잠금 (PIN)</h3>
+      <p class="desc">주소를 아는 사람이 함부로 열지 못하도록 4자리 PIN을 겁니다. PIN은 이 브라우저(폰)에만 저장되니 두 폰에서 각각 켜 주세요.</p>
+      <div class="sync-state" id="pinState" style="margin:0 0 13px">${on
+        ? "지금 <b>PIN 잠금이 켜져</b> 있습니다. 앱을 새로 열면 PIN을 물어봅니다. (이번에 연 화면은 이미 잠금 해제 상태)"
+        : "PIN 잠금이 <b>꺼져</b> 있습니다. 아래에 4자리를 정하고 <b>PIN 켜기</b>를 누르면 다음부터 잠깁니다."}</div>
+      <div class="two">
+        <div class="field">
+          <label for="pinCode">새 PIN (숫자 4자리)</label>
+          <input class="input" id="pinCode" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="pinCode2">한 번 더 입력</label>
+          <input class="input" id="pinCode2" inputmode="numeric" maxlength="4" placeholder="예: 1234" autocomplete="off">
+        </div>
+      </div>
+      <div class="dz-btns">
+        <button class="btn primary" data-act="pin-save">${on ? "PIN 변경" : "PIN 켜기"}</button>
+        <button class="btn" data-act="pin-lock" ${on ? "" : "disabled style=\"opacity:.5;cursor:not-allowed\""}>지금 잠그기</button>
+        ${on ? `<button class="btn danger" data-act="pin-off">PIN 끄기</button>` : ""}
+      </div>
+    </div>`;
+}
+function settingsViewHTML(){
+  const s = state.settings;
+  const preview = fillTemplate(s.smsTemplate, { customer:{name:"김서연"}, item:"바지 기장", price:9000 });
+  return `
+    <div class="view-head">
+      <div><h2>설정</h2><p>가게 정보 · 안내 문구 · 데이터 관리</p></div>
+    </div>
+    <div class="settings-grid">
+      <div>
+        <div class="card">
+          <h3>가게 정보</h3>
+          <p class="desc">접수증과 인쇄물 상단에 표시됩니다 · 입력하면 자동 저장됩니다.</p>
+          <div class="field">
+            <label for="s-shop">상호명</label>
+            <input class="input" id="s-shop" data-set="shopName" value="${esc(s.shopName)}" placeholder="러블리핏 수선실">
+          </div>
+          <div class="field">
+            <label for="s-phone">가게 연락처</label>
+            <input class="input" id="s-phone" data-set="shopPhone" value="${esc(s.shopPhone)}" placeholder="054-000-0000" inputmode="tel">
+          </div>
+          <div class="field">
+            <label for="s-foot">접수증 하단 인쇄 문구</label>
+            <textarea class="input" id="s-foot" data-set="receiptFooter" placeholder="방문해 주셔서 감사합니다.">${esc(s.receiptFooter)}</textarea>
+            <div class="hint">줄바꿈도 그대로 인쇄됩니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>완성 안내 문자 문구</h3>
+          <p class="desc">수선완료로 바꿀 때 이 틀로 문구가 만들어집니다. 문자 앱에 바로 채워집니다.</p>
+          <div class="field">
+            <label for="s-sms">기본 안내 문구</label>
+            <textarea class="input" id="s-sms" data-set="smsTemplate" style="min-height:96px">${esc(s.smsTemplate)}</textarea>
+            <div class="hint"><code>{shop}</code> 상호명 · <code>{name}</code> 고객명 · <code>{item}</code> 품목 · <code>{price}</code> 금액(숫자)</div>
+          </div>
+          <div class="field">
+            <label>미리보기</label>
+            <div style="background:#f8f1e5;border:1px solid #eee0cb;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;white-space:pre-wrap" id="smsPreview">${esc(preview)}</div>
+          </div>
+          <div class="msg-note" style="margin:0"><span>🤖 완전 무인 자동 발송(카카오 알림톡·SMS API)은 추후 연동 시 지원됩니다. 현재는 <b>문자 앱 열기</b>와 <b>문구 복사</b>로 바로 보낼 수 있습니다.</span></div>
+        </div>
+      </div>
+
+      <div>
+        ${syncCardHTML()}
+        ${pinCardHTML()}
+        <div class="card">
+          <h3>데이터 백업 · 복원</h3>
+          <p class="desc">☁️ 동기화를 켰다면 Firebase에, 안 켰다면 이 브라우저에 저장됩니다. 폰을 바꾸기 전에는 한 번 백업해 두세요.</p>
+          <div class="dz-btns" style="margin-bottom:10px">
+            <button class="btn block" data-act="backup">💾 JSON 백업 파일 내려받기</button>
+          </div>
+          <div class="dz-btns">
+            <button class="btn block" data-act="restore">📂 백업 파일로 복원</button>
+          </div>
+          <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+          <div class="hint">현재 접수 <b>${state.jobs.length}건</b> · 약 ${Math.round(JSON.stringify(state).length/1024)}KB 저장됨</div>
+        </div>
+
+        <div class="card">
+          <h3>샘플 · 초기화</h3>
+          <p class="desc">처음 화면을 다시 보고 싶거나, 실제 사용 전에 정리할 때 씁니다.</p>
+          <div class="danger-zone">
+            <h4>샘플 데이터로 되돌리기</h4>
+            <p>지금 접수 ${state.jobs.length}건이 모두 지워지고 샘플 4건이 들어갑니다.</p>
+            <div class="dz-btns"><button class="btn sm" data-act="seed">샘플 데이터 초기화</button></div>
+          </div>
+          <div class="danger-zone" style="margin-top:10px">
+            <h4>전체 비우기</h4>
+            <p>접수 내역을 모두 삭제하고 빈 상태로 시작합니다. (가게 정보·문구는 유지)</p>
+            <div class="dz-btns"><button class="btn sm danger" data-act="wipe">전체 비우기</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>사용 팁</h3>
+          <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#6f6657;line-height:1.8">
+            <li>연락처에 <b>전화번호 뒷자리</b>만 넣어도 단골의 지난 사이즈 메모가 자동으로 불러와집니다.</li>
+            <li>카드의 <b>접수 / 작업중 / 수선완료 / 픽업완료</b>를 눌러 한 번에 상태를 바꿀 수 있어요.</li>
+            <li>수선완료로 바꾸면 <b>완성 안내 문자</b> 창이 자동으로 열립니다.</li>
+            <li>접수증은 <b>🖨</b> 버튼에서 미리보기 후 바로 인쇄할 수 있습니다.</li>
+            <li>브라우저 메뉴의 <b>홈 화면에 추가</b>로 앱처럼 실행할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+let settingsTimer = null;
+function bindSettings(){
+  $$("[data-set]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      state.settings[inp.dataset.set] = inp.value;
+      const nm = $("#brandName"); if(nm) nm.textContent = state.settings.shopName || "러블리핏 수선실";
+      if(inp.dataset.set==="smsTemplate"){
+        const p = $("#smsPreview");
+        if(p) p.textContent = fillTemplate(state.settings.smsTemplate, { customer:{name:"김서연"}, item:"바지 기장", price:9000 });
+      }
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(()=>{ persist(); }, 500);
+    });
+  });
+  const f = $("#restoreInput");
+  if(f) f.addEventListener("change", handleRestoreFile);
+}
+
+/* ================= 동기화 · PIN 동작 ================= */
+function collectSyncFormDraft(){
+  const keyEl = $("#syncKeyInput");
+  const shopKey = keyEl && keyEl.value.trim() ? sanitizeKey(keyEl.value.trim()) : (syncDraft && syncDraft.shopKey) || sync.shopKey;
+  if(syncMode === "json"){
+    const el = $("#syncConfigText");
+    const txt = el ? el.value.trim() : "";
+    if(txt){
+      try{ syncDraft = { config: parseConfigText(txt), shopKey }; return; }
+      catch(err){ syncDraft = Object.assign({}, syncDraft || {}, { shopKey }); return; }
+    }
+    syncDraft = Object.assign({}, syncDraft || {}, { shopKey });
+    return;
+  }
+  const g = id => { const el = $("#"+id); return el ? el.value.trim() : ""; };
+  const config = {};
+  ["apiKey","authDomain","databaseURL","projectId","storageBucket","appId"].forEach(k=>{
+    const v = g("sync" + k.charAt(0).toUpperCase() + k.slice(1));
+    if(v) config[k] = v;
+  });
+  syncDraft = { config, shopKey };
+}
+function syncReadForm(){
+  let config = null;
+  if(syncMode === "json"){
+    const el = $("#syncConfigText");
+    const txt = el ? el.value.trim() : "";
+    if(!txt) return { error:"firebaseConfig를 붙여넣어 주세요" };
+    try{ config = parseConfigText(txt); }
+    catch(err){ return { error:"firebaseConfig를 읽지 못했습니다. { } 부터 끝까지 그대로 복사해 붙여넣어 주세요" }; }
+  }else{
+    const g = id => { const el = $("#"+id); return el ? el.value.trim() : ""; };
+    config = {};
+    ["apiKey","authDomain","databaseURL","projectId","storageBucket","appId"].forEach(k=>{
+      const v = g("sync" + k.charAt(0).toUpperCase() + k.slice(1));
+      if(v) config[k] = v;
+    });
+  }
+  if(!config || typeof config !== "object" || Array.isArray(config)) return { error:"firebaseConfig 형식이 아닙니다" };
+  if(!config.databaseURL) return { error:"databaseURL이 없습니다. Firebase 콘솔의 firebaseConfig 전체를 복사해 주세요" };
+  if(!/^https?:\/\//.test(config.databaseURL)) return { error:"databaseURL은 https://… 형태여야 합니다" };
+  const keyEl = $("#syncKeyInput");
+  const shopKey = sanitizeKey((keyEl && keyEl.value.trim()) ? keyEl.value.trim() : sync.shopKey);
+  return { config, shopKey };
+}
+
+async function syncTestConnection(){
+  const r = syncReadForm();
+  if(r.error){ toast(r.error, "warn"); return; }
+  toast("연결을 확인하는 중…");
+  const TEST_APP = "lovelyfitTestApp";
+  try{
+    const ready = await ensureFirebaseSDK();
+    if(!ready) throw new Error("Firebase SDK를 불러오지 못했습니다");
+    const old = firebase.apps.find(a=>a.name===TEST_APP);
+    if(old) await Promise.resolve(old.delete()).catch(()=>{});
+    const testApp = firebase.initializeApp(r.config, TEST_APP);
+    const tdb = firebase.database(testApp);
+    await withTimeout(tdb.ref("shops/" + r.shopKey + "/jobs").limitToFirst(1).once("value"), 9000, "데이터베이스 응답");
+    await Promise.resolve(testApp.delete()).catch(()=>{});
+    toast("연결 성공! 이제 '저장 후 연결'을 눌러 주세요", "ok");
+  }catch(err){
+    try{ const a = firebase.apps.find(x=>x.name===TEST_APP); if(a) await Promise.resolve(a.delete()).catch(()=>{}); }catch(e){}
+    toast("연결 실패: " + (err && err.message ? err.message : "설정값을 확인해 주세요"), "warn");
+  }
+}
+
+async function syncSaveAndConnect(){
+  const r = syncReadForm();
+  if(r.error){ toast(r.error, "warn"); return; }
+  const changed = !sync.config || stableJson(sync.config) !== stableJson(r.config) || sync.shopKey !== r.shopKey;
+  if(changed){
+    try{ if(sync.app) await Promise.resolve(sync.app.delete()).catch(()=>{}); }catch(e){}
+    sync.app = null; sync.db = null;
+    sync.pushed = { jobs:new Map(), settings:"" };
+  }
+  sync.config = r.config;
+  sync.shopKey = r.shopKey;
+  syncDraft = null;
+  saveSyncPrefs();
+  setSyncStatus("connecting");
+  render();                       // 연결 중 상태로 바로 다시 그려 '연결 해제' 버튼이 보이게
+  const res = await connectSync();
+  if(res.ok){
+    toast("실시간 동기화를 시작합니다", "ok");
+  }else{
+    toast("연결 실패: " + res.error, "warn");
+  }
+  render();
+}
+
+async function syncDisconnect(){
+  if(!confirm("실시간 동기화를 끄고 이 기기에만 저장하는 모드로 돌아갑니다.\n클라우드에 저장된 데이터는 그대로 남습니다. 계속할까요?")) return;
+  try{ if(sync.app) await Promise.resolve(sync.app.delete()).catch(()=>{}); }catch(e){}
+  sync.app = null; sync.db = null; sync.config = null;
+  sync.initialJobs = false; sync.initialSettings = false; sync.canWrite = false;
+  sync.cloudEmpty = null; sync.lastSync = "";
+  sync.pushed = { jobs:new Map(), settings:"" };
+  syncDraft = null;
+  saveSyncPrefs();            // config:null 로 저장 → 다음에 열어도 로컬 모드
+  setSyncStatus("off");
+  render();
+  toast("로컬 모드로 돌아왔습니다", "ok");
+}
+
+async function migrateLocalToCloud(){
+  if(!sync.db || !sync.canWrite){
+    toast("먼저 위에서 클라우드에 연결해 주세요", "warn");
+    return;
+  }
+  let val;
+  try{
+    const snap = await sync.db.ref(basePath() + "/jobs").once("value");
+    val = snap.val();
+  }catch(err){
+    toast("클라우드 데이터를 읽지 못했습니다: " + (err && err.message ? err.message : ""), "warn");
+    return;
+  }
+  const remoteIds = new Set(val && typeof val === "object" ? Object.keys(val) : []);
+  const missing = state.jobs.filter(j=>!remoteIds.has(j.id));
+  const keep = state.jobs.length - missing.length;
+  let sVal = null;
+  try{ sVal = (await sync.db.ref(basePath() + "/settings").once("value")).val(); }catch(e){}
+
+  const msg = remoteIds.size
+    ? "클라우드에 이미 접수 " + remoteIds.size + "건이 있습니다.\n\n· 이 폰의 접수 " + state.jobs.length + "건 중 새로 올릴 것: " + missing.length + "건\n· 이미 있는 " + keep + "건: 그대로 둠 (누르지 않음)\n· 클라우드에만 있는 접수: 삭제하지 않음\n\n올릴까요?"
+    : "클라우드가 아직 비어 있습니다.\n\n· 이 폰의 접수 " + state.jobs.length + "건\n· 가게 정보·문자 문구 설정\n\n을 그대로 올립니다. (클라우드에서 지워지는 것은 없습니다)\n\n올릴까요?";
+  if(!confirm(msg)) return;
+
+  let okCount = 0, failCount = 0;
+  for(const j of missing){
+    try{
+      await sync.db.ref(basePath() + "/jobs/" + j.id).set(canonical(j));
+      sync.pushed.jobs.set(j.id, stableJson(j));
+      okCount++;
+    }catch(err){ failCount++; }
+  }
+  let settingsNote = "";
+  if(!sVal || typeof sVal !== "object"){
+    try{
+      await sync.db.ref(basePath() + "/settings").set(canonical(state.settings));
+      sync.pushed.settings = stableJson(state.settings);
+      settingsNote = " · 가게 설정도 올렸습니다";
+    }catch(err){ failCount++; }
+  }else{
+    settingsNote = " · 가게 설정은 클라우드 값을 그대로 둡니다";
+  }
+  sync.cloudEmpty = false;
+  updateSyncBadge();
+  if(failCount) toast("접수 " + okCount + "건 올림 · " + failCount + "건 실패 (규칙·네트워크 확인)" + settingsNote, "warn");
+  else toast("클라우드에 접수 " + okCount + "건을 올렸습니다" + settingsNotes(okCount, remoteIds.size, keep) + settingsNote, "ok");
+  render();
+}
+function settingsNotes(okCount, remoteSize, keep){
+  if(remoteSize && keep) return " (이미 있던 " + keep + "건은 그대로)";
+  if(!okCount) return " (새로 올릴 접수가 없었습니다)";
+  return "";
+}
+
+function pinSave(){
+  const aEl = $("#pinCode"), bEl = $("#pinCode2");
+  const a = aEl ? digits(aEl.value) : "";
+  const b = bEl ? digits(bEl.value) : "";
+  if(!/^\d{4}$/.test(a)){ toast("PIN은 숫자 4자리로 정해 주세요", "warn"); if(aEl) aEl.focus(); return; }
+  if(a !== b){ toast("두 칸의 PIN이 다릅니다. 다시 입력해 주세요", "warn"); if(bEl){ bEl.focus(); bEl.select(); } return; }
+  const wasOn = pinActive();
+  pin.code = a;
+  pin.enabled = true;
+  savePinPrefs();
+  unlocked = true;      // 지금 화면은 잠그지 않음 (다음에 열 때 물어봅니다)
+  lockEntry = "";
+  toast(wasOn ? "PIN을 바꿨습니다" : "PIN 잠금을 켰습니다. 다음에 열 때 PIN을 물어봅니다", "ok");
+  render();
+}
+function pinOff(){
+  if(!confirm("매장 PIN 잠금을 끌까요? 이 폰에서는 다시 PIN을 묻지 않습니다.")) return;
+  pin.enabled = false;
+  savePinPrefs();
+  unlocked = true;
+  closeLockScreen();
+  toast("PIN 잠금을 껐습니다", "ok");
+  render();
+}
+function pinLockNow(){
+  if(!pinActive()){ toast("먼저 PIN을 설정해 주세요", "warn"); return; }
+  unlocked = false;
+  closeOverlays();
+  showLockScreen();
+}
+
+/* ================= 내보내기 ================= */
+function download(content, name, type){
+  const blob = new Blob([content], { type: type || "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 1500);
+}
+function csvEscape(v){ return '"' + String(v==null?"":v).replace(/"/g, '""') + '"'; }
+function exportCSV(){
+  const rows = [["접수번호","접수일","고객명","연락처","품목","수선내용","금액","결제상태","결제수단","결제일","완료예정일","진행상태","메모"]];
+  state.jobs.slice().sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? -1 : 1).forEach(j=>{
+    rows.push([
+      j.no, localDate(j.createdAt), j.customer.name, j.customer.phone, j.item, j.detail,
+      Number(j.price||0), PAY_STATUS[j.payStatus]||"", PAY_METHODS[j.payMethod]||"",
+      j.paidAt ? localDate(j.paidAt) : "", j.dueDate||"", ST_LABEL[j.status]||"", j.memo||""
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  download(csv, "러블리핏_매출내역_" + todayISO().replace(/-/g,"") + ".csv", "text/csv;charset=utf-8");
+  toast("CSV 파일을 내려받았습니다 (엑셀에서 바로 열림)", "ok");
+}
+function exportJSON(){
+  const payload = { app:"lovelyfit", version:1, exportedAt:new Date().toISOString(), settings:state.settings, jobs:state.jobs };
+  download(JSON.stringify(payload, null, 2), "러블리핏_백업_" + todayISO().replace(/-/g,"") + ".json", "application/json");
+  toast("백업 파일을 내려받았습니다", "ok");
+}
+function handleRestoreFile(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    try{
+      const data = JSON.parse(fr.result);
+      const jobs = Array.isArray(data) ? data : data.jobs;
+      if(!Array.isArray(jobs)) throw new Error("형식이 맞지 않습니다");
+      if(!confirm("백업 파일의 접수 " + jobs.length + "건으로 현재 데이터(" + state.jobs.length + "건)를 바꿉니다. 계속할까요?")) return;
+      state.jobs = jobs.map(j=>({
+        id: j.id || uid(),
+        no: j.no || makeJobNo(),
+        customer: j.customer || { name:"", phone:"" },
+        item: j.item || "리폼/기타",
+        detail: j.detail || "",
+        price: Number(j.price||0),
+        payStatus: j.payStatus || "prepaid",
+        payMethod: j.payMethod || "card",
+        dueDate: j.dueDate || "",
+        memo: j.memo || "",
+        photo: j.photo || null,
+        status: j.status || "received",
+        createdAt: j.createdAt || new Date().toISOString(),
+        paidAt: j.paidAt || null,
+        doneAt: j.doneAt || null,
+        pickedUpAt: j.pickedUpAt || null,
+        notifiedAt: j.notifiedAt || null,
+        statusHistory: j.statusHistory || []
+      }));
+      if(data.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+      closeOverlays();
+      save();
+      toast("복원 완료 · 접수 " + state.jobs.length + "건", "ok");
+    }catch(err){
+      toast("백업 파일을 읽지 못했습니다: " + (err.message||""), "warn");
+    }finally{
+      e.target.value = "";
+    }
+  };
+  fr.readAsText(file);
+}
+
+/* ================= 오버레이 ================= */
+function showOverlay(inner, opt){
+  const wrap = document.createElement("div");
+  wrap.className = "overlay";
+  wrap.innerHTML = `<div class="sheet ${opt && opt.wide ? "wide":""}" role="dialog" aria-modal="true">${inner}</div>`;
+  wrap.addEventListener("click", e=>{
+    if(e.target === wrap) closeOverlay(wrap);
+  });
+  $("#modalRoot").appendChild(wrap);
+  document.body.style.overflow = "hidden";
+  return wrap;
+}
+function closeOverlay(el){ if(el && el.parentNode) el.parentNode.removeChild(el); if(!$("#modalRoot").children.length) document.body.style.overflow = ""; }
+function closeOverlays(){ $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; jobModalEl = null; }
+
+/* ================= 이벤트 ================= */
+document.addEventListener("click", async e=>{
+  const pinBtn = e.target.closest("[data-pin]");
+  if(pinBtn){ e.preventDefault(); pinPress(pinBtn.dataset.pin); return; }
+
+  const closeBtn = e.target.closest("[data-close]");
+  if(closeBtn){ const ov = closeBtn.closest(".overlay"); if(ov) closeOverlay(ov); return; }
+
+  const tabBtn = e.target.closest("#tabs .tab");
+  if(tabBtn){ setTab(tabBtn.dataset.tab); return; }
+
+  const actEl = e.target.closest("[data-act]");
+  if(!actEl){
+    const card = e.target.closest(".job-card");
+    if(card && card.dataset.id) openJobModal(card.dataset.id);
+    return;
+  }
+  const act = actEl.dataset.act;
+
+  switch(act){
+    case "new": openJobModal(null); break;
+    case "edit": e.stopPropagation(); openJobModal(actEl.dataset.id); break;
+    case "status": e.stopPropagation(); setStatus(actEl.dataset.id, actEl.dataset.status); break;
+    case "msg": e.stopPropagation(); openMessageModal(actEl.dataset.id); break;
+    case "print": e.stopPropagation(); openReceipt(actEl.dataset.id); break;
+    case "do-print": {
+      e.stopPropagation();
+      const j = getJob(actEl.dataset.id);
+      const ov = actEl.closest(".overlay");
+      const mode = (ov && ov.dataset.mode) || "receipt";
+      if(j) doPrint(mode==="tag" ? tagHTML(j) : receiptHTML(j));
+      break;
+    }
+    case "rc-mode": {
+      const ov = actEl.closest(".overlay");
+      const j = getJob(ov && ov.querySelector("[data-act='do-print']").dataset.id);
+      if(!ov || !j) break;
+      ov.dataset.mode = actEl.dataset.mode;
+      $$("[data-act='rc-mode']", ov).forEach(b=>b.classList.toggle("on", b.dataset.mode===actEl.dataset.mode));
+      $("#rcBody", ov).innerHTML = actEl.dataset.mode==="tag" ? tagHTML(j) : receiptHTML(j);
+      break;
+    }
+    case "sms": markNotified(actEl.dataset.id); break;
+    case "copy-msg": {
+      const ta = $("#msgText");
+      const t = ta ? ta.value : "";
+      const ok = await copyText(t);
+      markNotified(actEl.dataset.id);
+      toast(ok ? "문구를 복사했어요. 카톡에 붙여넣기 하세요." : "복사에 실패했어요. 문구를 직접 선택해 주세요.", ok ? "ok" : "warn");
+      break;
+    }
+    case "pick-item": { collectForm(); draft.item = actEl.dataset.item; rerenderPicks(); break; }
+    case "pick-paystatus": { collectForm(); draft.payStatus = actEl.dataset.v; rerenderPicks(); break; }
+    case "pick-paymethod": { collectForm(); draft.payMethod = actEl.dataset.v; rerenderPicks(); break; }
+    case "photo-pick": { const pi = $("#photoInput"); if(pi) pi.click(); break; }
+    case "photo-del": { draft.photo = null; $("#photoBox").innerHTML = photoBoxHTML(); break; }
+    case "save": saveDraft(); break;
+    case "del": {
+      const id = actEl.dataset.id;
+      if(confirm("이 접수를 삭제할까요? 되돌릴 수 없습니다.")){
+        state.jobs = state.jobs.filter(j=>j.id!==id);
+        closeOverlays(); save(); toast("삭제했습니다");
+      }
+      break;
+    }
+    case "filter": { filter.status = actEl.dataset.filter; render(); break; }
+    case "view": { jobView = actEl.dataset.view; try{ localStorage.setItem("lovelyfit.view", jobView); }catch(e){} render(); break; }
+    case "period": { salesPeriod = actEl.dataset.period; render(); break; }
+    case "cust": openCustomerModal(actEl.dataset.key); break;
+    case "new-for": {
+      const c = customerList().find(x=>x.key===actEl.dataset.key);
+      closeOverlays();
+      openJobModal(null, c ? { name:c.name, phone:c.phone, memo: c.memo } : null);
+      break;
+    }
+    case "csv": exportCSV(); break;
+    case "backup": exportJSON(); break;
+    case "restore": { const f = $("#restoreInput") || $("#restoreInputSales"); if(f) f.click(); break; }
+    case "seed": {
+      if(confirm("현재 접수 " + state.jobs.length + "건을 지우고 샘플 4건으로 되돌릴까요?")){
+        state.jobs = seedJobs(); save(); toast("샘플 데이터로 되돌렸습니다", "ok");
+      }
+      break;
+    }
+    case "wipe": {
+      if(confirm("접수 " + state.jobs.length + "건을 모두 삭제할까요? 되돌릴 수 없습니다.")){
+        if(confirm("정말 삭제합니다. 백업하지 않았다면 지금 취소하고 먼저 JSON 백업을 받아 두세요.")){
+          state.jobs = []; save(); toast("전체 데이터를 비웠습니다", "ok");
+        }
+      }
+      break;
+    }
+    case "print-customers": {
+      const list = customerList();
+      const rows = list.map(c=>[c.name, c.phone||"-", c.count+"회", won(c.total), localDate(c.last), c.memo||""]);
+      doPrint(printDocHTML("단골 고객 목록", ["고객명","연락처","접수","누적 금액","최근","치수 메모"], rows, "총 " + list.length + "명"));
+      break;
+    }
+    case "print-sales": {
+      const paid = paidJobs(salesPeriod).slice().sort((a,b)=>(a.paidAt||"")<(b.paidAt||"")?-1:1);
+      const rows = paid.map(j=>[ localDate(j.paidAt), j.no, j.customer.name, j.item, PAY_METHODS[j.payMethod]||"", won(j.price) ]);
+      const total = paid.reduce((a,j)=>a+Number(j.price||0),0);
+      doPrint(printDocHTML("매출 내역", ["결제일","접수번호","고객","품목","수단","금액"], rows, "합계 " + won(total) + " · " + paid.length + "건"));
+      break;
+    }
+    case "sync-mode": { e.stopPropagation(); collectSyncFormDraft(); syncMode = actEl.dataset.mode; render(); break; }
+    case "sync-test": syncTestConnection(); break;
+    case "sync-save": syncSaveAndConnect(); break;
+    case "sync-disconnect": syncDisconnect(); break;
+    case "sync-migrate": migrateLocalToCloud(); break;
+    case "pin-save": pinSave(); break;
+    case "pin-off": pinOff(); break;
+    case "pin-lock": pinLockNow(); break;
+  }
+});
+document.addEventListener("keydown", e=>{
+  if($("#lockRoot")){
+    if(/^\d$/.test(e.key)){ e.preventDefault(); pinPress(e.key); return; }
+    if(e.key === "Backspace"){ e.preventDefault(); pinPress("clear"); return; }
+  }
+  if(e.key === "Escape"){
+    const ovs = $$("#modalRoot .overlay");
+    if(ovs.length) closeOverlay(ovs[ovs.length-1]);
+  }
+  if(e.key === "Enter" && e.target && e.target.classList && e.target.classList.contains("job-card")){
+    if(e.target.dataset.id) openJobModal(e.target.dataset.id);
+  }
+});
+function collectForm(){
+  const g = id => { const el = $("#"+id); return el ? el.value : undefined; };
+  if(!draft) return;
+  const n = g("f-name"), p = g("f-phone"), dt = g("f-detail"), pr = g("f-price"), du = g("f-due"), mm = g("f-memo");
+  if(n!==undefined) draft.customer.name = n;
+  if(p!==undefined) draft.customer.phone = p;
+  if(dt!==undefined) draft.detail = dt;
+  if(pr!==undefined) draft.price = pr;
+  if(du!==undefined) draft.dueDate = du;
+  if(mm!==undefined) draft.memo = mm;
+}
+function rerenderPicks(){
+  const root = jobModalEl; if(!root) return;
+  $$("#itemPick .pick", root).forEach(b=>b.classList.toggle("on", b.dataset.item === draft.item));
+  $$("#payStatusPick button", root).forEach(b=>b.classList.toggle("on", b.dataset.v === draft.payStatus));
+  $$("#payMethodPick button", root).forEach(b=>b.classList.toggle("on", b.dataset.v === draft.payMethod));
+  const lbl = $$("#jobForm .field > label", root).find(l=>l.textContent.indexOf("결제 수단")===0);
+  if(lbl) lbl.innerHTML = "결제 수단 " + (draft.payStatus==="pickup" ? `<span style="font-weight:600;color:#a49a89">(예상)</span>` : "");
+}
+
+/* ================= 시작 ================= */
+loadSyncPrefs();
+loadPin();
+render();
+if(pinActive() && !unlocked) showLockScreen();
+if(sync.config && sync.config.databaseURL){
+  connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
+}
+</script>
+</body>
+</html>
