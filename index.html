@@ -709,6 +709,33 @@ const DEFAULT_SETTINGS = {
 };
 
 /* =====================================================================
+   샘플 데이터 구분
+   ─────────────────────────────────────────────────────────────────────
+   앱이 처음 열릴 때 자동으로 만들어 주던 예시 접수 4건은, 실시간 동기화
+   (클라우드)를 쓰기 시작하면 실제 접수와 섞이면 안 됩니다. 그래서 자동
+   샘플에는 표시를 남기고, 클라우드 모드에서는 표시된 샘플을 걸러 냅니다.
+   (사용자가 직접 입력한 접수는 이 표시가 없으므로 절대 건드리지 않습니다.)
+   ===================================================================== */
+const SAMPLE_FLAG = "auto-sample";
+/* 표시가 없던 예전 버전의 자동 샘플 — 이름·연락처·품목·금액이 모두 같을 때만 샘플로 봅니다. */
+const LEGACY_SAMPLES = [
+  { name:"김서연", phone:"01024517788", item:"바지 기장",     price:9000  },
+  { name:"박민지", phone:"01033821140", item:"자켓/코트",     price:25000 },
+  { name:"이정훈", phone:"01055179032", item:"교복/체육복",   price:12000 },
+  { name:"최유진", phone:"01088904471", item:"원피스/스커트", price:15000 }
+];
+const phoneDigits = v => String(v==null ? "" : v).replace(/[^0-9]/g, "");
+function isSampleJob(j){
+  if(!j || typeof j !== "object") return false;
+  if(j.sample === true || j.sample === SAMPLE_FLAG) return true;
+  const c = (j.customer && typeof j.customer === "object") ? j.customer : {};
+  const name = String(c.name||"").trim();
+  const phone = phoneDigits(c.phone);
+  if(!name || !phone) return false;
+  return LEGACY_SAMPLES.some(s=>s.name===name && s.phone===phone && s.item===String(j.item||"") && Number(j.price)===s.price);
+}
+
+/* =====================================================================
    실시간 동기화 (Firebase Realtime Database) · 매장 PIN
    ─────────────────────────────────────────────────────────────────────
    구조:  shops/{매장데이터키}/jobs/{접수id}   ← 접수 1건당 1개 노드 (동시 편집 안전)
@@ -787,6 +814,20 @@ function loadSyncPrefs(){
 function saveSyncPrefs(){
   try{ localStorage.setItem(SYNC_KEY, JSON.stringify({ config: sync.config, shopKey: sync.shopKey })); }
   catch(e){ console.warn("동기화 설정을 저장하지 못했습니다", e); }
+}
+/* 이 기기가 클라우드(실시간 동기화) 모드인지 — 샘플 자동 생성 여부를 정할 때 씁니다.
+   설정을 저장한 적이 있으면(연결을 끈 경우 포함) 그 결정을 따릅니다. */
+function cloudConfigured(){
+  if(sync.config && sync.config.databaseURL) return true;
+  try{
+    const raw = localStorage.getItem(SYNC_KEY);
+    if(raw){
+      const p = JSON.parse(raw);
+      if(p && p.config && p.config.databaseURL) return true;
+      if(p && Object.prototype.hasOwnProperty.call(p, "config")) return false;   // 사용자가 연결을 끊어 로컬 모드로 저장된 상태
+    }
+  }catch(e){}
+  return !!(FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL);
 }
 
 function syncStatusCls(){
@@ -937,6 +978,10 @@ function handleRemoteJobs(snap){
     sync.initialJobs = true;
     sync.canWrite = true;
     sync.cloudEmpty = remote.length === 0;
+    /* 자동 샘플이 남아 있으면 실제 접수와 섞이거나 클라우드로 올라가지 않게 먼저 걷어냅니다. */
+    const beforeStrip = state.jobs.length;
+    state.jobs = state.jobs.filter(j=>!isSampleJob(j));
+    if(state.jobs.length !== beforeStrip) persistLocal();
     const remoteIds = new Set(remote.map(j=>j.id));
     const localOnly = state.jobs.filter(j=>!remoteIds.has(j.id));
     if(remote.length){
@@ -1190,6 +1235,7 @@ function inRange(isoTime, period){
 const WD = ["일","월","화","수","목","금","토"];
 
 /* ---------------- 상태 ---------------- */
+loadSyncPrefs();          // 클라우드 설정을 먼저 읽어야 샘플 자동 생성 여부를 정할 수 있습니다.
 let state = loadState();
 let tab = "jobs";
 let filter = { status:"all", q:"" };
@@ -1199,13 +1245,26 @@ function loadState(){
     if(raw){
       const p = JSON.parse(raw);
       if(p && Array.isArray(p.jobs)){
-        return { settings: Object.assign({}, DEFAULT_SETTINGS, p.settings||{}), jobs: p.jobs };
+        const settings = Object.assign({}, DEFAULT_SETTINGS, p.settings||{});
+        let jobs = p.jobs;
+        /* 클라우드 모드: 예전에 자동 생성된 샘플이 캐시에 남아 있으면 걷어냅니다.
+           (실제로 입력한 접수는 표시가 없어 그대로 남습니다.) */
+        if(cloudConfigured()){
+          const kept = jobs.filter(j=>!isSampleJob(j));
+          if(kept.length !== jobs.length){
+            jobs = kept;
+            try{ localStorage.setItem(STORE_KEY, JSON.stringify({ settings, jobs })); }catch(e){}
+          }
+        }
+        return { settings, jobs };
       }
     }
   }catch(e){ console.warn("저장된 데이터를 읽지 못했습니다", e); }
-  const seeded = { settings: Object.assign({}, DEFAULT_SETTINGS), jobs: seedJobs() };
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(seeded)); }catch(e){}
-  return seeded;
+  /* 클라우드(실시간 동기화) 설정이 있으면 빈 목록으로 시작하고,
+     로컬 전용 모드일 때만 예시 샘플을 만들어 줍니다. */
+  const fresh = { settings: Object.assign({}, DEFAULT_SETTINGS), jobs: cloudConfigured() ? [] : seedJobs() };
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(fresh)); }catch(e){}
+  return fresh;
 }
 function persistLocal(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
@@ -1263,7 +1322,7 @@ function seedJobs(){
       doneAt: at(1,17,40), pickedUpAt: at(0,11,5), notifiedAt: at(1,17,45),
       statusHistory:[{status:"received", at: at(4,15,10)}, {status:"working", at: at(3,9,0)}, {status:"done", at: at(1,17,40)}, {status:"pickedup", at: at(0,11,5)}]
     }
-  ];
+  ].map(j=>Object.assign(j, { sample:SAMPLE_FLAG }));   // 자동 생성 샘플 표시
 }
 
 /* ---------------- 접수번호 채번 ---------------- */
@@ -3351,7 +3410,8 @@ document.addEventListener("click", async e=>{
     case "backup": exportJSON(); break;
     case "restore": { const f = $("#restoreInput") || $("#restoreInputSales"); if(f) f.click(); break; }
     case "seed": {
-      if(confirm("현재 접수 " + state.jobs.length + "건을 지우고 샘플 4건으로 되돌릴까요?")){
+      const seedWarn = sync.canWrite ? "\n\n☁️ 지금 클라우드와 연결돼 있어 두 폰 모두에 이 샘플이 보입니다." : "";
+      if(confirm("현재 접수 " + state.jobs.length + "건을 지우고 샘플 4건으로 되돌릴까요?" + seedWarn)){
         state.jobs = seedJobs(); save(); toast("샘플 데이터로 되돌렸습니다", "ok");
       }
       break;
@@ -3446,7 +3506,6 @@ function rerenderPicks(){
 }
 
 /* ================= 시작 ================= */
-loadSyncPrefs();
 loadPin();
 nbLoadPrefs();
 render();
