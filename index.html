@@ -422,6 +422,39 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .rc-foot{margin-top:10px;padding-top:8px;border-top:1px dashed #ddd5c6;font-size:10.5px;color:#777;line-height:1.55;white-space:pre-wrap}
 .rc-note{margin-top:10px;font-size:10.5px;color:#999;text-align:center}
 
+/* ============ 님봇 B1 라벨 프린터 ============ */
+.nb-panel{margin:14px 0 2px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;padding:13px 14px}
+.nb-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nb-head b{font-size:13.5px;font-weight:850;letter-spacing:-.02em}
+.card h3 .nb-badge{margin-left:6px;vertical-align:2px}
+.nb-badge{margin-left:auto;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:#efe9dd;color:#6f6553;white-space:nowrap;letter-spacing:-.01em}
+.nb-badge.ok{background:var(--sage-soft);color:#3d6a4d}
+.nb-badge.busy{background:var(--amber-soft);color:#8a5f16}
+.nb-badge.err{background:#fbe4dc;color:#a1542f}
+.nb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:10px}
+.nb-f{display:block;font-size:11px;font-weight:800;color:#7b7161;letter-spacing:-.01em}
+.nb-f > span{display:block;margin-bottom:4px}
+.nb-f .input{min-height:36px;padding:6px 8px;font-size:12.5px;border-radius:9px;background:#fff}
+.nb-preview{margin:0 0 10px;background:#f1ead9;border-radius:10px;padding:8px;display:flex;justify-content:center}
+.nb-preview img{width:100%;max-width:300px;height:auto;display:block;border-radius:3px;background:#fff;box-shadow:0 1px 5px rgba(36,48,73,.16)}
+.nb-preview.tight img{max-width:220px}
+.nb-btns{display:flex;gap:8px;flex-wrap:wrap}
+.nb-btns .btn{flex:1;min-width:132px;justify-content:center}
+.nb-status{font-size:11.5px;line-height:1.55;color:#8f8574;margin-top:9px}
+.nb-status:empty{display:none;margin:0}
+.nb-status.ok{color:#3d6a4d}
+.nb-status.busy{color:#8a5f16}
+.nb-status.warn{color:#a1542f;background:#fdf2ea;border:1px solid #eed6c6;border-radius:9px;padding:8px 10px}
+.nb-tip{font-size:10.8px;line-height:1.55;color:#9a9080;margin-top:8px}
+.nb-tip b{color:#8a6d4c;font-weight:800}
+.nb-help{margin-top:8px;font-size:11.5px;color:#7b7161}
+.nb-help summary{cursor:pointer;font-weight:800;color:#8a6d4c;list-style:none}
+.nb-help summary::-webkit-details-marker{display:none}
+.nb-help summary::before{content:"＋ ";font-weight:800}
+.nb-help[open] summary::before{content:"－ "}
+.nb-help ol{margin:8px 0 0;padding-left:17px;line-height:1.7}
+.nb-help li{margin-bottom:3px}
+
 /* 인쇄 전용 */
 .print-root{display:none}
 .print-doc{padding:0}
@@ -1923,12 +1956,13 @@ function openReceipt(id){
         <button data-act="rc-mode" data-mode="tag" style="flex:1">🏷 옷 태그</button>
       </div>
     </div>
-    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${receiptHTML(j)}</div></div>
+    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${receiptHTML(j)}</div>${nbPanelHTML(j)}</div>
     <div class="sheet-foot">
       <button class="btn" data-close>닫기</button>
       <button class="btn primary" data-act="do-print" data-id="${j.id}">🖨 인쇄하기</button>
     </div>`, { wide:true });
   el.dataset.mode = "receipt";
+  nbAttachModal(el, j);
   return el;
 }
 function doPrint(html){
@@ -1947,6 +1981,609 @@ function printDocHTML(title, headers, rows, foot){
     ${foot ? `<div class="pd-foot">${esc(foot)}</div>` : ""}
   </div>`;
 }
+
+/* =====================================================================
+   님봇(NIIMBOT) B1 라벨 프린터 — Web Bluetooth 직접 인쇄
+   · 접수증·옷 태그를 203dpi 흑백 라벨로 만들어 B1에 바로 보냅니다.
+   · 아이폰 사파리처럼 Web Bluetooth가 없는 브라우저는 '라벨 이미지 저장'으로 안내합니다.
+   ===================================================================== */
+const NB_PREF_KEY = "lovelyfit.label.v1";
+const NB_SIZES = {
+  "50x30": { w:384, h:240, name:"50 × 30mm" },   // B1 기본 라벨 (203dpi)
+  "50x25": { w:384, h:200, name:"50 × 25mm" },
+  "40x30": { w:320, h:240, name:"40 × 30mm" },
+  "40x20": { w:320, h:160, name:"40 × 20mm" }
+};
+const NB_FONT = 'system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","NanumGothic",sans-serif';
+const NB_LIB_URLS = [
+  "https://unpkg.com/@mmote/niimbluelib@0.50.0/dist/umd/niimbluelib.min.js",
+  "https://cdn.jsdelivr.net/npm/@mmote/niimbluelib@0.50.0/dist/umd/niimbluelib.min.js"
+];
+const labelPrefs = { size:"50x30", copies:1, density:2, phone:"last4" };
+const nbRt = { lib:null, loading:null, client:null, printing:false };
+
+function nbLoadPrefs(){
+  try{
+    const p = JSON.parse(localStorage.getItem(NB_PREF_KEY) || "null");
+    if(p && typeof p === "object"){
+      if(NB_SIZES[p.size]) labelPrefs.size = p.size;
+      const c = parseInt(p.copies, 10); if(c >= 1 && c <= 5) labelPrefs.copies = c;
+      const d = parseInt(p.density, 10); if(d >= 1 && d <= 5) labelPrefs.density = d;
+      if(p.phone === "full") labelPrefs.phone = "full";
+    }
+  }catch(e){}
+}
+function nbSavePrefs(){
+  try{ localStorage.setItem(NB_PREF_KEY, JSON.stringify(labelPrefs)); }catch(e){}
+}
+
+/* ---------- Code128 바코드 (Set B / Set C) ---------- */
+const NB_C128 = [
+  "11011001100","11001101100","11001100110","10010011000",
+  "10010001100","10001001100","10011001000","10011000100",
+  "10001100100","11001001000","11001000100","11000100100",
+  "10110011100","10011011100","10011001110","10111001100",
+  "10011101100","10011100110","11001110010","11001011100",
+  "11001001110","11011100100","11001110100","11101101110",
+  "11101001100","11100101100","11100100110","11101100100",
+  "11100110100","11100110010","11011011000","11011000110",
+  "11000110110","10100011000","10001011000","10001000110",
+  "10110001000","10001101000","10001100010","11010001000",
+  "11000101000","11000100010","10110111000","10110001110",
+  "10001101110","10111011000","10111000110","10001110110",
+  "11101110110","11010001110","11000101110","11011101000",
+  "11011100010","11011101110","11101011000","11101000110",
+  "11100010110","11101101000","11101100010","11100011010",
+  "11101111010","11001000010","11110001010","10100110000",
+  "10100001100","10010110000","10010000110","10000101100",
+  "10000100110","10110010000","10110000100","10011010000",
+  "10011000010","10000110100","10000110010","11000010010",
+  "11001010000","11110111010","11000010100","10001111010",
+  "10100111100","10010111100","10010011110","10111100100",
+  "10011110100","10011110010","11110100100","11110010100",
+  "11110010010","11011011110","11011110110","11110110110",
+  "10101111000","10100011110","10001011110","10111101000",
+  "10111100010","11110101000","11110100010","10111011110",
+  "10111101110","11101011110","11110101110","11010000100",
+  "11010010000","11010011100","1100011101011"
+];
+function nbCode128Values(s){
+  // Set B 기본, 4자리 이상 숫자 구간은 Set C로 바꿔 바코드를 짧게 만듭니다.
+  const vals = [104];
+  let set = "B";
+  let i = 0;
+  const isD = ch => ch >= "0" && ch <= "9";
+  while(i < s.length){
+    if(set === "B"){
+      let n = 0;
+      while(i + n < s.length && isD(s.charAt(i+n))) n++;
+      const use = n - (n % 2);
+      if(use >= 2 && (n >= 4 || i + n === s.length)){
+        vals.push(99);
+        set = "C";
+        continue;
+      }
+      const code = s.charCodeAt(i) - 32;
+      vals.push(code >= 0 && code <= 95 ? code : 0);
+      i++;
+    }else{
+      let n = 0;
+      while(i + n < s.length && isD(s.charAt(i+n))) n++;
+      if(n >= 2){
+        vals.push(parseInt(s.substr(i, 2), 10));
+        i += 2;
+      }else{
+        vals.push(100);
+        set = "B";
+      }
+    }
+  }
+  return vals;
+}
+function nbCode128Bits(data){
+  const s = String(data || "");
+  if(!s) return "";
+  const vals = nbCode128Values(s);
+  let sum = vals[0];
+  for(let i=1;i<vals.length;i++) sum += vals[i] * i;
+  let bits = vals.map(v=>NB_C128[v]).join("");
+  bits += NB_C128[sum % 103];
+  bits += NB_C128[106];
+  return bits;
+}
+function nbBarcodeFor(no, usableW){
+  const raw = String(no || "").trim();
+  const cands = [];
+  const push = v => { if(v && cands.indexOf(v) < 0) cands.push(v); };
+  push(raw.replace(/[^\x20-\x7E]/g, "").replace(/[\s\-_\/.]+/g, ""));   // 구분자만 뺀 형태 — 짧아서 더 굵고 선명하게 찍힙니다
+  push(raw.replace(/[^\x20-\x7E]/g, ""));
+  let best = null;
+  for(let i=0;i<cands.length;i++){
+    const bits = nbCode128Bits(cands[i]);
+    if(!bits) continue;
+    const modules = bits.length + 20;                   // 좌우 여백(quiet zone) 10모듈씩
+    const m = Math.max(1, Math.min(4, Math.floor(usableW / modules)));
+    const cand = { data:cands[i], bits, m };
+    if(!best || cand.m > best.m) best = cand;
+    if(m >= 2) return cand;                             // 0.25mm 이상이면 바로 사용
+  }
+  return best;
+}
+
+/* ---------- 라벨 캔버스 그리기 ---------- */
+function nbPhoneText(phone, mode){
+  const d = digits(phone);
+  if(!d) return "";
+  if(mode === "full"){
+    if(d.length === 11) return d.slice(0,3)+"-"+d.slice(3,7)+"-"+d.slice(7);
+    if(d.length === 10) return d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6);
+    return d;
+  }
+  return d.length <= 4 ? d : "****-" + d.slice(-4);
+}
+function nbClip(ctx, text, maxW){
+  let t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if(!maxW || maxW <= 4) return "";
+  if(ctx.measureText(t).width <= maxW) return t;
+  while(t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
+function nbWrap(ctx, text, maxW, maxLines){
+  const t = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if(!t || maxLines <= 0) return [];
+  const lines = [];
+  let cur = "";
+  for(const ch of t){
+    if(cur && ctx.measureText(cur + ch).width > maxW){
+      lines.push(cur);
+      if(lines.length >= maxLines) break;
+      cur = ch === " " ? "" : ch;
+    }else cur += ch;
+  }
+  if(lines.length < maxLines && cur) lines.push(cur);
+  if(lines.length >= maxLines && lines.join("").length < t.length){
+    let last = lines[maxLines-1];
+    while(last.length > 1 && ctx.measureText(last + "…").width > maxW) last = last.slice(0, -1);
+    lines[maxLines-1] = last + "…";
+  }
+  return lines;
+}
+function nbLabelCanvas(job, prefs){
+  const p = prefs || labelPrefs;
+  const size = NB_SIZES[p.size] || NB_SIZES["50x30"];
+  const W = size.w, H = size.h;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  if(!x) return c;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#000";
+  x.textBaseline = "alphabetic";
+  x.textAlign = "left";
+
+  const s = (state && state.settings) || {};
+  const j = job || {};
+  const cu = j.customer || {};
+  const k = W / 384;
+  const pad = Math.round(12*k);
+  const inner = W - pad*2;
+  const fShop  = Math.round(15*k);
+  const fNo    = Math.round(13*k);
+  const fName  = Math.round((H < 200 ? 26 : 30)*k);
+  const fPhone = Math.max(9, Math.round(11*k));
+  const fItem  = Math.max(10, Math.round(13*k));
+  const fDet   = Math.max(9, Math.round(11*k));
+  const fPrice = Math.round(21*k);
+  const fPay   = Math.max(8, Math.round(10*k));
+  const fBc    = Math.max(8, Math.round(9.5*k));
+  const font = (px, weight) => (weight || 700) + " " + px + "px " + NB_FONT;
+
+  /* 머리글: 상호명 + 접수번호 */
+  const headBase = pad + fShop;
+  const noTxt = String(j.no || "");
+  x.font = font(fNo, 800);
+  const noShown = nbClip(x, noTxt, inner*0.46);
+  const noW = x.measureText(noShown).width;
+  x.textAlign = "right";
+  x.fillText(noShown, W-pad, headBase);
+  x.textAlign = "left";
+  x.font = font(fShop, 800);
+  x.fillText(nbClip(x, s.shopName || "러블리핏 수선실", inner - noW - Math.round(10*k)), pad, headBase);
+  const rule1 = Math.round(headBase + 5*k);
+  x.fillRect(pad, rule1, inner, Math.max(1, Math.round(1.6*k)));
+
+  /* 고객명 + 연락처 */
+  const nameBase = Math.round(rule1 + fName + 8*k);
+  const phone = nbPhoneText(cu.phone, p.phone);
+  let phoneW = 0;
+  if(phone){
+    x.font = font(fPhone, 700);
+    phoneW = x.measureText(phone).width;
+    x.textAlign = "right";
+    x.fillText(phone, W-pad, Math.round(nameBase - 3*k));
+    x.textAlign = "left";
+  }
+  x.font = font(fName, 800);
+  x.fillText(nbClip(x, cu.name || "-", inner - (phoneW ? phoneW + Math.round(10*k) : 0)), pad, nameBase);
+
+  /* 품목 + 완료예정일 */
+  const itemBase = Math.round(nameBase + fItem*1.55);
+  const dueTxt = j.dueDate ? ("완료 " + fmtMD(j.dueDate)) : "";
+  let dueW = 0;
+  if(dueTxt){
+    x.font = font(fItem, 800);
+    dueW = x.measureText(dueTxt).width;
+    x.textAlign = "right";
+    x.fillText(dueTxt, W-pad, itemBase);
+    x.textAlign = "left";
+  }
+  x.font = font(fItem, 800);
+  x.fillText(nbClip(x, j.item || "-", inner - (dueW ? dueW + Math.round(10*k) : 0)), pad, itemBase);
+
+  /* 아래쪽 기준선(금액 → 구분선 → 바코드번호 → 바코드) */
+  const priceBase = Math.round(H - pad);
+  const priceTop  = priceBase - fPrice;
+  const rule2     = Math.round(priceTop - 6*k);
+  const bcNumBase = Math.round(rule2 - 4*k);
+  const bcBottom  = Math.round(bcNumBase - fBc - 3*k);
+  const bcMinTop  = Math.round(itemBase + 8*k);
+  let bcTop = bcBottom - Math.round(42*k);
+  if(bcTop < bcMinTop) bcTop = bcMinTop;
+  const bcH = Math.max(Math.round(16*k), bcBottom - bcTop);
+
+  /* 수선내용·메모 (남는 만큼만, 최대 2줄) */
+  const detText = [j.detail, j.memo].filter(Boolean).join(" · ");
+  if(detText){
+    x.font = font(fDet, 600);
+    const lh = Math.round(fDet*1.34);
+    const first = Math.round(itemBase + 4*k + fDet);
+    const limit = bcTop - Math.round(8*k);
+    if(limit - first >= Math.round(fDet*0.6)){
+      const maxLines = Math.min(2, Math.max(0, Math.floor((limit - first)/lh) + 1));
+      nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, pad, first + i*lh));
+    }
+  }
+
+  /* 바코드 */
+  const info = nbBarcodeFor(noTxt, inner);
+  if(info){
+    const m = info.m;
+    const totalW = (info.bits.length + 20)*m;
+    const x0 = Math.round((W - totalW)/2) + 10*m;
+    const bits = info.bits;
+    let i = 0;
+    while(i < bits.length){
+      if(bits.charAt(i) === "1"){
+        let run = 1;
+        while(bits.charAt(i+run) === "1") run++;
+        x.fillRect(x0 + i*m, bcTop, run*m, bcH);
+        i += run;
+      }else i++;
+    }
+    if(noTxt){
+      x.font = font(fBc, 800);
+      x.textAlign = "center";
+      x.fillText(nbClip(x, noTxt, inner), W/2, bcNumBase);
+      x.textAlign = "left";
+    }
+  }
+
+  /* 금액 + 결제상태 */
+  x.fillRect(pad, rule2, inner, Math.max(1, Math.round(1.4*k)));
+  const payTxt = [PAY_STATUS[j.payStatus], PAY_METHODS[j.payMethod]].filter(Boolean).join(" · ");
+  let payW = 0;
+  if(payTxt){
+    x.font = font(fPay, 800);
+    payW = x.measureText(payTxt).width;
+    x.textAlign = "right";
+    x.fillText(payTxt, W-pad, priceBase - Math.round(1*k));
+    x.textAlign = "left";
+  }
+  x.font = font(fPrice, 800);
+  x.fillText(nbClip(x, won(j.price), inner - (payW ? payW + Math.round(8*k) : 0)), pad, priceBase);
+
+  return c;
+}
+
+/* ---------- 미리보기 · 샘플 ---------- */
+function nbSampleJob(){
+  const latest = state.jobs.slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")))[0];
+  return latest || {
+    id:"nb-sample", no:"B1-0001", customer:{ name:"테스트", phone:"010-0000-0000" },
+    item:"바지 기장", detail:"라벨 인쇄 테스트", price:0, payStatus:"prepaid", payMethod:"card",
+    dueDate: todayISO(), memo:""
+  };
+}
+function nbPreviewJob(){
+  const ov = document.querySelector(".overlay[data-nb-job]");
+  if(ov){ const j = getJob(ov.dataset.nbJob); if(j) return j; }
+  return nbSampleJob();
+}
+function nbRefreshAll(){
+  let url = "";
+  try{ url = nbLabelCanvas(nbPreviewJob(), labelPrefs).toDataURL("image/png"); }catch(e){ url = ""; }
+  $$("[data-nb-preview]").forEach(img=>{ if(url) img.src = url; });
+  $$("[data-nb-size-label]").forEach(el=>{ el.textContent = (NB_SIZES[labelPrefs.size] || NB_SIZES["50x30"]).name; });
+}
+
+/* ---------- Web Bluetooth 상태 · 화면 ---------- */
+function nbBtState(){
+  if(!window.isSecureContext) return { ok:false, reason:"insecure" };
+  if(!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== "function") return { ok:false, reason:"unsupported" };
+  return { ok:true };
+}
+function nbUnsupportedMsg(){
+  const ua = navigator.userAgent || "";
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const inapp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(ua);
+  if(!window.isSecureContext) return "지금 주소에서는 블루투스 인쇄를 쓸 수 없습니다. <b>https://xowlky-web.github.io/lovelyfit/</b> 주소로 열어 주세요.";
+  if(inapp) return "카카오톡·인스타그램 같은 앱 안의 브라우저에서는 블루투스 인쇄가 열리지 않습니다. <b>크롬</b>(안드로이드)이나 <b>Bluefy</b>(아이폰)에서 이 주소를 열어 주세요. 지금은 아래 <b>🖼 라벨 이미지 저장</b>으로 님봇 앱에서 인쇄하세요.";
+  if(ios) return "아이폰 사파리는 블루투스 인쇄를 막아둬서 무료 <b>Bluefy</b> 브라우저에서 열거나 아래 <b>🖼 라벨 이미지 저장</b>으로 님봇 앱에서 인쇄해 주세요.";
+  return "이 브라우저는 블루투스 인쇄(Web Bluetooth)를 지원하지 않습니다. 안드로이드는 <b>크롬·삼성 인터넷</b>, PC는 <b>크롬·엣지</b>에서 열어 주세요. 아래 <b>🖼 라벨 이미지 저장</b>으로 님봇 앱에서 인쇄할 수도 있습니다.";
+}
+function nbSetStatus(kind, html){
+  $$("[data-nb-status]").forEach(el=>{
+    el.className = "nb-status" + (kind ? " " + kind : "");
+    el.innerHTML = html || "";
+  });
+}
+function nbSetBadge(kind, text){
+  $$("[data-nb-badge]").forEach(el=>{
+    el.className = "nb-badge" + (kind ? " " + kind : "");
+    el.textContent = text;
+  });
+}
+function nbSyncBadge(){
+  if(nbRt.client && nbRt.client.isConnected()) nbSetBadge("ok", "B1 연결됨");
+  else nbSetBadge("", "미연결");
+}
+
+/* ---------- 라이브러리 · 연결 ---------- */
+function nbLoadScript(src, timeoutMs){
+  return new Promise((resolve, reject)=>{
+    const el = document.createElement("script");
+    let done = false;
+    const timer = setTimeout(()=>{ if(done) return; done = true; reject(new Error("시간 초과")); }, timeoutMs || 15000);
+    el.onload = ()=>{ if(done) return; done = true; clearTimeout(timer); resolve(); };
+    el.onerror = ()=>{ if(done) return; done = true; clearTimeout(timer); reject(new Error("스크립트를 불러오지 못했습니다")); };
+    el.async = true;
+    el.src = src;
+    document.head.appendChild(el);
+  });
+}
+function nbLoadLib(quiet){
+  if(nbRt.lib) return Promise.resolve(nbRt.lib);
+  if(window.niimbluelib){ nbRt.lib = window.niimbluelib; return Promise.resolve(nbRt.lib); }
+  if(nbRt.loading) return nbRt.loading;
+  if(!quiet) nbSetStatus("busy", "프린터 도구를 불러오는 중…");
+  nbRt.loading = (async ()=>{
+    let lastErr = null;
+    for(const url of NB_LIB_URLS){
+      try{
+        await nbLoadScript(url, 15000);
+        if(window.niimbluelib){
+          nbRt.lib = window.niimbluelib;
+          nbRt.loading = null;
+          return nbRt.lib;
+        }
+      }catch(err){ lastErr = err; }
+    }
+    nbRt.loading = null;
+    const loadErr = new Error("프린터 도구를 불러오지 못했습니다" + (lastErr ? " (" + (lastErr.message || lastErr) + ")" : ""));
+    loadErr.name = "LibLoadError";
+    throw loadErr;
+  })();
+  return nbRt.loading;
+}
+async function nbEnsureClient(lib){
+  if(nbRt.client && nbRt.client.isConnected()) return nbRt.client;
+  nbSetBadge("busy", "연결 중…");
+  nbSetStatus("busy", "프린터를 찾는 중… 열린 목록에서 <b>B1</b>을 골라 주세요.");
+  const client = new lib.NiimbotBluetoothClient();
+  client.on("disconnect", ()=>{
+    if(nbRt.client === client) nbRt.client = null;
+    nbSetBadge("", "미연결");
+    nbSetStatus("warn", "프린터와 연결이 끊겼습니다. 다시 인쇄를 누르면 새로 연결합니다.");
+  });
+  client.on("printprogress", ev=>{
+    const pct = Math.max(0, Math.min(100, Math.round(ev && ev.pagePrintProgress || 0)));
+    nbSetStatus("busy", "인쇄 중… " + pct + "%");
+  });
+  nbRt.client = client;
+  try{ await client.connect(); }
+  catch(err){ nbRt.client = null; throw err; }
+  let bat = "";
+  try{
+    const info = (client.getPrinterInfo && client.getPrinterInfo()) || {};
+    if(info.batteryPercents) bat = " · 배터리 " + info.batteryPercents + "%";
+  }catch(e){}
+  nbSetBadge("ok", "B1 연결됨");
+  nbSetStatus("ok", "프린터와 연결됐습니다" + bat + " · 라벨을 인쇄합니다.");
+  return client;
+}
+function nbFriendlyError(err){
+  const name = (err && err.name) || "";
+  const msg = String((err && err.message) || err || "");
+  if(name === "LibLoadError") return "프린터 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하거나, 아래 <b>🖼 라벨 이미지 저장</b>으로 님봇 앱에서 인쇄해 주세요.";
+  if(name === "NotFoundError" || /no device selected|cancelled|canceled/i.test(msg)) return "프린터 선택이 취소됐습니다. 다시 <b>님봇 B1 인쇄</b>를 누르고 목록에서 <b>B1</b>을 골라 주세요.";
+  if(name === "SecurityError" || /user gesture|permission/i.test(msg)) return "브라우저가 블루투스 연결 창을 막았습니다. 잠시 뒤 <b>님봇 B1 인쇄</b>를 한 번 더 눌러 주세요. 계속 막히면 주소창의 자물쇠에서 블루투스 권한을 허용해 주세요.";
+  if(name === "NetworkError" || /GATT|disconnected|not connected/i.test(msg)) return "프린터와 연결이 끊겼습니다. B1 전원이 켜져 있는지, 님봇 공식 앱이 켜져 있지 않은지 확인하고 다시 시도해 주세요.";
+  if(name === "TimeoutError" || /timeout|응답/i.test(msg)) return "프린터가 응답하지 않습니다. 전원을 껐다 켜고 가까이에서 다시 시도해 주세요.";
+  if(/PrintError|NotSupported|print error|lid|paper/i.test(msg + name)) return "프린터가 인쇄를 거부했습니다. 라벨 용지가 제대로 들어갔는지, 뚜껑이 닫혔는지 확인해 주세요.";
+  return "인쇄하지 못했습니다: " + (msg || name || "알 수 없는 오류");
+}
+
+/* ---------- 인쇄 · 이미지 저장 ---------- */
+async function nbPrintJob(job){
+  if(!job) return;
+  const bt = nbBtState();
+  if(!bt.ok){ nbSetStatus("warn", nbUnsupportedMsg()); toast("이 브라우저에서는 블루투스 인쇄를 쓸 수 없습니다", "warn"); return; }
+  if(nbRt.printing){ toast("지금 인쇄 중입니다…"); return; }
+  const copies = Math.max(1, Math.min(5, parseInt(labelPrefs.copies, 10) || 1));
+  const density = Math.max(1, Math.min(5, parseInt(labelPrefs.density, 10) || 2));
+  nbRt.printing = true;
+  try{
+    const lib = await nbLoadLib(false);
+    const client = await nbEnsureClient(lib);
+    const canvas = nbLabelCanvas(job, labelPrefs);
+    const task = client.protocol.newPrintTask("B1", {
+      totalPages: copies,
+      density: density,
+      labelType: lib.LabelType.WithGaps,
+      pageColor: lib.PageColorType.SingleColor
+    });
+    const image = lib.ImageEncoder.encodeCanvas(canvas, lib.PageColorType.SingleColor, "top");
+    nbSetStatus("busy", "라벨 데이터를 보내는 중…");
+    await task.printInit();
+    await task.printPage(image, copies);
+    await task.waitForPageFinished();
+    await task.waitForFinished();
+    await task.printEnd();
+    nbSetStatus("ok", "라벨 " + copies + "장 인쇄를 마쳤습니다. 프린터에서 라벨이 나오는지 확인해 주세요.");
+    toast("라벨 " + copies + "장을 인쇄했습니다", "ok");
+  }catch(err){
+    nbSetStatus("warn", nbFriendlyError(err));
+    toast("인쇄하지 못했습니다", "warn");
+    try{ console.warn("님봇 B1 인쇄 실패", err); }catch(e){}
+  }finally{
+    nbRt.printing = false;
+  }
+}
+function nbSaveLabelImage(job){
+  if(!job) return;
+  const canvas = nbLabelCanvas(job, labelPrefs);
+  const fname = "러블리핏_" + String(job.no || "label").replace(/[^\w\-]+/g, "_") + "_" + labelPrefs.size + ".png";
+  const done = ()=>{
+    nbSetStatus("ok", "라벨 이미지를 저장했습니다. 파일·사진 앱에서 확인할 수 있고, 님봇 공식 앱의 <b>사진/이미지 인쇄</b>로도 같은 라벨을 인쇄할 수 있습니다.");
+    toast("라벨 이미지를 저장했습니다", "ok");
+  };
+  const trigger = url=>{
+    const a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  try{
+    canvas.toBlob(blob=>{
+      if(!blob){ nbSetStatus("warn", "이미지를 만들지 못했습니다. 다시 시도해 주세요."); return; }
+      const url = URL.createObjectURL(blob);
+      trigger(url);
+      setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 8000);
+      done();
+    }, "image/png");
+  }catch(err){
+    trigger(canvas.toDataURL("image/png"));
+    done();
+  }
+}
+async function nbConnectOnly(){
+  const bt = nbBtState();
+  if(!bt.ok){ nbSetStatus("warn", nbUnsupportedMsg()); return; }
+  if(nbRt.printing){ toast("지금 인쇄 중입니다…"); return; }
+  try{
+    const lib = await nbLoadLib(false);
+    await nbEnsureClient(lib);
+    toast("프린터에 연결됐습니다", "ok");
+  }catch(err){
+    nbSetStatus("warn", nbFriendlyError(err));
+    try{ console.warn("님봇 B1 연결 실패", err); }catch(e){}
+  }
+}
+async function nbDisconnect(){
+  const c = nbRt.client;
+  nbRt.client = null;
+  if(c){ try{ await c.disconnect(); }catch(e){} }
+  nbSetBadge("", "미연결");
+  nbSetStatus("", "");
+  toast("프린터 연결을 해제했습니다");
+}
+
+/* ---------- 화면 조각 ---------- */
+function nbSizeOptions(){
+  return Object.keys(NB_SIZES).map(key=>{
+    const s = NB_SIZES[key];
+    return '<option value="' + key + '"' + (labelPrefs.size === key ? " selected" : "") + '>' + s.name + '</option>';
+  }).join("");
+}
+function nbCopiesOptions(){
+  return [1,2,3,4,5].map(n=>'<option value="' + n + '"' + (labelPrefs.copies === n ? " selected" : "") + '>' + n + '장</option>').join("");
+}
+function nbDensityOptions(){
+  return [1,2,3,4,5].map(n=>'<option value="' + n + '"' + (labelPrefs.density === n ? " selected" : "") + '>' + n + (n === 2 ? " (기본)" : "") + '</option>').join("");
+}
+function nbPhoneOptions(){
+  return '<option value="last4"' + (labelPrefs.phone === "last4" ? " selected" : "") + '>끝 4자리</option>' +
+         '<option value="full"' + (labelPrefs.phone === "full" ? " selected" : "") + '>전체</option>';
+}
+function nbBadgeHTML(){
+  return nbRt.client && nbRt.client.isConnected()
+    ? '<span class="nb-badge ok" data-nb-badge>B1 연결됨</span>'
+    : '<span class="nb-badge" data-nb-badge>미연결</span>';
+}
+function nbTipHTML(){
+  return '<div class="nb-tip">💡 님봇 공식 앱이 켜져 있으면 닫고, 폰 블루투스 설정에서 <b>먼저 페어링하지 마세요</b>. 앱 안에서 바로 연결하면 됩니다(안드로이드는 <b>위치</b>도 켜 두세요).</div>';
+}
+function nbPanelHTML(j){
+  return '<div class="nb-panel" data-nb-panel>' +
+    '<div class="nb-head"><b>🖨 님봇 B1 라벨</b>' + nbBadgeHTML() + '</div>' +
+    '<div class="nb-grid">' +
+      '<label class="nb-f"><span>라벨 크기</span><select class="input" data-nb="size">' + nbSizeOptions() + '</select></label>' +
+      '<label class="nb-f"><span>매수</span><select class="input" data-nb="copies">' + nbCopiesOptions() + '</select></label>' +
+      '<label class="nb-f"><span>연락처</span><select class="input" data-nb="phone">' + nbPhoneOptions() + '</select></label>' +
+    '</div>' +
+    '<div class="nb-preview tight"><img data-nb-preview alt="님봇 라벨 미리보기"></div>' +
+    '<div class="nb-btns">' +
+      '<button class="btn primary" data-act="nb-print" data-id="' + esc(j.id) + '">🖨 님봇 B1 인쇄</button>' +
+      '<button class="btn" data-act="nb-save" data-id="' + esc(j.id) + '">🖼 라벨 이미지 저장</button>' +
+    '</div>' +
+    '<div class="nb-status" data-nb-status></div>' +
+    nbTipHTML() +
+  '</div>';
+}
+function nbSettingsCardHTML(){
+  let src = "";
+  try{ src = nbLabelCanvas(nbSampleJob(), labelPrefs).toDataURL("image/png"); }catch(e){ src = ""; }
+  return '<div class="card">' +
+    '<h3>🖨 님봇 B1 라벨 프린터 ' + nbBadgeHTML() + '</h3>' +
+    '<p class="desc">접수증·옷 태그를 님봇 B1로 바로 인쇄합니다. 접수 카드의 <b>🖨</b> → <b>님봇 B1 인쇄</b>를 누르면 되고, 아래 설정이 모든 라벨에 함께 적용됩니다.</p>' +
+    '<div class="nb-grid">' +
+      '<label class="nb-f"><span>라벨 크기</span><select class="input" data-nb="size">' + nbSizeOptions() + '</select></label>' +
+      '<label class="nb-f"><span>매수</span><select class="input" data-nb="copies">' + nbCopiesOptions() + '</select></label>' +
+      '<label class="nb-f"><span>농도</span><select class="input" data-nb="density">' + nbDensityOptions() + '</select></label>' +
+      '<label class="nb-f"><span>연락처</span><select class="input" data-nb="phone">' + nbPhoneOptions() + '</select></label>' +
+    '</div>' +
+    '<div class="nb-preview"><img data-nb-preview alt="님봇 라벨 미리보기"' + (src ? ' src="' + src + '"' : '') + '></div>' +
+    '<div class="nb-btns">' +
+      '<button class="btn" data-act="nb-connect">🔗 프린터 연결</button>' +
+      '<button class="btn" data-act="nb-test">🧪 테스트 인쇄</button>' +
+      '<button class="btn danger" data-act="nb-disconnect">연결 해제</button>' +
+    '</div>' +
+    '<div class="nb-status" data-nb-status></div>' +
+    nbTipHTML() +
+    '<details class="nb-help"><summary>처음 한 번만 · 연결 방법</summary>' +
+      '<ol>' +
+        '<li>님봇 B1 전원을 켜고 라벨 용지(50×30mm 등)를 넣습니다.</li>' +
+        '<li>안드로이드 폰은 <b>크롬</b> 또는 <b>삼성 인터넷</b>으로, 아이폰은 <b>Bluefy</b> 브라우저로 이 앱을 엽니다. (사파리는 블루투스 인쇄를 막아둠)</li>' +
+        '<li><b>🔗 프린터 연결</b>을 누르고 목록에서 <b>B1…</b>을 고릅니다. 폰 설정에서 페어링은 하지 마세요.</li>' +
+        '<li>접수 카드의 🖨 → <b>님봇 B1 인쇄</b>. 라벨 크기는 위에서 고른 값으로 인쇄됩니다.</li>' +
+      '</ol>' +
+    '</details>' +
+  '</div>';
+}
+function nbAttachModal(ov, j){
+  if(!ov) return;
+  ov.dataset.nbJob = j.id;
+  nbRefreshAll();
+  nbSyncBadge();
+  if(!nbBtState().ok) nbSetStatus("warn", nbUnsupportedMsg());
+  else nbSetStatus("", "");
+  if(nbBtState().ok) nbLoadLib(true).catch(()=>{});
+}
+function nbPrefetch(){
+  if(!nbBtState().ok) return;
+  nbLoadLib(true).catch(()=>{});
+}
+/* 지원·점검용 손잡이 (라벨 캔버스를 밖에서 그려 볼 수 있게) */
+window.lovelyfitLabel = { canvas:nbLabelCanvas, prefs:labelPrefs, btState:nbBtState, sample:nbSampleJob };
 
 /* ================= 매출 탭 ================= */
 let salesPeriod = "30d";
@@ -2297,6 +2934,7 @@ function settingsViewHTML(){
 
       <div>
         ${syncCardHTML()}
+        ${nbSettingsCardHTML()}
         ${pinCardHTML()}
         <div class="card">
           <h3>데이터 백업 · 복원</h3>
@@ -2747,7 +3385,32 @@ document.addEventListener("click", async e=>{
     case "pin-save": pinSave(); break;
     case "pin-off": pinOff(); break;
     case "pin-lock": pinLockNow(); break;
+    case "nb-print": {
+      e.stopPropagation();
+      nbPrintJob(actEl.dataset.id ? getJob(actEl.dataset.id) : nbPreviewJob());
+      break;
+    }
+    case "nb-save": {
+      e.stopPropagation();
+      nbSaveLabelImage(actEl.dataset.id ? getJob(actEl.dataset.id) : nbPreviewJob());
+      break;
+    }
+    case "nb-connect": e.stopPropagation(); nbConnectOnly(); break;
+    case "nb-test": e.stopPropagation(); nbPrintJob(nbPreviewJob()); break;
+    case "nb-disconnect": e.stopPropagation(); nbDisconnect(); break;
   }
+});
+document.addEventListener("change", e=>{
+  const el = e.target && e.target.closest ? e.target.closest("[data-nb]") : null;
+  if(!el) return;
+  const key = el.dataset.nb;
+  if(key === "size" && NB_SIZES[el.value]) labelPrefs.size = el.value;
+  else if(key === "copies") labelPrefs.copies = Math.max(1, Math.min(5, parseInt(el.value, 10) || 1));
+  else if(key === "density") labelPrefs.density = Math.max(1, Math.min(5, parseInt(el.value, 10) || 2));
+  else if(key === "phone") labelPrefs.phone = el.value === "full" ? "full" : "last4";
+  else return;
+  nbSavePrefs();
+  nbRefreshAll();
 });
 document.addEventListener("keydown", e=>{
   if($("#lockRoot")){
@@ -2785,11 +3448,13 @@ function rerenderPicks(){
 /* ================= 시작 ================= */
 loadSyncPrefs();
 loadPin();
+nbLoadPrefs();
 render();
 if(pinActive() && !unlocked) showLockScreen();
 if(sync.config && sync.config.databaseURL){
   connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
 }
+setTimeout(nbPrefetch, 1800);
 </script>
 </body>
 </html>
