@@ -728,6 +728,7 @@ const phoneDigits = v => String(v==null ? "" : v).replace(/[^0-9]/g, "");
 function isSampleJob(j){
   if(!j || typeof j !== "object") return false;
   if(j.sample === true || j.sample === SAMPLE_FLAG) return true;
+  if(j.photo) return false;                 // 사진이 붙은 접수는 사용자가 만진 실제 접수로 봅니다.
   const c = (j.customer && typeof j.customer === "object") ? j.customer : {};
   const name = String(c.name||"").trim();
   const phone = phoneDigits(c.phone);
