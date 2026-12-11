@@ -1661,7 +1661,7 @@ function newDraft(){
     customer:{ name:"", phone:"" },
     item: ITEMS[0], detail:"", price:"",
     payStatus:"prepaid", payMethod:"card",
-    dueDate: addDaysISO(todayISO(), 3), dueTime:"",
+    dueDate: addDaysISO(todayISO(), 7), dueTime:"18:00",
     memo:"", photo:null, status:"received",
     createdAt: new Date().toISOString(), paidAt:null, doneAt:null, pickedUpAt:null, notifiedAt:null
   };
@@ -1744,9 +1744,9 @@ function jobModalInner(editing){
       <div class="field">
         <label>결제 수단 ${d.payStatus==="pickup" ? `<span style="font-weight:600;color:#a49a89">(예상)</span>`:""}</label>
         <div class="seg-line" id="payMethodPick">
-          <button type="button" class="${d.payMethod==="card"?"on":""}" data-act="pick-paymethod" data-v="card">카드</button>
           <button type="button" class="${d.payMethod==="cash"?"on":""}" data-act="pick-paymethod" data-v="cash">현금</button>
           <button type="button" class="${d.payMethod==="transfer"?"on":""}" data-act="pick-paymethod" data-v="transfer">계좌이체</button>
+          <button type="button" class="${d.payMethod==="card"?"on":""}" data-act="pick-paymethod" data-v="card">카드</button>
         </div>
       </div>
 
@@ -1910,7 +1910,7 @@ function saveDraft(){
       customer:{ name, phone: resolveFullPhone(draft.customer.phone) },
       item: draft.item, detail:(draft.detail||"").trim(),
       price: price, payStatus: draft.payStatus, payMethod: draft.payMethod,
-      dueDate: draft.dueDate || addDaysISO(todayISO(),3),
+      dueDate: draft.dueDate || addDaysISO(todayISO(),7),
       dueTime: normDueTime(draft.dueTime),
       memo:(draft.memo||"").trim(), photo: draft.photo,
       status:"received", createdAt: now,
@@ -3203,7 +3203,7 @@ function salesViewHTML(){
   const paid = paidJobs(salesPeriod);
   const total = paid.reduce((a,j)=>a+Number(j.price||0),0);
 
-  const byMethod = ["card","cash","transfer"].map(m=>({
+  const byMethod = ["cash","transfer","card"].map(m=>({
     key:m, label:PAY_METHODS[m],
     value: paid.filter(j=>(j.payMethod||"card")===m).reduce((a,j)=>a+Number(j.price||0),0)
   }));
