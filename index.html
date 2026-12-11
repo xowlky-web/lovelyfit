@@ -466,6 +466,38 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .pd-table td{border-bottom:1px solid #ddd;padding:5px}
 .pd-foot{margin-top:12px;font-size:10.5px;color:#555}
 
+/* ============ 바코드 스캔 ============ */
+.scan-btn{flex:0 0 auto}
+.scan-btn .ss{display:none}
+.scan-cam{
+  position:relative;border-radius:14px;overflow:hidden;background:#171512;
+  aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border:1px solid #2b2620;
+}
+.scan-cam video{width:100%;height:100%;object-fit:cover;display:block;background:#171512}
+.scan-cam .guide{
+  position:absolute;left:8%;right:8%;top:32%;height:34%;border:2px solid rgba(255,255,255,.9);border-radius:9px;
+  box-shadow:0 0 0 999px rgba(10,8,6,.42);pointer-events:none;
+}
+.scan-cam .guide::after{
+  content:"";position:absolute;left:0;right:0;top:50%;height:2px;border-radius:2px;
+  background:rgba(226,126,84,.95);box-shadow:0 0 9px rgba(226,126,84,.85);animation:scanline 1.9s ease-in-out infinite;
+}
+@keyframes scanline{0%,100%{transform:translateY(-140%)}50%{transform:translateY(140%)}}
+.scan-cam .msg{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  padding:20px 18px;text-align:center;color:#fff;font-size:12.5px;line-height:1.62;background:rgba(23,21,18,.9);
+}
+.scan-cam .msg b{color:#fff}
+.scan-cam .msg > b{font-size:13.5px;display:block;margin-bottom:2px}
+.scan-cam .msg .em{font-size:27px;line-height:1}
+.scan-cam .msg .btn{margin-top:2px;background:#fffdf8;color:var(--ink);border-color:#fffdf8}
+.scan-status{margin-top:10px;font-size:12px;color:#8f8574;line-height:1.6}
+.scan-status.ok{color:var(--sage);font-weight:700}
+.scan-status.warn{color:var(--terra-d)}
+.scan-manual{display:flex;gap:8px}
+.scan-manual .input{flex:1}
+.scan-tip{margin-top:10px;font-size:11.5px;color:#8f8574;line-height:1.6;background:#f8f1e5;border:1px solid #eee0cb;border-radius:11px;padding:9px 11px}
+
 /* 토스트 */
 #toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{
@@ -535,6 +567,10 @@ details.sync-guide .inner{padding:11px 13px}
 @media (max-width:1020px){
   .settings-grid{grid-template-columns:1fr}
   .panels{grid-template-columns:1fr}
+  .head-scan .sl{display:none}
+  .head-scan{padding:0 12px}
+  .head-inner{gap:10px}
+  .tab{padding:8px 11px}
 }
 @media (max-width:820px){
   body{padding-bottom:calc(80px + env(safe-area-inset-bottom));font-size:15px}
@@ -544,6 +580,10 @@ details.sync-guide .inner{padding:11px 13px}
   .brand-text strong{font-size:16px}
   .brand-text small{font-size:10.5px}
   .head-new{display:none}
+  .head-scan{padding:0 11px}
+  .head-scan .sl{display:none}
+  .toolbar .scan-btn .sl{display:none}
+  .toolbar .scan-btn .ss{display:inline}
   .today-chip{display:inline-flex;align-items:center;padding:6px 11px;font-size:11.5px;background:#fff8ee}
   .today-chip .dl{display:none}
   .today-chip .ds{display:inline}
@@ -638,6 +678,7 @@ details.sync-guide .inner{padding:11px 13px}
     </nav>
     <div class="head-tools">
       <span class="today-chip" id="todayChip"></span>
+      <button class="btn sm scan-btn head-scan" data-act="scan" id="headScan" title="옷 태그 바코드 스캔">📷 <span class="sl">바코드 스캔</span></button>
       <button class="btn primary sm head-new" data-act="new" id="headNew">＋ 새 접수</button>
     </div>
   </div>
@@ -1202,6 +1243,8 @@ const pad2 = n => String(n).padStart(2,"0");
 const num  = n => Number(n||0).toLocaleString("ko-KR");
 const won  = n => num(n) + "원";
 const digits = s => String(s||"").replace(/[^0-9]/g,"");
+/* 접수번호 비교용 — 하이픈·공백·대소문자를 없앤 형태 (예: "LF-1209-001" → "LF1209001") */
+const normCode = s => String(s||"").toUpperCase().replace(/[^0-9A-Z]/g,"");
 const uid = () => "j" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
 function isoDate(d=new Date()){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); }
@@ -1390,7 +1433,21 @@ function afterRender(){
   if(tab==="settings") bindSettings();
   if(tab==="jobs"){
     const s = $("#jobSearch");
-    if(s){ s.addEventListener("input", e=>{ filter.q = e.target.value; renderJobBody(); }); }
+    if(s){
+      s.addEventListener("input", e=>{ filter.q = e.target.value; renderJobBody(); });
+      /* 엔터(스캐너 입력 포함): 접수번호가 맞으면 바로 상세로, 아니면 결과 1건은 바로 열기 */
+      s.addEventListener("keydown", e=>{
+        if(e.key !== "Enter") return;
+        e.preventDefault();
+        const code = (e.target.value || "").trim();
+        if(!code) return;
+        const hit = scanFindJob(code);
+        if(hit.job){ openJobModal(hit.job.id); return; }
+        const list = filteredJobs();
+        if(list.length === 1){ openJobModal(list[0].id); return; }
+        toast(list.length ? list.length + "건이 검색되었습니다" : "일치하는 접수가 없어요: " + code, list.length ? "ok" : "warn");
+      });
+    }
   }
   if(tab==="customers"){
     const s = $("#custSearch");
@@ -1426,12 +1483,19 @@ function matchFilter(j, f){
 }
 function filteredJobs(){
   const q = filter.q.trim().toLowerCase();
+  const qn = normCode(q);
   const list = state.jobs.filter(j=>{
     if(!matchFilter(j, filter.status)) return false;
     if(!q) return true;
     const hay = [j.customer.name, digits(j.customer.phone), j.item, j.detail, j.no, j.memo]
       .join(" ").toLowerCase();
-    return hay.indexOf(q) !== -1 || digits(j.customer.phone).indexOf(q) !== -1;
+    if(hay.indexOf(q) !== -1 || digits(j.customer.phone).indexOf(q) !== -1) return true;
+    /* 접수번호는 하이픈을 뺀 형태로도 찾습니다 (바코드 스캔·스캐너 입력 대응) */
+    if(qn.length >= 3){
+      const jn = normCode(j.no);
+      if(jn && jn.indexOf(qn) !== -1) return true;
+    }
+    return false;
   });
   return list.sort((a,b)=>{
     const ad = a.dueDate||"9999-99-99", bd = b.dueDate||"9999-99-99";
@@ -1459,8 +1523,9 @@ function jobsViewHTML(){
       <div class="chips" id="jobChips">${chipsHTML()}</div>
       <div class="search">
         <span class="ico">🔍</span>
-        <input id="jobSearch" type="search" value="${esc(filter.q)}" placeholder="고객명 · 전화번호 · 품목 검색" autocomplete="off">
+        <input id="jobSearch" type="search" value="${esc(filter.q)}" placeholder="고객명 · 전화 · 접수번호" autocomplete="off">
       </div>
+      <button class="btn scan-btn" data-act="scan" title="옷 태그 바코드 스캔">📷 <span class="sl">바코드 스캔</span><span class="ss">스캔</span></button>
     </div>
     <div id="jobBody">${jobBodyHTML()}</div>
     <div class="tips">
@@ -2208,6 +2273,46 @@ function nbWrap(ctx, text, maxW, maxLines){
   }
   return lines;
 }
+/* 라벨 세로 배치 계산 — 라벨 높이에 맞춰 글자를 키우고, 바코드는 비중을 줄입니다. */
+function nbLabelMetricsAt(H, k, pad, scale){
+  const px = v => Math.max(7, Math.round(v * scale * k));
+  const f = {
+    shop: px(16), no: px(14.5), name: px(33), phone: px(12.5),
+    item: px(15.5), det: px(12), price: px(24), pay: px(11.5), bc: px(10.5)
+  };
+  const ruleH = Math.max(1, Math.round(1.7*k));
+  const bcH   = Math.round(32*k);                       // 예전 42 → 32 : 바코드 높이 약 24% 축소
+  const headBase = pad + f.shop;
+  const rule1    = headBase + Math.round(5*k);
+  const nameBase = rule1 + Math.round(6*k) + f.name;
+  const itemBase = nameBase + Math.max(Math.round(5*k), Math.round(f.name*0.18)) + f.item;
+  const priceBase = H - pad - Math.round(2*k);
+  const priceTop  = priceBase - f.price;
+  const rule2     = priceTop - Math.round(5*k);
+  const bcNumBase = rule2 - Math.round(5*k);
+  const bcBottom  = bcNumBase - Math.round(f.bc*0.92) - Math.round(3*k);
+  const bcTopMin  = itemBase + Math.round(7*k);
+  const needH = bcTopMin + bcH + Math.round(3*k) + Math.round(f.bc*0.92) + Math.round(5*k) + ruleH +
+                Math.round(5*k) + f.price + Math.round(2*k) + pad;
+  return { f, ruleH, bcH, headBase, rule1, nameBase, itemBase, priceBase, priceTop, rule2, bcNumBase, bcBottom, bcTopMin, needH };
+}
+/* 라벨 높이가 작으면(50×25·40×20) 글자를 조금씩 줄여 겹침을 막고,
+   여유가 있으면(40×30 등) 두 줄 설명까지 들어가도록 글자를 키웁니다. */
+function nbLabelMetrics(H, k, pad){
+  const limit = H - Math.round(1*k);
+  for(let step = 5; step >= 1; step--){
+    const m = nbLabelMetricsAt(H, k, pad, 1 + step*0.04);
+    if(m.needH + Math.round(m.f.det*1.32)*2 <= limit) return m;
+  }
+  let last = nbLabelMetricsAt(H, k, pad, 1);
+  if(last.needH <= limit) return last;
+  for(let step = 1; step < 30; step++){
+    const m = nbLabelMetricsAt(H, k, pad, 1 - step*0.03);
+    last = m;
+    if(m.needH <= limit) return m;
+  }
+  return last;
+}
 function nbLabelCanvas(job, prefs){
   const p = prefs || labelPrefs;
   const size = NB_SIZES[p.size] || NB_SIZES["50x30"];
@@ -2227,84 +2332,70 @@ function nbLabelCanvas(job, prefs){
   const k = W / 384;
   const pad = Math.round(12*k);
   const inner = W - pad*2;
-  const fShop  = Math.round(15*k);
-  const fNo    = Math.round(13*k);
-  const fName  = Math.round((H < 200 ? 26 : 30)*k);
-  const fPhone = Math.max(9, Math.round(11*k));
-  const fItem  = Math.max(10, Math.round(13*k));
-  const fDet   = Math.max(9, Math.round(11*k));
-  const fPrice = Math.round(21*k);
-  const fPay   = Math.max(8, Math.round(10*k));
-  const fBc    = Math.max(8, Math.round(9.5*k));
+  const M = nbLabelMetrics(H, k, pad);
+  const f = M.f;
   const font = (px, weight) => (weight || 700) + " " + px + "px " + NB_FONT;
 
   /* 머리글: 상호명 + 접수번호 */
-  const headBase = pad + fShop;
+  const headBase = M.headBase;
   const noTxt = String(j.no || "");
-  x.font = font(fNo, 800);
+  x.font = font(f.no, 800);
   const noShown = nbClip(x, noTxt, inner*0.46);
   const noW = x.measureText(noShown).width;
   x.textAlign = "right";
   x.fillText(noShown, W-pad, headBase);
   x.textAlign = "left";
-  x.font = font(fShop, 800);
+  x.font = font(f.shop, 800);
   x.fillText(nbClip(x, s.shopName || "러블리핏 수선실", inner - noW - Math.round(10*k)), pad, headBase);
-  const rule1 = Math.round(headBase + 5*k);
-  x.fillRect(pad, rule1, inner, Math.max(1, Math.round(1.6*k)));
+  x.fillRect(pad, M.rule1, inner, M.ruleH);
 
   /* 고객명 + 연락처 */
-  const nameBase = Math.round(rule1 + fName + 8*k);
+  const nameBase = M.nameBase;
   const phone = nbPhoneText(cu.phone, p.phone);
   let phoneW = 0;
   if(phone){
-    x.font = font(fPhone, 700);
+    x.font = font(f.phone, 700);
     phoneW = x.measureText(phone).width;
     x.textAlign = "right";
     x.fillText(phone, W-pad, Math.round(nameBase - 3*k));
     x.textAlign = "left";
   }
-  x.font = font(fName, 800);
+  x.font = font(f.name, 800);
   x.fillText(nbClip(x, cu.name || "-", inner - (phoneW ? phoneW + Math.round(10*k) : 0)), pad, nameBase);
 
   /* 품목 + 완료예정일 */
-  const itemBase = Math.round(nameBase + fItem*1.55);
+  const itemBase = M.itemBase;
   const dueTxt = j.dueDate ? ("완료 " + fmtMD(j.dueDate)) : "";
   let dueW = 0;
   if(dueTxt){
-    x.font = font(fItem, 800);
+    x.font = font(f.item, 800);
     dueW = x.measureText(dueTxt).width;
     x.textAlign = "right";
     x.fillText(dueTxt, W-pad, itemBase);
     x.textAlign = "left";
   }
-  x.font = font(fItem, 800);
+  x.font = font(f.item, 800);
   x.fillText(nbClip(x, j.item || "-", inner - (dueW ? dueW + Math.round(10*k) : 0)), pad, itemBase);
 
-  /* 아래쪽 기준선(금액 → 구분선 → 바코드번호 → 바코드) */
-  const priceBase = Math.round(H - pad);
-  const priceTop  = priceBase - fPrice;
-  const rule2     = Math.round(priceTop - 6*k);
-  const bcNumBase = Math.round(rule2 - 4*k);
-  const bcBottom  = Math.round(bcNumBase - fBc - 3*k);
-  const bcMinTop  = Math.round(itemBase + 8*k);
-  let bcTop = bcBottom - Math.round(42*k);
-  if(bcTop < bcMinTop) bcTop = bcMinTop;
-  const bcH = Math.max(Math.round(16*k), bcBottom - bcTop);
+  /* 바코드 위치: 아래쪽(금액 → 구분선 → 번호 → 바코드)에서 위로 계산 */
+  const bcTop  = Math.max(M.bcTopMin, M.bcBottom - M.bcH);
+  const bcH    = Math.max(Math.round(16*k), M.bcBottom - bcTop);
+  const bcNumBase = M.bcNumBase;
 
   /* 수선내용·메모 (남는 만큼만, 최대 2줄) */
   const detText = [j.detail, j.memo].filter(Boolean).join(" · ");
   if(detText){
-    x.font = font(fDet, 600);
-    const lh = Math.round(fDet*1.34);
-    const first = Math.round(itemBase + 4*k + fDet);
-    const limit = bcTop - Math.round(8*k);
-    if(limit - first >= Math.round(fDet*0.6)){
-      const maxLines = Math.min(2, Math.max(0, Math.floor((limit - first)/lh) + 1));
+    x.font = font(f.det, 600);
+    const lh = Math.round(f.det*1.32);
+    const first = Math.round(itemBase + Math.max(Math.round(4*k), Math.round(f.det*0.35)) + f.det);
+    const limit = bcTop - Math.round(6*k);
+    if(limit - first >= Math.round(f.det*0.55)){
+      const maxLines = Math.min(3, Math.max(0, Math.floor((limit - first)/lh) + 1));
       nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, pad, first + i*lh));
     }
   }
 
-  /* 바코드 */
+  /* 바코드 (Code128 · 좌우 여백과 바 두께는 그대로) */
   const info = nbBarcodeFor(noTxt, inner);
   if(info){
     const m = info.m;
@@ -2321,7 +2412,7 @@ function nbLabelCanvas(job, prefs){
       }else i++;
     }
     if(noTxt){
-      x.font = font(fBc, 800);
+      x.font = font(f.bc, 800);
       x.textAlign = "center";
       x.fillText(nbClip(x, noTxt, inner), W/2, bcNumBase);
       x.textAlign = "left";
@@ -2329,17 +2420,18 @@ function nbLabelCanvas(job, prefs){
   }
 
   /* 금액 + 결제상태 */
-  x.fillRect(pad, rule2, inner, Math.max(1, Math.round(1.4*k)));
+  x.fillRect(pad, M.rule2, inner, M.ruleH);
+  const priceBase = M.priceBase;
   const payTxt = [PAY_STATUS[j.payStatus], PAY_METHODS[j.payMethod]].filter(Boolean).join(" · ");
   let payW = 0;
   if(payTxt){
-    x.font = font(fPay, 800);
+    x.font = font(f.pay, 800);
     payW = x.measureText(payTxt).width;
     x.textAlign = "right";
     x.fillText(payTxt, W-pad, priceBase - Math.round(1*k));
     x.textAlign = "left";
   }
-  x.font = font(fPrice, 800);
+  x.font = font(f.price, 800);
   x.fillText(nbClip(x, won(j.price), inner - (payW ? payW + Math.round(8*k) : 0)), pad, priceBase);
 
   return c;
@@ -2643,7 +2735,397 @@ function nbPrefetch(){
   nbLoadLib(true).catch(()=>{});
 }
 /* 지원·점검용 손잡이 (라벨 캔버스를 밖에서 그려 볼 수 있게) */
-window.lovelyfitLabel = { canvas:nbLabelCanvas, prefs:labelPrefs, btState:nbBtState, sample:nbSampleJob };
+window.lovelyfitLabel = { canvas:nbLabelCanvas, prefs:labelPrefs, btState:nbBtState, sample:nbSampleJob,
+  metrics:(prefs)=>{ const p = prefs || labelPrefs; const sz = NB_SIZES[p.size] || NB_SIZES["50x30"]; const k = sz.w/384; const pad = Math.round(12*k);
+    return Object.assign({ W:sz.w, H:sz.h, k, pad, inner:sz.w-pad*2 }, nbLabelMetrics(sz.h, k, pad)); } };
+
+/* =====================================================================
+   바코드 스캔 — 옷 태그(님봇 B1 라벨)의 Code128 바코드로 접수를 바로 엽니다.
+   · 안드로이드 크롬 · 삼성 인터넷: 내장 BarcodeDetector(Code128) 우선
+   · 그 밖의 브라우저: ZXing(@zxing/library) CDN 보조 → 실패하면 번호 입력 안내
+   · USB·블루투스 스캐너(키보드 입력)와 검색창 입력도 같은 규칙으로 찾습니다
+   ===================================================================== */
+const SCAN_LIB_URLS = [
+  "https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js",
+  "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"
+];
+const scanRt = {
+  open:false, overlay:null, stream:null, raf:0, mode:"", detector:null, reader:null,
+  busy:false, last:0, errs:0, libLoading:null, lastMiss:"", lastMissAt:0, audio:null
+};
+
+function scanSheetHTML(){
+  return `<div class="sheet-head">
+      <div>
+        <h2>📷 바코드 스캔</h2>
+        <p class="sub">옷에 붙인 님봇 B1 라벨의 바코드를 비추면 접수가 바로 열립니다</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="scan-cam" id="scanCam">
+        <video id="scanVideo" playsinline muted autoplay></video>
+        <div class="guide" aria-hidden="true"></div>
+        <div class="msg" id="scanMsg" hidden></div>
+      </div>
+      <div class="scan-status" id="scanStatus">카메라를 준비하는 중…</div>
+      <div class="field" style="margin-top:14px">
+        <label for="scanManual">번호로 찾기</label>
+        <div class="scan-manual">
+          <input class="input" id="scanManual" placeholder="예: LF-1209-001 또는 LF1209001" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn" data-act="scan-manual">찾기</button>
+        </div>
+      </div>
+      <div class="scan-tip">💡 검색창에 접수번호를 넣고 <b>Enter</b>를 눌러도 됩니다. USB·블루투스 스캐너는 이 화면에서 바로 찍어도 찾아요.</div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn" data-close>닫기</button>
+      <button class="btn primary" data-act="scan-retry">카메라 다시 켜기</button>
+    </div>`;
+}
+
+function scanOpen(){
+  if(scanRt.open){
+    const i = $("#scanManual"); if(i) i.focus();
+    return;
+  }
+  scanRt.open = true;
+  scanRt.lastMiss = ""; scanRt.lastMissAt = 0; scanRt.errs = 0;
+  const ov = showOverlay(scanSheetHTML(), { wide:false });
+  scanRt.overlay = ov;
+  scanPrimeAudio();
+  const input = $("#scanManual", ov);
+  if(input){
+    input.addEventListener("keydown", e=>{
+      if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); scanManualSubmit(); }
+    });
+    input.addEventListener("input", ()=>{ scanSetStatus("번호를 입력하고 <b>찾기</b>를 눌러 주세요"); });
+  }
+  scanStart();
+}
+
+function scanStatusEl(){ return $("#scanStatus"); }
+function scanSetStatus(html, kind){
+  const el = scanStatusEl();
+  if(!el) return;
+  el.className = "scan-status" + (kind ? " " + kind : "");
+  el.innerHTML = html || "";
+}
+function scanShowMsg(html){
+  const el = $("#scanMsg");
+  if(!el) return;
+  const guide = $("#scanCam .guide");
+  if(guide) guide.style.display = html ? "none" : "";
+  if(!html){ el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = html;
+}
+
+const SCAN_CONSTRAINTS = { audio:false, video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } } };
+
+async function scanStart(){
+  const video = $("#scanVideo");
+  if(!video || !scanRt.open) return;
+  scanStopCam();
+  scanRt.errs = 0;
+  video.style.display = "";
+  scanShowMsg("");
+  scanSetStatus("카메라를 준비하는 중…");
+
+  const ua = navigator.userAgent || "";
+  const inapp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\//i.test(ua);
+  if(inapp){
+    scanFail("인앱 브라우저에서는 카메라를 열 수 없습니다",
+      "크롬·삼성 인터넷으로 <b>https://xowlky-web.github.io/lovelyfit/</b> 를 열어 주세요.");
+    return;
+  }
+  if(!window.isSecureContext){
+    scanFail("지금 주소에서는 카메라를 쓸 수 없습니다",
+      "<b>https://xowlky-web.github.io/lovelyfit/</b> 주소로 열어 주세요.");
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    scanFail("이 브라우저는 카메라를 지원하지 않습니다",
+      "아래 <b>번호로 찾기</b>나 검색창을 이용해 주세요.");
+    return;
+  }
+
+  const detector = await scanNativeDetector();
+  if(!scanRt.open) return;
+  if(detector) scanNativeRun(video, detector);
+  else scanZXingRun(video);
+}
+
+/* 1) 내장 BarcodeDetector — 안드로이드 크롬 · 삼성 인터넷 */
+async function scanNativeDetector(){
+  if(typeof window.BarcodeDetector !== "function") return null;
+  let formats = ["code_128","code_39","code_93","codabar","ean_13","ean_8","itf","upc_a","upc_e","qr_code"];
+  try{
+    if(typeof window.BarcodeDetector.getSupportedFormats === "function"){
+      const sup = await window.BarcodeDetector.getSupportedFormats();
+      if(sup && sup.length) formats = formats.filter(f=>sup.indexOf(f) >= 0);
+    }
+    if(formats.indexOf("code_128") < 0) return null;
+    if(!scanRt.detector) scanRt.detector = new window.BarcodeDetector({ formats });
+    return scanRt.detector;
+  }catch(e){ return null; }
+}
+async function scanNativeRun(video, detector){
+  let stream = null;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia(SCAN_CONSTRAINTS);
+  }catch(err){
+    if(!scanRt.open) return;
+    scanFail(scanCamErrTitle(err), scanCamErrBody(err));
+    return;
+  }
+  if(!scanRt.open){ scanStopStream(stream); return; }
+  scanRt.stream = stream;
+  scanRt.mode = "native";
+  try{
+    video.muted = true;
+    video.setAttribute("playsinline", "");
+    video.srcObject = stream;
+    await video.play();
+  }catch(e){}
+  scanSetStatus("바코드를 초록 테두리 안에 맞춰 주세요 · 자동으로 읽습니다", "ok");
+  const tick = async ()=>{
+    if(!scanRt.open || scanRt.mode !== "native") return;
+    scanRt.raf = requestAnimationFrame(tick);
+    const now = Date.now();
+    if(scanRt.busy || now - scanRt.last < 120) return;
+    if(!video.videoWidth) return;
+    scanRt.last = now; scanRt.busy = true;
+    try{
+      const found = await detector.detect(video);
+      if(found && found.length){
+        for(const item of found){
+          const val = String((item && item.rawValue) || "").trim();
+          if(val){ scanHit(val); break; }
+        }
+      }
+    }catch(e){
+      scanRt.errs++;
+      if(scanRt.errs >= 6){
+        scanRt.mode = "";
+        scanRt.busy = false;
+        scanStopCam();
+        if(scanRt.open) scanZXingRun(video);
+        return;
+      }
+    }
+    scanRt.busy = false;
+  };
+  tick();
+}
+
+/* 2) ZXing 보조 스캐너 — BarcodeDetector가 없는 브라우저 */
+function scanLoadZXing(){
+  if(window.ZXing && window.ZXing.BrowserMultiFormatReader) return Promise.resolve(window.ZXing);
+  if(scanRt.libLoading) return scanRt.libLoading;
+  scanRt.libLoading = new Promise((resolve, reject)=>{
+    let i = 0;
+    let timer = 0;
+    const tryNext = ()=>{
+      if(i >= SCAN_LIB_URLS.length){ reject(new Error("scan-lib-unavailable")); return; }
+      const src = SCAN_LIB_URLS[i++];
+      const s = document.createElement("script");
+      s.src = src; s.async = true;
+      let settled = false;
+      const done = ok =>{
+        if(settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if(ok && window.ZXing && window.ZXing.BrowserMultiFormatReader) resolve(window.ZXing);
+        else { if(!ok) s.remove(); tryNext(); }
+      };
+      timer = setTimeout(()=>done(false), 7000);
+      s.onload = ()=>done(true);
+      s.onerror = ()=>done(false);
+      (document.head || document.documentElement).appendChild(s);
+    };
+    tryNext();
+  }).catch(err=>{ scanRt.libLoading = null; throw err; });
+  return scanRt.libLoading;
+}
+async function scanZXingRun(video){
+  if(!scanRt.open) return;
+  scanStopCam();                                  // 내장 루프·스트림 정리 — ZXing가 카메라를 직접 잡습니다
+  scanSetStatus("보조 스캐너를 불러오는 중…");
+  let ZX;
+  try{ ZX = await scanLoadZXing(); }
+  catch(e){
+    scanFail("카메라 스캔을 켜지 못했습니다",
+      "이 브라우저는 내장 바코드 인식을 지원하지 않고 보조 스캐너도 불러오지 못했습니다(인터넷 연결 확인). 아래 <b>번호로 찾기</b>나 검색창을 이용해 주세요.<br>안드로이드 <b>크롬·삼성 인터넷 최신 버전</b>에서는 보조 스캐너 없이 바로 됩니다.");
+    return;
+  }
+  if(!scanRt.open) return;
+  try{
+    let hints = null;
+    try{
+      const fmts = [ZX.BarcodeFormat.CODE_128, ZX.BarcodeFormat.CODE_39, ZX.BarcodeFormat.EAN_13, ZX.BarcodeFormat.QR_CODE]
+        .filter(v=>v !== undefined && v !== null);
+      if(fmts.length && ZX.DecodeHintType){
+        hints = new Map();
+        hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS, fmts);
+      }
+    }catch(e){ hints = null; }
+    const reader = new ZX.BrowserMultiFormatReader(hints, { delayBetweenScanAttempts:130, delayBetweenScanSuccess:400 });
+    scanRt.reader = reader;
+    scanRt.mode = "zxing";
+    scanSetStatus("카메라를 준비하는 중…");
+    reader.decodeFromConstraints(SCAN_CONSTRAINTS, video, (result)=>{
+      if(!result || !scanRt.open || scanRt.mode !== "zxing") return;
+      const val = (result.getText ? result.getText() : String(result.text || "")).trim();
+      if(val) scanHit(val);
+    }).then(()=>{
+      if(scanRt.open && scanRt.mode === "zxing") scanSetStatus("바코드를 초록 테두리 안에 맞춰 주세요 · 자동으로 읽습니다", "ok");
+    }).catch(err=>{
+      if(!scanRt.open || scanRt.mode !== "zxing") return;
+      scanFail(scanCamErrTitle(err), scanCamErrBody(err));
+    });
+  }catch(e){
+    scanFail("카메라 스캔을 시작하지 못했습니다",
+      "브라우저를 새로 열고 다시 시도해 주세요. 그동안 아래 <b>번호로 찾기</b>를 쓰셔도 됩니다.");
+  }
+}
+
+function scanStopStream(stream){
+  if(!stream) return;
+  try{ stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} }); }catch(e){}
+}
+function scanStopCam(){
+  scanRt.mode = "";
+  if(scanRt.raf){ cancelAnimationFrame(scanRt.raf); scanRt.raf = 0; }
+  if(scanRt.reader){ try{ scanRt.reader.reset(); }catch(e){} scanRt.reader = null; }
+  if(scanRt.stream){ scanStopStream(scanRt.stream); scanRt.stream = null; }
+  const v = $("#scanVideo");
+  if(v){ try{ v.pause(); }catch(e){} try{ v.srcObject = null; }catch(e){} }
+  scanRt.busy = false;
+}
+function scanStop(){
+  scanRt.open = false;
+  scanRt.overlay = null;
+  scanRt.lastMiss = ""; scanRt.lastMissAt = 0;
+  scanStopCam();
+}
+
+function scanFail(title, body){
+  scanStopCam();
+  const v = $("#scanVideo");
+  if(v) v.style.display = "none";
+  scanShowMsg(`<span class="em">📷</span><b>${title}</b><span>${body}</span>`);
+  scanSetStatus("카메라 대신 아래 <b>번호로 찾기</b>를 쓰셔도 바로 찾을 수 있어요.");
+}
+function scanCamErrTitle(err){
+  const n = (err && (err.name || err.code)) || "";
+  if(n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError") return "카메라 사용이 막혀 있습니다";
+  if(n === "NotFoundError" || n === "DevicesNotFoundError" || n === "OverconstrainedError") return "사용할 카메라를 찾지 못했습니다";
+  if(n === "NotReadableError" || n === "TrackStartError") return "카메라가 다른 앱에서 쓰이고 있습니다";
+  return "카메라를 켜지 못했습니다";
+}
+function scanCamErrBody(err){
+  const n = (err && (err.name || err.code)) || "";
+  if(n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError")
+    return "주소창 왼쪽 자물쇠(ⓘ) → <b>카메라 허용</b>으로 바꾼 뒤 <b>카메라 다시 켜기</b>를 눌러 주세요. 그동안 아래 번호 입력을 쓰셔도 됩니다.";
+  if(n === "NotFoundError" || n === "DevicesNotFoundError" || n === "OverconstrainedError")
+    return "카메라가 없는 기기이거나 권한이 막혀 있습니다. 아래 <b>번호로 찾기</b>를 이용해 주세요.";
+  if(n === "NotReadableError" || n === "TrackStartError")
+    return "카메라·줌 같은 다른 앱을 닫고 <b>카메라 다시 켜기</b>를 눌러 주세요.";
+  return "브라우저를 새로 열고 다시 시도해 주세요. 그동안 아래 <b>번호로 찾기</b>를 쓰셔도 됩니다.";
+}
+
+/* 스캔한 코드 → 접수 찾기 (하이픈·대소문자 무시) */
+function scanFindJob(code){
+  const n = normCode(code);
+  const jobs = (state && state.jobs) || [];
+  if(!n || n.length < 3) return { job:null, matches:[] };
+  const byRecent = (a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||""));
+  const exact = jobs.filter(j=>normCode(j.no) === n);
+  if(exact.length) return { job: exact.slice().sort(byRecent)[0], matches: exact };
+  let near = [];
+  if(n.length >= 6){
+    near = jobs.filter(j=>{
+      const jn = normCode(j.no);
+      if(!jn || jn.length < 6) return false;
+      return n.endsWith(jn) || jn.endsWith(n);
+    });
+  }
+  if(near.length === 1) return { job: near[0], matches: near };
+  return { job:null, matches: near };
+}
+
+function scanHit(code){
+  const txt = String(code || "").trim();
+  if(!txt) return;
+  const hit = scanFindJob(txt);
+  if(hit.job){
+    const j = hit.job;
+    scanBuzz();
+    scanStop();
+    closeOverlays();
+    toast(j.no + " · " + ((j.customer && j.customer.name) || "접수") + " 열었습니다", "ok");
+    setTimeout(()=>{ if(getJob(j.id)) openJobModal(j.id); }, 40);
+    return;
+  }
+  scanMiss(txt, hit.matches);
+}
+function scanMiss(code, matches){
+  const now = Date.now();
+  if(scanRt.lastMiss === code && now - scanRt.lastMissAt < 2500) return;
+  scanRt.lastMiss = code; scanRt.lastMissAt = now;
+  if(matches && matches.length > 1) toast("비슷한 접수가 " + matches.length + "건이에요 · 번호를 확인해 주세요", "warn");
+  else toast("일치하는 접수가 없습니다: " + code, "warn");
+}
+function scanManualSubmit(){
+  const el = $("#scanManual");
+  if(!el) return;
+  const v = el.value.trim();
+  if(!v){ toast("접수번호를 입력해 주세요", "warn"); return; }
+  scanHit(v);
+  if(scanRt.open){ const again = $("#scanManual"); if(again){ again.focus(); again.select(); } }
+}
+
+function scanPrimeAudio(){
+  if(scanRt.audio) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) scanRt.audio = new AC();
+  }catch(e){ scanRt.audio = null; }
+}
+function scanBuzz(){
+  try{ if(navigator.vibrate) navigator.vibrate(30); }catch(e){}
+  try{
+    scanPrimeAudio();
+    const ac = scanRt.audio;
+    if(!ac) return;
+    if(ac.state === "suspended"){ const r = ac.resume(); if(r && r.catch) r.catch(()=>{}); }
+    const t = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = 1180;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.14, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t); o.stop(t + 0.18);
+  }catch(e){}
+}
+
+/* USB · 블루투스 스캐너: 입력칸 밖에서 빠르게 찍히는 키 입력을 모아 처리 */
+let scanWedgeBuf = "", scanWedgeAt = 0;
+function scanWedgeCheck(code){
+  const hit = scanFindJob(code);
+  if(hit.job){
+    scanBuzz();
+    toast(hit.job.no + " · " + ((hit.job.customer && hit.job.customer.name) || "접수") + " 열었습니다", "ok");
+    openJobModal(hit.job.id);
+    return true;
+  }
+  scanMiss(code, hit.matches);
+  return false;
+}
+/* 지원·점검용 손잡이 */
+window.lovelyfitScan = { open:scanOpen, find:scanFindJob, norm:normCode, hit:scanHit, stop:scanStop, rt:scanRt };
 
 /* ================= 매출 탭 ================= */
 let salesPeriod = "30d";
@@ -3329,8 +3811,8 @@ function showOverlay(inner, opt){
   document.body.style.overflow = "hidden";
   return wrap;
 }
-function closeOverlay(el){ if(el && el.parentNode) el.parentNode.removeChild(el); if(!$("#modalRoot").children.length) document.body.style.overflow = ""; }
-function closeOverlays(){ $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; jobModalEl = null; }
+function closeOverlay(el){ if(scanRt.open) scanStop(); if(el && el.parentNode) el.parentNode.removeChild(el); if(!$("#modalRoot").children.length) document.body.style.overflow = ""; }
+function closeOverlays(){ if(scanRt.open) scanStop(); $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; jobModalEl = null; }
 
 /* ================= 이벤트 ================= */
 document.addEventListener("click", async e=>{
@@ -3459,6 +3941,9 @@ document.addEventListener("click", async e=>{
     case "nb-connect": e.stopPropagation(); nbConnectOnly(); break;
     case "nb-test": e.stopPropagation(); nbPrintJob(nbPreviewJob()); break;
     case "nb-disconnect": e.stopPropagation(); nbDisconnect(); break;
+    case "scan": e.stopPropagation(); scanOpen(); break;
+    case "scan-retry": e.stopPropagation(); scanStart(); break;
+    case "scan-manual": e.stopPropagation(); scanManualSubmit(); break;
   }
 });
 document.addEventListener("change", e=>{
@@ -3485,6 +3970,26 @@ document.addEventListener("keydown", e=>{
   if(e.key === "Enter" && e.target && e.target.classList && e.target.classList.contains("job-card")){
     if(e.target.dataset.id) openJobModal(e.target.dataset.id);
   }
+});
+/* USB·블루투스 스캐너(키보드 입력) — 입력칸 밖에서 빠르게 들어온 코드를 잡아 바로 엽니다 */
+document.addEventListener("keydown", e=>{
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+  if(typing || $("#lockRoot")) return;
+  if(e.key === "Enter"){
+    if(scanWedgeBuf && Date.now() - scanWedgeAt < 500){
+      const code = scanWedgeBuf; scanWedgeBuf = ""; scanWedgeAt = 0;
+      if(normCode(code).length >= 6) scanWedgeCheck(code);
+    }
+    return;
+  }
+  if(e.key.length !== 1) return;
+  const now = Date.now();
+  if(now - scanWedgeAt > 1000) scanWedgeBuf = "";
+  scanWedgeBuf += e.key;
+  scanWedgeAt = now;
+  if(scanWedgeBuf.length > 40) scanWedgeBuf = scanWedgeBuf.slice(-40);
 });
 function collectForm(){
   const g = id => { const el = $("#"+id); return el ? el.value : undefined; };
