@@ -1008,6 +1008,7 @@ function normalizeRemoteJob(raw, key){
   j.id = j.id || key;
   if(!j.customer || typeof j.customer !== "object") j.customer = { name:"", phone:"" };
   j.statusHistory = Array.isArray(j.statusHistory) ? j.statusHistory : [];
+  repairPaidAt(j);
   return j;
 }
 function handleRemoteJobs(snap){
@@ -1028,6 +1029,8 @@ function handleRemoteJobs(snap){
     const localOnly = state.jobs.filter(j=>!remoteIds.has(j.id));
     if(remote.length){
       state.jobs = mergeJobLists(remote, state.jobs);
+      /* 픽업시결제·픽업완료 건의 빠진 결제일을 바로잡아 바로 매출에 잡히게 함 */
+      state.jobs.forEach(repairPaidAt);
       persistLocal();
     }
     sync.pushed.jobs = new Map(state.jobs.map(j=>[j.id, stableJson(j)]));
@@ -1299,6 +1302,9 @@ function loadState(){
             jobs = kept;
             try{ localStorage.setItem(STORE_KEY, JSON.stringify({ settings, jobs })); }catch(e){}
           }
+        }
+        if(jobs.reduce((n,j)=> n + (repairPaidAt(j) ? 1 : 0), 0)){
+          try{ localStorage.setItem(STORE_KEY, JSON.stringify({ settings, jobs })); }catch(e){}
         }
         return { settings, jobs };
       }
@@ -1897,10 +1903,26 @@ function saveDraft(){
   jobModalEl = null; draft = null;
   save();
 }
-function syncPaidAt(j){
+/* 결제일(paidAt) 정리 — 매출은 paidAt 이 있는 건만 집계합니다.
+   · 선불완료: 접수한 순간 결제된 것으로 보고 접수 시각을 결제일로 둡니다.
+   · 픽업시결제: 픽업완료로 바꾼 순간 결제된 것으로 보고 그 시각을 결제일로 기록합니다.
+                 (픽업완료 전에는 결제일이 없어 매출에 잡히지 않고 미수금으로 남습니다.)
+   · 픽업완료에서 이전 단계로 되돌리면 픽업시결제 건의 결제일을 지워 매출에서 함께 빠집니다. */
+function syncPaidAt(j, at){
   if(j.payStatus==="prepaid"){ if(!j.paidAt) j.paidAt = j.createdAt; }
-  else { if(j.status!=="pickedup") j.paidAt = null; }
+  else if(j.status==="pickedup"){ if(!j.paidAt) j.paidAt = j.pickedUpAt || at || new Date().toISOString(); }
+  else { j.paidAt = null; }
   if(j.status!=="pickedup") j.pickedUpAt = null;
+}
+/* 예전 버전에서 픽업시결제 + 픽업완료로 처리됐지만 결제일이 비어 있던 건을 되살립니다.
+   (픽업한 시각을 결제일로 채워 그 날 매출에 잡히게 함) */
+function repairPaidAt(j){
+  if(j.payStatus==="pickup" && j.status==="pickedup" && !j.paidAt){
+    const hist = (j.statusHistory||[]).filter(h=>h && h.status==="pickedup" && h.at);
+    j.paidAt = j.pickedUpAt || (hist.length ? hist[hist.length-1].at : null) || j.createdAt || null;
+    return !!j.paidAt;
+  }
+  return false;
 }
 function setStatus(id, status){
   const j = getJob(id);
@@ -1920,7 +1942,7 @@ function setStatus(id, status){
     if(prev==="done" || prev==="pickedup") j.doneAt = null;
     j.pickedUpAt = null;
   }
-  syncPaidAt(j);
+  syncPaidAt(j, now);
   save();
   if(draft && draft.id===id){ draft = JSON.parse(JSON.stringify(j)); rerenderJobModal(); }
   if(status==="done" && prev!=="done"){
