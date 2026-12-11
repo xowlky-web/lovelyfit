@@ -2077,16 +2077,16 @@ function openReceipt(id){
     </div>
     <div style="padding:12px 18px 0">
       <div class="seg" role="group" aria-label="출력 종류" style="width:100%">
-        <button class="on" data-act="rc-mode" data-mode="receipt" style="flex:1">🧾 접수증</button>
-        <button data-act="rc-mode" data-mode="tag" style="flex:1">🏷 옷 태그</button>
+        <button class="on" data-act="rc-mode" data-mode="tag" style="flex:1">🏷 옷 태그</button>
+        <button data-act="rc-mode" data-mode="receipt" style="flex:1">🧾 접수증</button>
       </div>
     </div>
-    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${receiptHTML(j)}</div>${nbPanelHTML(j)}</div>
+    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${tagHTML(j)}</div>${nbPanelHTML(j)}</div>
     <div class="sheet-foot">
       <button class="btn" data-close>닫기</button>
       <button class="btn primary" data-act="do-print" data-id="${j.id}">🖨 인쇄하기</button>
     </div>`, { wide:true });
-  el.dataset.mode = "receipt";
+  el.dataset.mode = "tag";
   nbAttachModal(el, j);
   return el;
 }
