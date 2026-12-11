@@ -2331,12 +2331,11 @@ function nbLabelMetricsAt(H, k, pad, scale, lines){
   const gapHead = Math.round(4*k);
   const gapName = Math.max(Math.round(4*k), Math.round(f.name*0.14));
   const gapItem = Math.round(4*k);
-  const gapDet  = Math.max(Math.round(3*k), Math.round(f.det*0.22));
-  const lh      = Math.round(f.det*1.22);          // 수선내용 줄 간격
+  const gapDet  = Math.max(Math.round(3*k), Math.round(f.det*0.22));  const lh      = Math.round(f.det*1.22);          // 수선내용 줄 간격
   const nLines  = Math.max(1, lines || 1);
   const headBase = pad + f.shop;
   const rule1    = headBase + gapHead;
-  const nameBase = rule1 + ruleH + Math.round(4*k) + f.name;
+  const nameBase = rule1 + ruleH + gapItem + f.name;
   const itemBase = nameBase + gapName + f.item;
   const detFirst = itemBase + gapDet + f.det;
   const detLast  = detFirst + (nLines - 1)*lh;
