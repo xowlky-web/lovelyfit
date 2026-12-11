@@ -2829,6 +2829,9 @@ async function scanStart(){
   scanStopCam();
   scanRt.errs = 0;
   video.style.display = "";
+  video.muted = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
   scanShowMsg("");
   scanSetStatus("카메라를 준비하는 중…");
 
