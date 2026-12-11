@@ -328,6 +328,10 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .hint{font-size:11.5px;color:#9a9080;margin-top:5px;line-height:1.5}
 .hint code{background:#f4ecdf;border-radius:5px;padding:1px 4px;font-size:11px;color:#8a6d4c}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.due-row{display:flex;gap:8px;align-items:center}
+.due-row .input{min-width:0}
+.due-row #f-due{flex:1.25}
+.due-row #f-due-time{flex:1;min-width:92px;padding-left:10px;padding-right:6px;font-variant-numeric:tabular-nums}
 .danger-zone{border:1px dashed #e8cfc4;border-radius:14px;padding:14px;background:#fdf5f1}
 .danger-zone h4{font-size:12.5px;color:#a6512f;font-weight:850;margin:0 0 4px}
 .danger-zone p{font-size:11.5px;color:#96786b;margin:0 0 10px;line-height:1.5}
@@ -1008,6 +1012,8 @@ function normalizeRemoteJob(raw, key){
   j.id = j.id || key;
   if(!j.customer || typeof j.customer !== "object") j.customer = { name:"", phone:"" };
   j.statusHistory = Array.isArray(j.statusHistory) ? j.statusHistory : [];
+  j.dueDate = typeof j.dueDate === "string" ? j.dueDate : "";
+  j.dueTime = normDueTime(j.dueTime);
   repairPaidAt(j);
   return j;
 }
@@ -1267,6 +1273,16 @@ function fmtMD(iso){ if(!iso) return "-"; const d = parseISO(iso); return (d.get
 function fmtFull(iso){ if(!iso) return "-"; const d = parseISO(iso); return d.getFullYear()+". "+pad2(d.getMonth()+1)+". "+pad2(d.getDate())+"."; }
 function fmtTime(isoTime){ if(!isoTime) return ""; const d = new Date(isoTime); return pad2(d.getHours())+":"+pad2(d.getMinutes()); }
 function fmtDateTime(isoTime){ if(!isoTime) return "-"; const d = new Date(isoTime); return (d.getMonth()+1)+"/"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+/* 완료예정시간(dueTime) — 24시간제 "HH:MM" 문자열로만 보관합니다. 비었거나 이상하면 "" */
+function normDueTime(v){
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(v == null ? "" : v).trim());
+  if(!m) return "";
+  const h = Number(m[1]), mi = Number(m[2]);
+  if(h > 23 || mi > 59) return "";
+  return pad2(h) + ":" + pad2(mi);
+}
+function fmtDueMD(j){ if(!j || !j.dueDate) return fmtMD(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtMD(j.dueDate) + (t ? " " + t : ""); }
+function fmtDueFull(j){ if(!j || !j.dueDate) return fmtFull(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtFull(j.dueDate) + (t ? " " + t : ""); }
 function monthKey(isoOrTime){
   if(!isoOrTime) return "";
   const d = String(isoOrTime).length<=10 ? parseISO(isoOrTime) : new Date(isoOrTime);
@@ -1579,7 +1595,7 @@ function listHTML(jobs){
         <div class="row job-card" data-id="${j.id}" style="box-shadow:none">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:64px">
             <span class="jc-no">${esc(j.no)}</span>
-            <span style="font-size:11px;color:#9a8f7c">${fmtMD(j.dueDate)} 마감</span>
+            <span style="font-size:11px;color:#9a8f7c">${fmtDueMD(j)} 마감</span>
           </div>
           <div>
             <div class="rname">${esc(j.customer.name)} ${dueFlagHTML(j)}</div>
@@ -1620,7 +1636,7 @@ function jobCardHTML(j){
     <div class="jc-name">${esc(j.customer.name)}<span class="jc-item">${esc(j.item)}</span></div>
     <div class="jc-detail">${esc(j.detail||"수선 내용 미기재")}</div>
     <div class="jc-meta">
-      <span>📅 ${fmtMD(j.dueDate)}</span>
+      <span>📅 ${fmtDueMD(j)}</span>
       <span>${j.payStatus==="prepaid" ? "💳 "+PAY_STATUS.prepaid : "🧾 "+PAY_STATUS.pickup}</span>
       <span class="price">${won(j.price)}</span>
     </div>
@@ -1645,7 +1661,7 @@ function newDraft(){
     customer:{ name:"", phone:"" },
     item: ITEMS[0], detail:"", price:"",
     payStatus:"prepaid", payMethod:"card",
-    dueDate: addDaysISO(todayISO(), 3),
+    dueDate: addDaysISO(todayISO(), 3), dueTime:"",
     memo:"", photo:null, status:"received",
     createdAt: new Date().toISOString(), paidAt:null, doneAt:null, pickedUpAt:null, notifiedAt:null
   };
@@ -1709,8 +1725,11 @@ function jobModalInner(editing){
           <input class="input" id="f-price" name="price" inputmode="numeric" value="${esc(d.price)}" placeholder="15000">
         </div>
         <div class="field">
-          <label for="f-due">완료 예정일</label>
-          <input class="input" id="f-due" name="dueDate" type="date" value="${esc(d.dueDate)}">
+          <label for="f-due">완료 예정일 <span style="font-weight:600;color:#a49a89">· 시각은 선택</span></label>
+          <div class="due-row">
+            <input class="input" id="f-due" name="dueDate" type="date" value="${esc(d.dueDate)}">
+            <input class="input" id="f-due-time" name="dueTime" type="time" value="${esc(normDueTime(d.dueTime))}" aria-label="완료 예정시간(선택)">
+          </div>
         </div>
       </div>
 
@@ -1785,6 +1804,7 @@ function bindJobModal(editing){
       else if(t.name==="detail"){ draft.detail = t.value; }
       else if(t.name==="price"){ draft.price = t.value; }
       else if(t.name==="dueDate"){ draft.dueDate = t.value; }
+      else if(t.name==="dueTime"){ draft.dueTime = t.value; }
       else if(t.name==="memo"){ draft.memo = t.value; }
     });
   }
@@ -1879,7 +1899,8 @@ function saveDraft(){
     j.customer = { name, phone: resolveFullPhone(draft.customer.phone) };
     j.item = draft.item; j.detail = (draft.detail||"").trim();
     j.price = price; j.payStatus = draft.payStatus; j.payMethod = draft.payMethod;
-    j.dueDate = draft.dueDate || ""; j.memo = (draft.memo||"").trim(); j.photo = draft.photo;
+    j.dueDate = draft.dueDate || ""; j.dueTime = normDueTime(draft.dueTime);
+    j.memo = (draft.memo||"").trim(); j.photo = draft.photo;
     syncPaidAt(j);
     toast("저장했습니다", "ok");
   }else{
@@ -1890,6 +1911,7 @@ function saveDraft(){
       item: draft.item, detail:(draft.detail||"").trim(),
       price: price, payStatus: draft.payStatus, payMethod: draft.payMethod,
       dueDate: draft.dueDate || addDaysISO(todayISO(),3),
+      dueTime: normDueTime(draft.dueTime),
       memo:(draft.memo||"").trim(), photo: draft.photo,
       status:"received", createdAt: now,
       paidAt: draft.payStatus==="prepaid" ? now : null,
@@ -2064,7 +2086,7 @@ function receiptHTML(j){
     <div class="rc-row"><span class="k">연락처</span><span class="v">${esc(j.customer.phone || "-")}</span></div>
     <div class="rc-row"><span class="k">품목</span><span class="v">${esc(j.item)}</span></div>
     <div class="rc-row"><span class="k">수선내용</span><span class="v">${esc(j.detail || "-")}</span></div>
-    <div class="rc-row"><span class="k">완료예정</span><span class="v">${fmtFull(j.dueDate)}</span></div>
+    <div class="rc-row"><span class="k">완료예정</span><span class="v">${fmtDueFull(j)}</span></div>
     ${j.memo ? `<div class="rc-row"><span class="k">메모</span><span class="v">${esc(j.memo)}</span></div>` : ""}
     <div class="rc-price">
       <span class="k">${PAY_STATUS[j.payStatus]||""} · ${PAY_METHODS[j.payMethod]||""}</span>
@@ -2081,7 +2103,7 @@ function tagHTML(j){
   return `<div class="paper tag-paper">
     <div class="tag-top"><b>${esc(s.shopName || "러블리핏 수선실")}</b><span>${esc(j.no)}</span></div>
     <div class="tag-name">${esc(j.customer.name)} <small>${esc(digits(j.customer.phone).replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"))}</small></div>
-    <div class="tag-row">${esc(j.item)} · 완료 ${fmtMD(j.dueDate)}</div>
+    <div class="tag-row">${esc(j.item)} · 완료 ${fmtDueMD(j)}</div>
     <div class="tag-row" style="font-size:11px;color:#666">${esc((j.detail||"").slice(0,60))}</div>
     <div class="tag-price">${won(j.price)} <span>${PAY_STATUS[j.payStatus]||""}</span></div>
     ${barcodeHTML(j.no)}
@@ -2295,45 +2317,54 @@ function nbWrap(ctx, text, maxW, maxLines){
   }
   return lines;
 }
-/* 라벨 세로 배치 계산 — 라벨 높이에 맞춰 글자를 키우고, 바코드는 비중을 줄입니다. */
-function nbLabelMetricsAt(H, k, pad, scale){
+/* 라벨 세로 배치 — 글자 크기를 라벨 높이에 맞춰 키우고, 바코드는 비중을 줄입니다.
+   위(상호·고객명·품목·수선내용)는 위에서부터, 아래(바코드·금액)는 아래에서부터 쌓고,
+   수선내용 자리가 남는지만 확인합니다. */
+function nbLabelMetricsAt(H, k, pad, scale, lines){
   const px = v => Math.max(7, Math.round(v * scale * k));
   const f = {
-    shop: px(16), no: px(14.5), name: px(33), phone: px(12.5),
-    item: px(15.5), det: px(12), price: px(24), pay: px(11.5), bc: px(10.5)
+    shop: px(19), no: px(17.5), name: px(38), phone: px(16),
+    item: px(18), det: px(17), price: px(28), pay: px(13), bc: px(10.5)
   };
-  const ruleH = Math.max(1, Math.round(1.7*k));
-  const bcH   = Math.round(32*k);                       // 예전 42 → 32 : 바코드 높이 약 24% 축소
+  const ruleH   = Math.max(1, Math.round(1.6*k));
+  const bcH     = Math.round(28*k);
+  const gapHead = Math.round(4*k);
+  const gapName = Math.max(Math.round(4*k), Math.round(f.name*0.14));
+  const gapItem = Math.round(4*k);
+  const gapDet  = Math.max(Math.round(3*k), Math.round(f.det*0.22));
+  const lh      = Math.round(f.det*1.22);          // 수선내용 줄 간격
+  const nLines  = Math.max(1, lines || 1);
   const headBase = pad + f.shop;
-  const rule1    = headBase + Math.round(5*k);
-  const nameBase = rule1 + Math.round(6*k) + f.name;
-  const itemBase = nameBase + Math.max(Math.round(5*k), Math.round(f.name*0.18)) + f.item;
-  const priceBase = H - pad - Math.round(2*k);
+  const rule1    = headBase + gapHead;
+  const nameBase = rule1 + ruleH + Math.round(4*k) + f.name;
+  const itemBase = nameBase + gapName + f.item;
+  const detFirst = itemBase + gapDet + f.det;
+  const detLast  = detFirst + (nLines - 1)*lh;
+  const detBottom = detLast + Math.round(f.det*0.28);
+  const priceBase = H - pad - Math.round(1*k);
   const priceTop  = priceBase - f.price;
-  const rule2     = priceTop - Math.round(5*k);
-  const bcNumBase = rule2 - Math.round(5*k);
-  const bcBottom  = bcNumBase - Math.round(f.bc*0.92) - Math.round(3*k);
-  const bcTopMin  = itemBase + Math.round(7*k);
-  const needH = bcTopMin + bcH + Math.round(3*k) + Math.round(f.bc*0.92) + Math.round(5*k) + ruleH +
-                Math.round(5*k) + f.price + Math.round(2*k) + pad;
-  return { f, ruleH, bcH, headBase, rule1, nameBase, itemBase, priceBase, priceTop, rule2, bcNumBase, bcBottom, bcTopMin, needH };
+  const rule2     = priceTop - Math.round(3.5*k);
+  const bcNumBase = rule2 - Math.round(3.5*k);
+  const bcBottom  = bcNumBase - Math.round(f.bc*0.92) - Math.round(1.5*k);
+  const bcTop     = bcBottom - bcH;
+  /* overflow ≤ 0 이면 수선내용이 바코드와 겹치지 않습니다. */
+  const overflow  = detBottom + Math.round(4*k) - bcTop;
+  return { f, ruleH, bcH, lh, headBase, rule1, nameBase, itemBase, detFirst, detLast, detBottom,
+           priceBase, priceTop, rule2, bcNumBase, bcBottom, bcTop, overflow };
 }
-/* 라벨 높이가 작으면(50×25·40×20) 글자를 조금씩 줄여 겹침을 막고,
-   여유가 있으면(40×30 등) 두 줄 설명까지 들어가도록 글자를 키웁니다. */
+/* 라벨 높이에 맞춰 글자를 키우거나 줄입니다.
+   1) 수선내용 두 줄이 들어가는 가장 큰 글자
+   2) 두 줄이 안 되면(50×25·40×20) 한 줄이 들어가는 가장 큰 글자 */
 function nbLabelMetrics(H, k, pad){
-  const limit = H - Math.round(1*k);
-  for(let step = 5; step >= 1; step--){
-    const m = nbLabelMetricsAt(H, k, pad, 1 + step*0.04);
-    if(m.needH + Math.round(m.f.det*1.32)*2 <= limit) return m;
-  }
-  let last = nbLabelMetricsAt(H, k, pad, 1);
-  if(last.needH <= limit) return last;
-  for(let step = 1; step < 30; step++){
-    const m = nbLabelMetricsAt(H, k, pad, 1 - step*0.03);
-    last = m;
-    if(m.needH <= limit) return m;
-  }
-  return last;
+  const scan = (lines, from, to, step) => {
+    for(let s = from; s >= to - 1e-9; s -= step){
+      const m = nbLabelMetricsAt(H, k, pad, s, lines);
+      if(m.overflow <= 0) return m;
+    }
+    return null;
+  };
+  return scan(2, 1.25, 0.75, 0.03) || scan(1, 1.25, 0.55, 0.03) ||
+         nbLabelMetricsAt(H, k, pad, 0.55, 1);
 }
 function nbLabelCanvas(job, prefs){
   const p = prefs || labelPrefs;
@@ -2385,35 +2416,41 @@ function nbLabelCanvas(job, prefs){
   x.font = font(f.name, 800);
   x.fillText(nbClip(x, cu.name || "-", inner - (phoneW ? phoneW + Math.round(10*k) : 0)), pad, nameBase);
 
-  /* 품목 + 완료예정일 */
+  /* 품목 + 완료예정(날짜·시간) */
   const itemBase = M.itemBase;
-  const dueTxt = j.dueDate ? ("완료 " + fmtMD(j.dueDate)) : "";
+  const dueTxt = j.dueDate ? ("완료 " + fmtDueMD(j)) : "";
   let dueW = 0;
   if(dueTxt){
-    x.font = font(f.item, 800);
+    let duePx = f.item;
+    x.font = font(duePx, 800);
     dueW = x.measureText(dueTxt).width;
+    const maxDueW = inner*0.62;
+    if(dueW > maxDueW){
+      duePx = Math.max(Math.round(f.item*0.72), Math.floor(duePx*maxDueW/dueW));
+      x.font = font(duePx, 800);
+      dueW = x.measureText(dueTxt).width;
+    }
     x.textAlign = "right";
-    x.fillText(dueTxt, W-pad, itemBase);
+    x.fillText(nbClip(x, dueTxt, maxDueW), W-pad, itemBase);
     x.textAlign = "left";
   }
   x.font = font(f.item, 800);
   x.fillText(nbClip(x, j.item || "-", inner - (dueW ? dueW + Math.round(10*k) : 0)), pad, itemBase);
 
   /* 바코드 위치: 아래쪽(금액 → 구분선 → 번호 → 바코드)에서 위로 계산 */
-  const bcTop  = Math.max(M.bcTopMin, M.bcBottom - M.bcH);
+  const bcTop  = M.bcTop;
   const bcH    = Math.max(Math.round(16*k), M.bcBottom - bcTop);
   const bcNumBase = M.bcNumBase;
 
-  /* 수선내용·메모 (남는 만큼만, 최대 2줄) */
+  /* 수선내용·메모 (남는 만큼만, 최대 3줄) */
   const detText = [j.detail, j.memo].filter(Boolean).join(" · ");
   if(detText){
     x.font = font(f.det, 600);
-    const lh = Math.round(f.det*1.32);
-    const first = Math.round(itemBase + Math.max(Math.round(4*k), Math.round(f.det*0.35)) + f.det);
-    const limit = bcTop - Math.round(6*k);
-    if(limit - first >= Math.round(f.det*0.55)){
-      const maxLines = Math.min(3, Math.max(0, Math.floor((limit - first)/lh) + 1));
-      nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, pad, first + i*lh));
+    const lh = M.lh;
+    const limit = bcTop - Math.round(4*k);
+    if(limit >= M.detFirst){
+      const maxLines = Math.min(3, Math.max(1, Math.floor((limit - M.detFirst)/lh) + 1));
+      nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, pad, M.detFirst + i*lh));
     }
   }
 
@@ -2465,7 +2502,7 @@ function nbSampleJob(){
   return latest || {
     id:"nb-sample", no:"B1-0001", customer:{ name:"테스트", phone:"010-0000-0000" },
     item:"바지 기장", detail:"라벨 인쇄 테스트", price:0, payStatus:"prepaid", payMethod:"card",
-    dueDate: todayISO(), memo:""
+    dueDate: todayISO(), dueTime:"15:00", memo:""
   };
 }
 function nbPreviewJob(){
@@ -3801,6 +3838,7 @@ function handleRestoreFile(e){
         payStatus: j.payStatus || "prepaid",
         payMethod: j.payMethod || "card",
         dueDate: j.dueDate || "",
+        dueTime: normDueTime(j.dueTime),
         memo: j.memo || "",
         photo: j.photo || null,
         status: j.status || "received",
@@ -4019,12 +4057,13 @@ document.addEventListener("keydown", e=>{
 function collectForm(){
   const g = id => { const el = $("#"+id); return el ? el.value : undefined; };
   if(!draft) return;
-  const n = g("f-name"), p = g("f-phone"), dt = g("f-detail"), pr = g("f-price"), du = g("f-due"), mm = g("f-memo");
+  const n = g("f-name"), p = g("f-phone"), dt = g("f-detail"), pr = g("f-price"), du = g("f-due"), dut = g("f-due-time"), mm = g("f-memo");
   if(n!==undefined) draft.customer.name = n;
   if(p!==undefined) draft.customer.phone = p;
   if(dt!==undefined) draft.detail = dt;
   if(pr!==undefined) draft.price = pr;
   if(du!==undefined) draft.dueDate = du;
+  if(dut!==undefined) draft.dueTime = dut;
   if(mm!==undefined) draft.memo = mm;
 }
 function rerenderPicks(){
