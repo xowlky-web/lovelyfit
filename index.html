@@ -1835,7 +1835,7 @@ function jobModalInner(editing){
   const d = draft;
   return `<div class="sheet-head">
       <div>
-        <h2>${editing ? "접수 상세" : "새 접수"}</h2>
+        <h2>${editing ? "접수 상세" : "새 접수"}${editing && d.urgent ? ` <span class="flag urgent" style="vertical-align:3px">🚨 긴급</span>` : ""}</h2>
         <p class="sub">${editing ? esc(d.no)+" · "+fmtDateTime(d.createdAt)+" 접수" : "접수번호는 저장할 때 자동으로 부여됩니다"}</p>
       </div>
       <button class="icon-btn" data-close aria-label="닫기">✕</button>
@@ -1946,6 +1946,9 @@ function setDraftUrgent(on){
   draft.urgent = !!on;
   const tg = $("#urgentToggle");
   if(tg) tg.classList.toggle("on", draft.urgent);
+  const h = $(".sheet-head h2", jobModalEl || document);
+  if(h) h.innerHTML = (draft.id ? "접수 상세" : "새 접수") +
+    (draft.urgent ? ` <span class="flag urgent" style="vertical-align:3px">🚨 긴급</span>` : "");
   if(draft.urgent && !draft.dueDate){
     draft.dueDate = todayISO();
     const el = $("#f-due");
