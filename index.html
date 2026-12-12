@@ -476,6 +476,79 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 }
 .pick.on{background:var(--terra);border-color:var(--terra-d);color:#fff;box-shadow:0 6px 14px -10px rgba(194,101,63,.9)}
 .pick:hover:not(.on){border-color:#dccdb2;color:var(--ink)}
+
+/* ===== 매장 메뉴판 품목 선택 + cm 조절 ===== */
+.menu-wrap{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.cat-row{display:flex;gap:6px;flex-wrap:wrap}
+.cat-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line);background:#fffdf8;border-radius:10px;
+  padding:9px 11px;font-size:12.5px;font-weight:750;color:#7a7060;transition:.12s;
+}
+.cat-chip.on{background:var(--terra);border-color:var(--terra-d);color:#fff;box-shadow:0 6px 14px -10px rgba(194,101,63,.9)}
+.cat-chip .cnt{
+  display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;
+  padding:0 4px;border-radius:8px;background:var(--terra-soft);color:var(--terra-d);
+  font-size:10.5px;font-weight:850;font-variant-numeric:tabular-nums;
+}
+.cat-chip.on .cnt{background:#fff;color:var(--terra-d)}
+.cat-chip.manual{border-style:dashed;color:#9a9080}
+.cat-chip.manual.on{background:var(--navy);border-color:var(--navy);border-style:solid;color:#fff}
+.menu-panel{display:flex;flex-direction:column;gap:7px}
+.menu-hint{font-size:11.5px;color:#a49a89;padding:5px 2px}
+.mgroup{border:1px solid var(--line-2);border-radius:12px;background:#fffaf2;padding:8px 9px}
+.mgroup-h{font-size:10.5px;font-weight:850;color:#b0a696;letter-spacing:.06em;margin:0 0 6px 2px}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:6px}
+.opt{
+  display:flex;align-items:baseline;justify-content:space-between;gap:5px;min-height:38px;
+  border:1px solid #ecdfcb;background:#fff;border-radius:10px;padding:8px 9px;
+  text-align:left;transition:.12s;
+}
+.opt .ol{font-size:12px;font-weight:750;color:var(--ink-2);line-height:1.3;word-break:keep-all}
+.opt .op{font-size:9.5px;font-weight:750;color:#b0a696;white-space:nowrap;letter-spacing:-.01em}
+.opt.on{border-color:var(--terra);background:var(--terra-soft)}
+.opt.on .ol{color:var(--terra-d);font-weight:850}
+.opt.on .op{color:#b07a5c}
+.manual-row .input{width:100%}
+.picked{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.picked-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8a8272;font-weight:750}
+.picked-head b{color:var(--ink)}
+.picked-head .n{color:var(--terra-d)}
+.cm-step{margin-left:auto;display:flex;align-items:center;gap:2px;background:#f4ecdf;border-radius:9px;padding:2px}
+.cm-step span{font-size:10px;color:#a49a89;padding:0 4px;font-weight:700}
+.cm-step .st{font-size:11px;font-weight:800;color:#7d7362;padding:5px 8px;border-radius:7px}
+.cm-step .st.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(36,48,73,.14)}
+.pk-row{border:1.5px solid #eccfbb;border-radius:13px;background:#fffdf8;padding:8px 9px 9px}
+.pk-top{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.pk-name{font-size:13px;font-weight:850;letter-spacing:-.02em}
+.pk-cat{font-size:10px;color:#a49a89;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-price{margin-left:auto;font-size:10px;color:#b0a696;font-weight:750;white-space:nowrap}
+.pk-x{
+  flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:#f4ecdf;color:#8a8272;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.stepper{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;gap:6px}
+.st-btn{
+  height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font-size:25px;font-weight:800;line-height:1;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  user-select:none;-webkit-user-select:none;transition:.1s;
+}
+.st-btn:active{transform:scale(.97)}
+.st-btn.minus{background:#eef1f6;border-color:#dde3ee;color:var(--navy)}
+.st-btn.plus{background:var(--terra);border-color:var(--terra-d);color:#fff;box-shadow:0 6px 14px -10px rgba(194,101,63,.9)}
+.st-mid{
+  height:52px;border-radius:12px;border:1px dashed #e3d7c3;background:#fff;
+  font-size:16px;font-weight:850;letter-spacing:-.02em;color:#a49a89;font-variant-numeric:tabular-nums;
+}
+.st-mid.neg{color:var(--slate);border-color:#cfdcef;background:#eef4fc;border-style:solid}
+.st-mid.pos{color:var(--terra-d);border-color:#eccfbb;background:var(--terra-soft);border-style:solid}
+.picked-hint{font-size:10.5px;color:#a49a89;line-height:1.35;padding:0 2px}
+.item-now{
+  display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:7px;
+  background:var(--terra-soft);color:var(--terra-d);font-size:11px;font-weight:850;
+}
+.item-now.empty{background:#f1ebdf;color:#a49a89;font-weight:750}
 .seg-line{display:flex;gap:6px;background:#f4ecdf;border-radius:12px;padding:4px}
 .seg-line button{flex:1;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:#7d7362;transition:.12s}
 .seg-line button.on{background:#fff;color:var(--navy);font-weight:850;box-shadow:0 1px 3px rgba(36,48,73,.14)}
@@ -888,7 +961,172 @@ const FIREBASE_SHOP_KEY = "lovelyfit-main";
 
 /* ---------------- 상수 ---------------- */
 const STORE_KEY = "lovelyfit.data.v1";
+/* 예전 6개 품목 — 매출 '품목별' 집계와 예전 접수 데이터 호환용으로 남겨 둡니다. */
 const ITEMS = ["바지 기장","자켓/코트","원피스/스커트","교복/체육복","지퍼/단추","리폼/기타"];
+
+/* =====================================================================
+   매장 메뉴판 (러블리핏 의류수선 & 리폼하우스)
+   ─────────────────────────────────────────────────────────────────────
+   접수할 때 메뉴판 그대로 대분류 → 중분류 → 세부 품목을 고르고, 고른
+   품목마다 cm를 조절합니다. 괄호 안 숫자는 메뉴판 참고가이며 화면에
+   작게 안내로만 보여 줍니다 — 금액 입력칸은 절대 자동으로 채우지 않습니다.
+   ===================================================================== */
+const MENU = [
+  { key:"여성상의", groups:[
+    { name:"전체", items:[{label:"전체 리폼", price:"70,000~"}] },
+    { name:"품", items:[{label:"품", price:"20,000~"}] },
+    { name:"기장", items:[{label:"총장", price:"20,000~"}] },
+    { name:"소매", items:[
+      {label:"일반 소매 줄임", price:"7,000~"},
+      {label:"소매 위로 줄임", price:"30,000~"},
+      {label:"카우스 소매 트임 줄임", price:"15,000~"},
+      {label:"소매통", price:"7,000~"},
+      {label:"일반 늘임", price:"10,000~"},
+      {label:"덧단 늘임", price:"15,000~20,000~"}
+    ]},
+    { name:"안감", items:[{label:"안감교체", price:"상담후결정"}] },
+    { name:"어깨", items:[{label:"어깨 품", price:"40,000~"}] },
+    { name:"디자인", items:[{label:"디자인 변경", price:"상담후결정"}] }
+  ]},
+  { key:"여성바지", groups:[
+    { name:"전체", items:[{label:"전체 수선", price:"20,000~"}] },
+    { name:"기장", items:[
+      {label:"일반 기장", price:"3,000~"},
+      {label:"트임·가브라·기장우라", price:"6,000~"},
+      {label:"덧단 늘임", price:"6,000~"}
+    ]},
+    { name:"허리", items:[
+      {label:"양쪽 작업", price:"15,000~"},
+      {label:"늘임·줄임", price:"15,000~"},
+      {label:"콘솔 작업", price:"15,000~"}
+    ]},
+    { name:"통", items:[
+      {label:"무릎 아래", price:"7,000~"},
+      {label:"전체 통", price:"10,000~"}
+    ]}
+  ]},
+  { key:"스커트", groups:[
+    { name:"기장", items:[
+      {label:"일반 폭 줄임", price:"8,000~"},
+      {label:"기장 줄임", price:"8,000~15,000~"},
+      {label:"늘임", price:"10,000~"},
+      {label:"덧단 늘임", price:"15,000~"}
+    ]},
+    { name:"허리/품", items:[
+      {label:"양쪽 작업", price:"15,000~"},
+      {label:"옆 지퍼허리", price:"15,000~"}
+    ]}
+  ]},
+  { key:"남성상의", groups:[
+    { name:"전체", items:[{label:"전체 리폼", price:"80,000~"}] },
+    { name:"품", items:[{label:"품", price:"20,000~"}] },
+    { name:"기장", items:[{label:"총장", price:"25,000~"}] },
+    { name:"소매", items:[
+      {label:"일반 소매 줄임", price:"10,000~"},
+      {label:"소매 위로 줄임", price:"50,000~"},
+      {label:"소매통", price:"7,000~"},
+      {label:"덧단 늘임", price:"15,000~"}
+    ]},
+    { name:"안감", items:[{label:"안감교체", price:"상담후결정"}] },
+    { name:"어깨", items:[{label:"어깨 품", price:"60,000~"}] },
+    { name:"디자인", items:[{label:"디자인 변경", price:"상담후결정"}] }
+  ]},
+  { key:"와이셔츠", groups:[
+    { name:"기장", items:[
+      {label:"일반 기장", price:"10,000~"},
+      {label:"트임 기장", price:"10,000~15,000"}
+    ]},
+    { name:"소매", items:[
+      {label:"라운드 기장", price:"10,000~"},
+      {label:"비조 줄임", price:"10,000~"},
+      {label:"소매 위로 줄임", price:"15,000~"}
+    ]},
+    { name:"품", items:[
+      {label:"일반 수선", price:"10,000~"},
+      {label:"트임 품 수선", price:"15,000~"}
+    ]},
+    { name:"어깨", items:[{label:"어깨", price:"20,000~"}] }
+  ]},
+  { key:"남성하의", groups:[
+    { name:"전체", items:[{label:"전체 수선", price:"18,000~"}] },
+    { name:"기장", items:[
+      {label:"일반 기장", price:"3,000~"},
+      {label:"민자·가브라", price:"5,000~"},
+      {label:"덧단 늘임", price:"6,000~"}
+    ]},
+    { name:"허리", items:[
+      {label:"허리 줄임", price:"7,000~"},
+      {label:"양쪽 작업(다데)", price:"15,000~"},
+      {label:"늘임(고리이동)", price:"10,000~"}
+    ]},
+    { name:"통", items:[
+      {label:"무릎 아래", price:"7,000~"},
+      {label:"전체 통", price:"10,000~"}
+    ]}
+  ]},
+  { key:"부속", groups:[
+    { name:"지퍼교환", items:[
+      {label:"청바지", price:"10,000~"},
+      {label:"일반바지", price:"10,000~"},
+      {label:"스커트 콘솔", price:"10,000~"},
+      {label:"원피스 콘솔", price:"15,000~"},
+      {label:"점퍼 지퍼", price:"30,000~"}
+    ]}
+  ]},
+  { key:"청바지·특수", groups:[
+    { name:"청바지", items:[
+      {label:"전체 수선", price:"25,000~"},
+      {label:"양쪽 허리 줄임", price:"10,000~"},
+      {label:"허리 늘임·덧단", price:"15,000~"},
+      {label:"일반 기장", price:"3,000~"},
+      {label:"단 살림 기장", price:"8,000~10,000"},
+      {label:"한쪽 무릎 밑 통", price:"7,000~"},
+      {label:"전체 통", price:"10,000~"},
+      {label:"기장 수술 만듬", price:"10,000~"},
+      {label:"기장 수술 트임 만듬", price:"15,000~"}
+    ]},
+    { name:"오리털", items:[
+      {label:"소매", price:"15,000~"},
+      {label:"시보리 소매", price:"25,000~"},
+      {label:"오리털 바지 기장", price:"10,000~"},
+      {label:"시보리 기장", price:"25,000~"}
+    ]},
+    { name:"실크 블라우스", items:[
+      {label:"소매", price:"10,000~"},
+      {label:"특수 소매", price:"15,000~20,000"},
+      {label:"소매 위로 줄임", price:"15,000~"},
+      {label:"품·통", price:"15,000~"},
+      {label:"기장", price:"7,000~15,000"}
+    ]},
+    { name:"토끼털", items:[
+      {label:"소매", price:"20,000~"},
+      {label:"총기장", price:"50,000~"}
+    ]}
+  ]},
+  { key:"소재별 기타", groups:[
+    { name:"핸드메이드", items:[
+      {label:"소매", price:"20,000~"},
+      {label:"총 기장", price:"50,000~"},
+      {label:"전체 수선", price:"상담후결정"}
+    ]},
+    { name:"가죽", items:[
+      {label:"소매", price:"20,000~30,000"},
+      {label:"어깨", price:"30,000~"},
+      {label:"품", price:"20,000~"}
+    ]},
+    { name:"밍크", items:[
+      {label:"총장", price:"40,000~"},
+      {label:"소매", price:"30,000~"},
+      {label:"총 기장", price:"70,000~"}
+    ]},
+    { name:"코트", items:[{label:"소매", price:"상담후결정"}] },
+    { name:"니트", items:[
+      {label:"품", price:"20,000~"},
+      {label:"소매 줄임", price:"10,000~"},
+      {label:"소매 위로 줄임", price:"15,000~"}
+    ]}
+  ]}
+];
 const STATUSES = [
   { id:"received", label:"접수",      cls:"received" },
   { id:"working",  label:"작업중",    cls:"working"  },
@@ -1797,7 +2035,7 @@ function jobCardHTML(j){
       ${j.notifiedAt ? `<span class="notified" style="margin-left:auto">✓ 안내 ${fmtMD(localDate(j.notifiedAt))}</span>` : ""}
     </div>
     ${j.photo ? `<img class="jc-thumb" src="${j.photo}" alt="${esc(j.customer.name)} 수선 전 사진" loading="lazy">` : ""}
-    <div class="jc-name">${esc(j.customer.name)}<span class="jc-item">${esc(j.item)}</span></div>
+    <div class="jc-name">${esc(j.customer.name)}<span class="jc-item">${esc(j.item || "품목 미기재")}</span></div>
     <div class="jc-detail">${esc(j.detail||"수선 내용 미기재")}</div>
     <div class="jc-meta">
       <span>📅 ${fmtDueMD(j)}</span>
@@ -1823,7 +2061,8 @@ function newDraft(){
   return {
     id:"", no:"",
     customer:{ name:"", phone:"" },
-    item: ITEMS[0], detail:"", price:"",
+    item:"", detail:"", price:"",
+    picks:[], itemMode:"menu", itemManual:"", menuCat:"", cmStep:1, detailAuto:"",
     payStatus:"prepaid", payMethod:"cash",
     dueDate: addDaysISO(todayISO(), 7), dueTime:"18:00",
     memo:"", photo:null, afterPhoto:null, status:"received", urgent:false,
@@ -1845,8 +2084,177 @@ function openJobModal(id, prefill){
       if(prefill.item) draft.item = prefill.item;
     }
   }
+  initDraftPicks();
   jobModalEl = showOverlay(jobModalInner(editing), { wide:false });
   bindJobModal(editing);
+}
+/* ================= 메뉴판 품목 선택 + cm 조절 ================= */
+function isMenuCat(v){ return MENU.some(c=>c.key===v); }
+function menuCatOf(key){ return MENU.find(c=>c.key===key) || null; }
+function menuGroupOf(cat, group){
+  const c = menuCatOf(cat);
+  return c ? (c.groups.find(g=>g.name===group) || null) : null;
+}
+function menuItemOf(cat, group, label){
+  const g = menuGroupOf(cat, group);
+  return g ? (g.items.find(it=>it.label===label) || null) : null;
+}
+const pickKey = p => [p.cat, p.group, p.label].join("|");
+function draftPicks(){ if(!Array.isArray(draft.picks)) draft.picks = []; return draft.picks; }
+function findPick(cat, group, label){
+  const k = [cat, group, label].join("|");
+  return draftPicks().find(p=>pickKey(p)===k) || null;
+}
+function pickByKey(k){ return draftPicks().find(p=>pickKey(p)===k) || null; }
+function normCm(v){
+  const n = Number(v);
+  if(!isFinite(n)) return 0;
+  return Math.round(n * 2) / 2;            // 0.5cm 단위로만
+}
+function cmNum(v){ const n = Math.abs(Number(v)||0); return (n % 1) ? n.toFixed(1) : String(n); }
+function cmLabel(v){
+  const n = Number(v)||0;
+  if(!n) return "0 cm";
+  return (n > 0 ? "+" : "-") + cmNum(n) + " cm";
+}
+function cmPart(v){
+  const n = Number(v)||0;
+  return n ? " " + (n > 0 ? "+" : "-") + cmNum(n) + "cm" : "";
+}
+/* 선택한 품목 → '수선 내용' 글자  (0cm 이면 cm 없이 적습니다) */
+function picksText(){
+  const picks = draftPicks();
+  if(!picks.length) return "";
+  const count = {};
+  picks.forEach(p=>{ count[p.label] = (count[p.label]||0) + 1; });
+  return picks.map(p=>{
+    const name = count[p.label] > 1 ? p.cat + " " + p.label : p.label;
+    return name + cmPart(p.cm);
+  }).join(", ");
+}
+/* 품목 = 고른 대분류 (여러 개면 '여성바지 외') */
+function itemFromPicks(){
+  const cats = [];
+  draftPicks().forEach(p=>{ if(cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  if(!cats.length) return "";
+  return cats.length === 1 ? cats[0] : cats[0] + " 외";
+}
+function refreshItem(){
+  if(!draft) return;
+  const manual = String(draft.itemManual||"").trim();
+  draft.item = (draft.itemMode === "manual" && manual) ? manual : itemFromPicks();
+  const pv = $("#itemPreview");
+  if(pv){
+    pv.textContent = draft.item || "미선택";
+    pv.classList.toggle("empty", !draft.item);
+  }
+}
+/* 고른 품목·cm 을 '수선 내용' 입력칸에 반영합니다.
+   사용자가 직접 적어 둔 문구는 그대로 뒤에 남깁니다. */
+function applyPicksToDetail(){
+  if(!draft) return;
+  const auto = picksText();
+  const el = $("#f-detail");
+  const cur = el ? el.value : String(draft.detail||"");
+  const prev = String(draft.detailAuto || "");
+  let suffix;
+  if(!prev) suffix = cur;
+  else if(cur.indexOf(prev) === 0) suffix = cur.slice(prev.length);
+  else suffix = cur;                      // 사용자가 직접 고친 글은 지우지 않습니다
+  suffix = suffix.replace(/^[\s,·]+/, "");
+  const next = auto && suffix ? auto + ", " + suffix : (auto || suffix);
+  draft.detailAuto = auto;
+  draft.detail = next;
+  if(el && el.value !== next) el.value = next;
+}
+function renderMenuPicker(){
+  const box = $("#menuPicker");
+  if(!box || !draft) return;
+  box.innerHTML = menuPickerBodyHTML();
+  refreshItem();
+}
+function menuPickerBodyHTML(){
+  const d = draft;
+  const manual = d.itemMode === "manual";
+  const cat = manual ? null : menuCatOf(d.menuCat);
+  return `
+    <div class="cat-row">
+      ${MENU.map(c=>{
+        const n = draftPicks().filter(p=>p.cat===c.key).length;
+        return `<button type="button" class="cat-chip${!manual && d.menuCat===c.key ? " on" : ""}" data-act="menu-cat" data-cat="${esc(c.key)}">${esc(c.key)}${n ? `<b class="cnt">${n}</b>` : ""}</button>`;
+      }).join("")}
+      <button type="button" class="cat-chip manual${manual ? " on" : ""}" data-act="item-mode" data-mode="${manual ? "menu" : "manual"}">✎ 직접입력</button>
+    </div>
+    ${manual ? `<div class="manual-row">
+        <input class="input" id="f-item-manual" autocomplete="off" value="${esc(d.itemManual||"")}" placeholder="예: 바지 기장, 교복/체육복">
+      </div>` : `<div class="menu-panel">
+      ${cat ? cat.groups.map(g=>`
+        <div class="mgroup">
+          <div class="mgroup-h">${esc(g.name)}</div>
+          <div class="opt-grid">
+            ${g.items.map(it=>`<button type="button" class="opt${findPick(cat.key, g.name, it.label) ? " on" : ""}" data-act="menu-opt" data-cat="${esc(cat.key)}" data-group="${esc(g.name)}" data-label="${esc(it.label)}">
+              <span class="ol">${esc(it.label)}</span><span class="op">${esc(it.price)}</span>
+            </button>`).join("")}
+          </div>
+        </div>`).join("")
+        : `<div class="menu-hint">대분류를 고르면 세부 품목이 나옵니다. 여러 개를 같이 고를 수 있어요.</div>`}
+    </div>`}
+    ${picksHTML()}`;
+}
+function picksHTML(){
+  const picks = draftPicks();
+  if(!picks.length) return "";
+  return `<div class="picked">
+    <div class="picked-head">
+      <b>선택한 수선 <span class="n">${picks.length}</span></b>
+      <div class="cm-step" role="group" aria-label="cm 단위">
+        <span>cm</span>
+        <button type="button" class="st${draft.cmStep===1 ? " on" : ""}" data-act="cm-step" data-step="1">1</button>
+        <button type="button" class="st${draft.cmStep===0.5 ? " on" : ""}" data-act="cm-step" data-step="0.5">0.5</button>
+      </div>
+    </div>
+    ${picks.map(p=>{
+      const k = esc(pickKey(p));
+      const n = Number(p.cm)||0;
+      const price = p.price || (menuItemOf(p.cat, p.group, p.label) || {}).price || "";
+      return `<div class="pk-row" data-pk="${k}">
+        <div class="pk-top">
+          <span class="pk-name">${esc(p.label)}</span>
+          <span class="pk-cat">${esc(p.cat)} · ${esc(p.group)}</span>
+          <span class="pk-price">${esc(price)}</span>
+          <button type="button" class="pk-x" data-act="pick-del" data-key="${k}" aria-label="${esc(p.label)} 선택 해제">✕</button>
+        </div>
+        <div class="stepper">
+          <button type="button" class="st-btn minus" data-act="pick-cm" data-key="${k}" data-delta="${-draft.cmStep}" aria-label="${esc(p.label)} 줄이기">−</button>
+          <button type="button" class="st-mid${n<0 ? " neg" : ""}${n>0 ? " pos" : ""}" data-act="pick-cm-set" data-key="${k}" aria-label="${esc(p.label)} 0cm로">${cmLabel(p.cm)}</button>
+          <button type="button" class="st-btn plus" data-act="pick-cm" data-key="${k}" data-delta="${draft.cmStep}" aria-label="${esc(p.label)} 늘리기">+</button>
+        </div>
+      </div>`;
+    }).join("")}
+    <div class="picked-hint">0 cm이면 '수선 내용'에 cm 없이 적힙니다 · 가운데 숫자를 누르면 0으로 돌아갑니다</div>
+  </div>`;
+}
+/* 열 때: 저장된 품목·cm(없으면 예전 품목)을 화면 상태로 되살립니다. */
+function initDraftPicks(){
+  if(!draft) return;
+  if(!Array.isArray(draft.picks)) draft.picks = [];
+  draft.picks = draft.picks
+    .filter(p=>p && typeof p === "object" && p.label)
+    .map(p=>{
+      const it = menuItemOf(p.cat, p.group, p.label);
+      return { cat:String(p.cat||""), group:String(p.group||""), label:String(p.label),
+               price: it ? it.price : String(p.price||""), cm: normCm(p.cm) };
+    });
+  const item = String(draft.item||"");
+  const multi = /^(.+) 외$/.test(item) && isMenuCat(item.replace(/ 외$/, ""));
+  /* 품목만 있고 고른 품목 목록이 없으면(예전 접수·직접입력) 직접입력으로 열어 그대로 살립니다. */
+  draft.itemMode = (!draft.picks.length && item) ? "manual" : ((item && !isMenuCat(item) && !multi) ? "manual" : "menu");
+  draft.itemManual = draft.itemMode === "manual" ? item : "";
+  if(draft.cmStep !== 1 && draft.cmStep !== 0.5) draft.cmStep = 1;
+  draft.menuCat = (draft.menuCat && isMenuCat(draft.menuCat)) ? draft.menuCat
+    : (draft.picks[0] ? draft.picks[0].cat : "");
+  draft.detailAuto = picksText();          // 지금 '수선 내용'의 자동 부분
+  refreshItem();
 }
 function jobModalInner(editing){
   const d = draft;
@@ -1872,10 +2280,9 @@ function jobModalInner(editing){
       <div class="hint" id="lookupHint" style="margin:6px 0 12px"></div>
 
       <div class="field">
-        <label>품목</label>
-        <div class="pick-row" id="itemPick">
-          ${ITEMS.map(it=>`<button type="button" class="pick ${d.item===it?"on":""}" data-act="pick-item" data-item="${esc(it)}">${esc(it)}</button>`).join("")}
-        </div>
+        <label>품목 <span class="item-now${d.item ? "" : " empty"}" id="itemPreview">${esc(d.item || "미선택")}</span></label>
+        <div class="menu-wrap" id="menuPicker">${menuPickerBodyHTML()}</div>
+        <div class="hint" style="margin-top:8px">메뉴판 참고가는 안내용입니다 — <b>금액은 직접 입력</b>해 주세요.</div>
       </div>
 
       <div class="field">
@@ -2017,6 +2424,7 @@ function bindJobModal(editing){
       else if(t.name==="dueTime"){ draft.dueTime = t.value; refreshUrgentNote(); }
       else if(t.name==="urgent"){ setDraftUrgent(t.checked); }
       else if(t.name==="memo"){ draft.memo = t.value; }
+      else if(t.id==="f-item-manual"){ draft.itemManual = t.value; draft.itemMode = "manual"; refreshItem(); }
     });
     form.addEventListener("change", e=>{
       const t = e.target;
@@ -2112,11 +2520,16 @@ function saveDraft(){
   const name = (draft.customer.name||"").trim();
   if(!name){ toast("고객명을 입력해 주세요", "warn"); const el=$("#f-name"); if(el) el.focus(); return; }
   const price = Number(digits(draft.price) || 0);
+  refreshItem();
+  const picks = (draft.picks && draft.picks.length)
+    ? draft.picks.map(p=>({ cat:String(p.cat||""), group:String(p.group||""), label:String(p.label||""), cm:normCm(p.cm) }))
+    : null;
   if(draft.id){
     const j = getJob(draft.id);
     if(!j){ toast("접수 건을 찾지 못했습니다", "warn"); return; }
     j.customer = { name, phone: resolveFullPhone(draft.customer.phone) };
     j.item = draft.item; j.detail = (draft.detail||"").trim();
+    j.picks = picks;
     j.price = price; j.payStatus = draft.payStatus; j.payMethod = draft.payMethod;
     const wasUrgent = j.urgent === true;
     j.urgent = draft.urgent === true;
@@ -2132,6 +2545,7 @@ function saveDraft(){
       id: uid(), no: makeJobNo(),
       customer:{ name, phone: resolveFullPhone(draft.customer.phone) },
       item: draft.item, detail:(draft.detail||"").trim(),
+      picks: picks,
       price: price, payStatus: draft.payStatus, payMethod: draft.payMethod,
       dueDate: draft.dueDate || (draft.urgent ? todayISO() : addDaysISO(todayISO(),7)),
       dueTime: normDueTime(draft.dueTime),
@@ -3557,11 +3971,13 @@ function salesViewHTML(){
     key:m, label:PAY_METHODS[m],
     value: paid.filter(j=>(j.payMethod||"card")===m).reduce((a,j)=>a+Number(j.price||0),0)
   }));
-  const byItem = ITEMS.map(it=>({
+  const statItemKeys = MENU.map(c=>c.key).concat(ITEMS);
+  const statKeyOf = v => String(v||"").replace(/ 외$/, "");
+  const byItem = statItemKeys.map(it=>({
     key:it, label:it,
-    value: paid.filter(j=>j.item===it).reduce((a,j)=>a+Number(j.price||0),0)
-  })).concat([{ key:"기타", label:"기타", value: paid.filter(j=>ITEMS.indexOf(j.item)<0).reduce((a,j)=>a+Number(j.price||0),0) }])
-    .filter(r=>r.value>0 || r.key!=="기타")
+    value: paid.filter(j=>statKeyOf(j.item)===it).reduce((a,j)=>a+Number(j.price||0),0)
+  })).concat([{ key:"기타", label:"기타", value: paid.filter(j=>statItemKeys.indexOf(statKeyOf(j.item))<0).reduce((a,j)=>a+Number(j.price||0),0) }])
+    .filter(r=>r.value>0)
     .sort((a,b)=>b.value-a.value);
 
   const recent = paid.slice().sort((a,b)=>(a.paidAt||"")<(b.paidAt||"")?1:-1).slice(0,8);
@@ -3601,7 +4017,7 @@ function salesViewHTML(){
       </div>
       <div class="panel">
         <div class="panel-head"><h3>품목별</h3><span class="tot">${won(total)}</span></div>
-        ${barRows(byItem, total, ["c3","c1","c2","c3","c1","c2","c1"])}
+        ${byItem.length ? barRows(byItem, total, ["c3","c1","c2","c3","c1","c2","c1"]) : `<div class="empty" style="padding:18px">이 기간 결제된 품목이 없습니다.</div>`}
         <div class="panel-foot"><span>가장 많은 품목</span><b>${byItem[0] ? esc(byItem[0].label)+" · "+won(byItem[0].value) : "-"}</b></div>
       </div>
     </div>
@@ -4442,7 +4858,77 @@ document.addEventListener("click", async e=>{
       toast(ok ? "문구를 복사했어요. 카톡에 붙여넣기 하세요." : "복사에 실패했어요. 문구를 직접 선택해 주세요.", ok ? "ok" : "warn");
       break;
     }
-    case "pick-item": { collectForm(); draft.item = actEl.dataset.item; rerenderPicks(); break; }
+    case "menu-cat": {
+      collectForm();
+      const key = actEl.dataset.cat;
+      draft.itemMode = "menu";
+      draft.itemManual = "";
+      draft.menuCat = (draft.menuCat === key) ? "" : key;
+      renderMenuPicker();
+      break;
+    }
+    case "menu-opt": {
+      collectForm();
+      const cat = actEl.dataset.cat, group = actEl.dataset.group, label = actEl.dataset.label;
+      const it = menuItemOf(cat, group, label);
+      const ex = findPick(cat, group, label);
+      if(ex) draft.picks = draftPicks().filter(p=>p !== ex);
+      else draftPicks().push({ cat, group, label, price: it ? it.price : "", cm: 0 });
+      draft.itemMode = "menu";
+      draft.itemManual = "";
+      draft.menuCat = cat;
+      applyPicksToDetail();
+      renderMenuPicker();
+      /* 처음 고른 품목은 cm 조절줄이 보이게 살짝 내려 줍니다 (여러 개 고를 때는 화면이 튀지 않게 그대로). */
+      if(!ex && draftPicks().length === 1){
+        const row = $("#menuPicker .pk-row");
+        if(row && row.scrollIntoView) row.scrollIntoView({ block:"center" });
+      }
+      break;
+    }
+    case "pick-cm": {
+      collectForm();
+      const p = pickByKey(actEl.dataset.key);
+      if(p){
+        p.cm = normCm((Number(p.cm)||0) + (Number(actEl.dataset.delta)||0));
+        applyPicksToDetail();
+        renderMenuPicker();
+      }
+      break;
+    }
+    case "pick-cm-set": {
+      collectForm();
+      const p = pickByKey(actEl.dataset.key);
+      if(p){ p.cm = 0; applyPicksToDetail(); renderMenuPicker(); }
+      break;
+    }
+    case "pick-del": {
+      collectForm();
+      draft.picks = draftPicks().filter(p=>pickKey(p) !== actEl.dataset.key);
+      applyPicksToDetail();
+      renderMenuPicker();
+      break;
+    }
+    case "cm-step": {
+      draft.cmStep = Number(actEl.dataset.step) === 0.5 ? 0.5 : 1;
+      renderMenuPicker();
+      break;
+    }
+    case "item-mode": {
+      collectForm();
+      const mode = actEl.dataset.mode === "manual" ? "manual" : "menu";
+      if(mode === "manual"){
+        draft.itemMode = "manual";
+        if(!String(draft.itemManual||"").trim()) draft.itemManual = draft.item || itemFromPicks();
+      }else{
+        draft.itemMode = "menu";
+        if(!draft.menuCat) draft.menuCat = draftPicks()[0] ? draftPicks()[0].cat : "";
+      }
+      renderMenuPicker();
+      const mi = $("#f-item-manual");
+      if(mi && mode === "manual"){ try{ mi.focus(); }catch(err){} }
+      break;
+    }
     case "pick-paystatus": { collectForm(); draft.payStatus = actEl.dataset.v; rerenderPicks(); break; }
     case "pick-paymethod": { collectForm(); draft.payMethod = actEl.dataset.v; rerenderPicks(); break; }
     case "photo-pick": { const pi = $("#photoCamInput"); if(pi) pi.click(); break; }
@@ -4623,6 +5109,7 @@ function collectForm(){
 function rerenderPicks(){
   const root = jobModalEl; if(!root) return;
   $$("#itemPick .pick", root).forEach(b=>b.classList.toggle("on", b.dataset.item === draft.item));
+  refreshItem();
   $$("#payStatusPick button", root).forEach(b=>b.classList.toggle("on", b.dataset.v === draft.payStatus));
   $$("#payMethodPick button", root).forEach(b=>b.classList.toggle("on", b.dataset.v === draft.payMethod));
   const lbl = $$("#jobForm .field > label", root).find(l=>l.textContent.indexOf("결제 수단")===0);
