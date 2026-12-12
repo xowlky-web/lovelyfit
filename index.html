@@ -4810,7 +4810,7 @@ function setAlarmSound(id, preview){
   if(preview){
     unlockAudio();
     ok = playAlarmSound(v);
-    if(ok) toast("🔊 " + alarmSoundName(v) + " 로 바꿨습니다", "ok");
+    if(ok) toast("🔊 " + alarmSoundName(v) + " 소리로 바꿨습니다", "ok");
   }
   return { sound: v, played: ok };
 }
