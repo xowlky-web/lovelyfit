@@ -378,7 +378,12 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .photo-pick small{display:block;font-size:11.5px;font-weight:600;color:#a49a89;margin-top:3px}
 .photo-pick:hover{color:var(--terra)}
 .photo-box img{width:100%;max-height:230px;object-fit:contain;border-radius:9px;background:#f4ecdf;display:block}
-.photo-actions{display:flex;gap:6px;margin-top:8px}
+.photo-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.photo-actions .btn{cursor:pointer}
+.photo-btns{display:flex;flex-direction:column;gap:7px}
+.photo-btns .btn{width:100%;cursor:pointer}
+.photo-cap{display:block;font-size:11.5px;font-weight:600;color:#a49a89;margin-top:7px;text-align:center;line-height:1.45}
+.flag.after{background:#e6f1e8;color:#3d6b4f}
 
 /* 메시지 모달 */
 .msg-note{
@@ -773,7 +778,7 @@ const phoneDigits = v => String(v==null ? "" : v).replace(/[^0-9]/g, "");
 function isSampleJob(j){
   if(!j || typeof j !== "object") return false;
   if(j.sample === true || j.sample === SAMPLE_FLAG) return true;
-  if(j.photo) return false;                 // 사진이 붙은 접수는 사용자가 만진 실제 접수로 봅니다.
+  if(j.photo || j.afterPhoto) return false;   // 사진이 붙은 접수는 사용자가 만진 실제 접수로 봅니다.
   const c = (j.customer && typeof j.customer === "object") ? j.customer : {};
   const name = String(c.name||"").trim();
   const phone = phoneDigits(c.phone);
@@ -1629,10 +1634,11 @@ function jobCardHTML(j){
   return `<article class="job-card" data-id="${j.id}" tabindex="0">
     <div class="jc-top">
       <span class="jc-no">${esc(j.no)}</span>
+      ${j.afterPhoto ? `<span class="flag after" title="완성 안내에 보낼 수선 후 사진이 있습니다">📷 수선 후</span>` : ""}
       ${dueFlagHTML(j)}
       ${j.notifiedAt ? `<span class="notified" style="margin-left:auto">✓ 안내 ${fmtMD(localDate(j.notifiedAt))}</span>` : ""}
     </div>
-    ${j.photo ? `<img class="jc-thumb" src="${j.photo}" alt="${esc(j.customer.name)} 수선 사진" loading="lazy">` : ""}
+    ${j.photo ? `<img class="jc-thumb" src="${j.photo}" alt="${esc(j.customer.name)} 수선 전 사진" loading="lazy">` : ""}
     <div class="jc-name">${esc(j.customer.name)}<span class="jc-item">${esc(j.item)}</span></div>
     <div class="jc-detail">${esc(j.detail||"수선 내용 미기재")}</div>
     <div class="jc-meta">
@@ -1662,7 +1668,7 @@ function newDraft(){
     item: ITEMS[0], detail:"", price:"",
     payStatus:"prepaid", payMethod:"cash",
     dueDate: addDaysISO(todayISO(), 7), dueTime:"18:00",
-    memo:"", photo:null, status:"received",
+    memo:"", photo:null, afterPhoto:null, status:"received",
     createdAt: new Date().toISOString(), paidAt:null, doneAt:null, pickedUpAt:null, notifiedAt:null
   };
 }
@@ -1757,9 +1763,14 @@ function jobModalInner(editing){
       </div>
 
       <div class="field">
-        <label>옷 · 수선 부위 사진</label>
+        <label>옷 · 수선 부위 사진 <span style="font-weight:600;color:#a49a89">(수선 전)</span></label>
         <div class="photo-box" id="photoBox">${photoBoxHTML()}</div>
-        <input type="file" id="photoInput" accept="image/*" hidden>
+        <input type="file" id="photoCamInput" accept="image/*" capture="environment" hidden>
+        <input type="file" id="photoAlbumInput" accept="image/*" hidden>
+        ${(editing && d.afterPhoto) ? `<div class="photo-box" id="afterPhotoPreview" style="margin-top:8px">
+          <img src="${d.afterPhoto}" alt="수선 후 사진">
+          <div class="photo-actions"><span class="photo-cap" style="margin:0;text-align:left">수선 후 사진 · 완성 안내에서 찍은 사진</span></div>
+        </div>` : ""}
       </div>
     </form>
     <div class="sheet-foot">
@@ -1769,14 +1780,18 @@ function jobModalInner(editing){
 }
 function photoBoxHTML(){
   if(draft.photo){
-    return `<img src="${draft.photo}" alt="첨부된 사진">
+    return `<img src="${draft.photo}" alt="첨부된 사진(수선 전)">
       <div class="photo-actions">
-        <button type="button" class="btn sm" data-act="photo-pick">사진 바꾸기</button>
+        <label class="btn sm" for="photoCamInput">📷 다시 찍기</label>
+        <label class="btn sm" for="photoAlbumInput">🖼️ 앨범에서 선택</label>
         <button type="button" class="btn sm danger" data-act="photo-del">사진 삭제</button>
       </div>`;
   }
-  return `<label class="photo-pick" for="photoInput">📷 사진 첨부
-      <small>옷 전체 또는 수선할 부위를 찍어 두세요 (자동으로 줄여 저장)</small></label>`;
+  return `<div class="photo-btns">
+      <label class="btn sm primary" for="photoCamInput">📷 카메라로 바로 찍기</label>
+      <label class="btn sm" for="photoAlbumInput">🖼️ 앨범에서 선택</label>
+    </div>
+    <span class="photo-cap">옷 전체 또는 수선할 부위를 찍어 두세요 (자동으로 줄여 저장)</span>`;
 }
 function statusBarHTML(d){
   return `<div class="field" style="margin-bottom:15px">
@@ -1808,8 +1823,10 @@ function bindJobModal(editing){
       else if(t.name==="memo"){ draft.memo = t.value; }
     });
   }
-  const pi = $("#photoInput", root);
-  if(pi){
+  /* 접수 사진(수선 전) — 카메라(capture=environment)와 앨범 선택 두 갈래 모두 같은 draft.photo에 담깁니다. */
+  ["#photoCamInput", "#photoAlbumInput"].forEach(sel=>{
+    const pi = $(sel, root);
+    if(!pi) return;
     pi.addEventListener("change", async e=>{
       const f = e.target.files && e.target.files[0];
       if(!f) return;
@@ -1817,11 +1834,13 @@ function bindJobModal(editing){
       try{
         const data = await resizeImage(f, 760);
         draft.photo = data;
-        $("#photoBox", root).innerHTML = photoBoxHTML();
+        const box = $("#photoBox", root);
+        if(box) box.innerHTML = photoBoxHTML();
         toast("사진을 첨부했습니다", "ok");
       }catch(err){ toast(err.message || "사진을 처리하지 못했습니다", "warn"); }
+      finally{ try{ pi.value = ""; }catch(err){} }
     });
-  }
+  });
   if(editing) lookupCustomer(true);
 }
 function lookupCustomer(silent){
@@ -1997,6 +2016,56 @@ function fillTemplate(tpl, j){
     .replace(/\{item\}/g, j.item || "수선")
     .replace(/\{price\}/g, num(j.price));
 }
+function afterPhotoBoxHTML(j){
+  if(j && j.afterPhoto){
+    return `<img src="${j.afterPhoto}" alt="수선 후 사진">
+      <div class="photo-actions">
+        <label class="btn sm" for="afterPhotoCam">📷 다시 찍기</label>
+        <label class="btn sm" for="afterPhotoAlbum">🖼️ 앨범에서 고르기</label>
+        <button type="button" class="btn sm danger" data-act="after-photo-del" data-id="${j.id}">지우기</button>
+      </div>`;
+  }
+  return `<div class="photo-btns">
+      <label class="btn sm primary" for="afterPhotoCam">📷 수선 후 사진 찍기</label>
+      <label class="btn sm" for="afterPhotoAlbum">🖼️ 앨범에서 고르기</label>
+    </div>
+    <span class="photo-cap">수선이 끝난 옷을 찍어 두면 완성 안내에 이 사진이 함께 나갑니다.</span>`;
+}
+function sharePhotoBtnHTML(j){
+  if(j && j.afterPhoto){
+    return `<button class="btn primary" style="width:100%" data-act="share-photo" data-id="${j.id}">📷 사진+문구 함께 공유</button>`;
+  }
+  return `<button class="btn" style="width:100%" data-act="share-photo" data-id="${j.id}" disabled aria-disabled="true" title="수선 후 사진을 찍거나 골라야 사용할 수 있어요">📷 사진+문구 함께 공유 <span style="font-weight:600;color:#a49a89">(수선 후 사진 없음)</span></button>`;
+}
+function refreshAfterPhotoUI(id, root){
+  const j = getJob(id);
+  if(!j) return;
+  const box = $("#afterPhotoBox", root || document);
+  if(box) box.innerHTML = afterPhotoBoxHTML(j);
+  const wrap = $("#sharePhotoWrap", root || document);
+  if(wrap) wrap.innerHTML = sharePhotoBtnHTML(j);
+}
+function bindAfterPhotoInputs(id, root){
+  ["#afterPhotoCam", "#afterPhotoAlbum"].forEach(sel=>{
+    const inp = $(sel, root || document);
+    if(!inp) return;
+    inp.addEventListener("change", async e=>{
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      if(!/^image\//.test(f.type)){ toast("이미지 파일만 첨부할 수 있어요", "warn"); return; }
+      const job = getJob(id);
+      if(!job) return;
+      try{
+        const data = await resizeImage(f, 760);
+        job.afterPhoto = data;          // 수선 후 사진 — 접수 사진(j.photo, 수선 전)과 따로 보관
+        save();                          // 로컬 저장 + 클라우드(Firebase) 동기화
+        refreshAfterPhotoUI(id, root);
+        toast("수선 후 사진을 첨부했습니다", "ok");
+      }catch(err){ toast(err.message || "사진을 처리하지 못했습니다", "warn"); }
+      finally{ try{ inp.value = ""; }catch(err){} }
+    });
+  });
+}
 function openMessageModal(id, opt){
   const j = getJob(id);
   if(!j) return;
@@ -2013,7 +2082,7 @@ function openMessageModal(id, opt){
     </div>
     <div class="sheet-body">
       <div class="msg-note">🤖 완전 무인 자동 발송은 추후 카카오 알림톡 / SMS API 연동 시 지원됩니다. 지금은 버튼 한 번으로 문자 앱에 문구와 번호가 채워집니다.</div>
-      <div class="msg-note"><span>사진과 함께 보내려면 <b>사진+문구 함께 공유</b>를 눌러 문자·카톡을 고른 뒤 받는 분만 선택하세요(문구는 자동 복사됩니다).</span></div>
+      <div class="msg-note"><span>완성 사진과 함께 보내려면 <b>수선 후 사진</b>을 찍거나 골라 둔 뒤 <b>사진+문구 함께 공유</b>를 누르세요(문구는 자동 복사됩니다).</span></div>
       <div class="who">
         <span class="avatar" style="width:32px;height:32px;font-size:13px">${esc((j.customer.name||"?").slice(0,1))}</span>
         <div><div class="n">${esc(j.customer.name)}</div><div class="p">${esc(j.customer.phone || "연락처 없음")}</div></div>
@@ -2024,11 +2093,15 @@ function openMessageModal(id, opt){
         <textarea class="input msg-text" id="msgText">${esc(text)}</textarea>
         <div class="hint">문구 틀은 <b>설정</b> 탭에서 바꿀 수 있어요. · <code>{name}</code> <code>{item}</code> <code>{price}</code></div>
       </div>
+      <div class="field">
+        <label>수선 후 사진 <span style="font-weight:600;color:#a49a89">(접수 사진은 수선 전 사진입니다)</span></label>
+        <div class="photo-box" id="afterPhotoBox">${afterPhotoBoxHTML(j)}</div>
+        <input type="file" id="afterPhotoCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="afterPhotoAlbum" accept="image/*" hidden>
+      </div>
     </div>
     <div class="sheet-foot" style="flex-wrap:wrap">
-      ${j.photo
-        ? `<button class="btn primary" style="flex:1 0 100%" data-act="share-photo" data-id="${j.id}">📷 사진+문구 함께 공유</button>`
-        : `<button class="btn" style="flex:1 0 100%" data-act="share-photo" data-id="${j.id}" disabled aria-disabled="true" title="접수에 사진을 첨부하면 사용할 수 있어요">📷 사진+문구 함께 공유 <span style="font-weight:600;color:#a49a89">(사진 없음)</span></button>`}
+      <span id="sharePhotoWrap" style="flex:1 0 100%;display:flex">${sharePhotoBtnHTML(j)}</span>
       <button class="btn" data-act="copy-msg" data-id="${j.id}">📋 카톡용 문구 복사</button>
       <a class="btn primary" id="smsLink" href="${esc(sms)}" data-act="sms" data-id="${j.id}">📱 문자 앱 바로 열기</a>
     </div>`);
@@ -2037,6 +2110,7 @@ function openMessageModal(id, opt){
   if(ta && link){
     ta.addEventListener("input", ()=>{ link.href = "sms:" + phone + "?body=" + encodeURIComponent(ta.value); });
   }
+  bindAfterPhotoInputs(id, el);
   if(opt && opt.auto) toast("수선완료! 안내 문구를 준비했어요");
   return el;
 }
@@ -2089,9 +2163,9 @@ async function sharePhotoWithText(id){
   const text = ta ? ta.value : fillTemplate(state.settings.smsTemplate, j);
   // 1) 문구는 먼저 클립보드로 (성공/실패와 무관하게 계속 진행)
   const copied = await copyText(text);
-  if(!j.photo){ toast("이 접수에는 사진이 없습니다. 사진을 첨부한 뒤 다시 시도해 주세요.", "warn"); return; }
+  if(!j.afterPhoto){ toast("수선 후 사진이 없습니다. 완성 안내에서 사진을 찍거나 골라 주세요.", "warn"); return; }
   let files = [];
-  try{ files = [dataURLToFile(j.photo, "러블리핏_" + (j.no || "사진"))]; }
+  try{ files = [dataURLToFile(j.afterPhoto, "러블리핏_" + (j.no || "사진"))]; }
   catch(e){ files = []; }
   const canFiles = !!(files.length && navigator.canShare && (()=>{ try{ return navigator.canShare({ files }); }catch(e){ return false; } })());
   // 2) 사진+문구 함께 공유
@@ -2111,18 +2185,18 @@ async function sharePhotoWithText(id){
     try{
       await navigator.share({ text });
       markNotified(j.id);
-      toast("이 기기에서는 사진을 함께 보낼 수 없어 문구만 공유했어요. 사진은 접수 상세에서 저장할 수 있습니다.", "warn");
+      toast("이 기기에서는 사진을 함께 보낼 수 없어 문구만 공유했어요. 수선 후 사진은 완성 안내에서 다시 확인할 수 있습니다.", "warn");
       return;
     }catch(err){
       if(err && err.name === "AbortError"){ toast("공유를 취소했어요"); return; }
     }
   }
   // 4) 공유 자체가 안 되는 환경 → 사진 저장 + 문구 복사 안내
-  const saved = downloadDataURL(j.photo, "러블리핏_" + (j.no || "사진") + ".jpg");
+  const saved = downloadDataURL(j.afterPhoto, "러블리핏_" + (j.no || "사진") + ".jpg");
   toast(saved
     ? (copied ? "사진을 저장했어요. 문구는 복사됐으니 카톡·문자에 사진과 함께 붙여넣어 주세요."
               : "사진을 저장했어요. 문구는 직접 복사해 사진과 함께 보내 주세요.")
-    : "이 브라우저에서는 공유가 안 됩니다. 접수 상세의 사진을 저장해 카톡으로 보내 주세요.", saved ? "ok" : "warn");
+    : "이 브라우저에서는 공유가 안 됩니다. 수선 후 사진을 저장해 카톡으로 보내 주세요.", saved ? "ok" : "warn");
 }
 
 /* ================= 접수증 / 인쇄 ================= */
@@ -3998,8 +4072,19 @@ document.addEventListener("click", async e=>{
     case "pick-item": { collectForm(); draft.item = actEl.dataset.item; rerenderPicks(); break; }
     case "pick-paystatus": { collectForm(); draft.payStatus = actEl.dataset.v; rerenderPicks(); break; }
     case "pick-paymethod": { collectForm(); draft.payMethod = actEl.dataset.v; rerenderPicks(); break; }
-    case "photo-pick": { const pi = $("#photoInput"); if(pi) pi.click(); break; }
+    case "photo-pick": { const pi = $("#photoCamInput"); if(pi) pi.click(); break; }
     case "photo-del": { draft.photo = null; $("#photoBox").innerHTML = photoBoxHTML(); break; }
+    case "after-photo-del": {
+      const id = actEl.dataset.id;
+      const job = getJob(id);
+      if(job){
+        job.afterPhoto = null;
+        save();
+        refreshAfterPhotoUI(id, actEl.closest(".overlay") || document);
+        toast("수선 후 사진을 지웠습니다");
+      }
+      break;
+    }
     case "save": saveDraft(); break;
     case "del": {
       const id = actEl.dataset.id;
