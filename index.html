@@ -222,6 +222,55 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
 .jc-actions .btn.ico-only{flex:0 0 34px;padding:0}
 .notified{font-size:10.5px;color:var(--sage);font-weight:700}
 
+/* ============ 🚨 긴급건 · 알람 ============ */
+.flag.urgent{background:linear-gradient(140deg,#e2564a,#b8332a);color:#fff;font-weight:900;box-shadow:0 1px 5px rgba(184,51,42,.32)}
+.job-card.urgent{border-color:#e8a99b;background:linear-gradient(180deg,#fff6f2 0%,#fffcf9 64%);box-shadow:0 0 0 2px rgba(226,86,74,.12), 0 8px 22px -16px rgba(184,51,42,.55)}
+.job-card.urgent:hover{border-color:#de9284;box-shadow:0 0 0 2px rgba(226,86,74,.18), 0 10px 24px -16px rgba(184,51,42,.6)}
+.job-card.urgent::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3.5px;border-radius:0 4px 4px 0;background:linear-gradient(#e2564a,#b8332a)}
+.row.urgent{border-color:#e8a99b;background:linear-gradient(90deg,#fff5f1,#fffcf9 46%)}
+.urgent-toggle{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fffaf4;cursor:pointer;transition:.14s;-webkit-tap-highlight-color:transparent}
+.urgent-field{margin:14px 0}
+.urgent-field > label.urgent-toggle{display:flex;align-items:center;gap:10px;margin-bottom:0;font-size:1rem;font-weight:400;color:inherit;letter-spacing:normal}
+.urgent-toggle:hover{border-color:#dfb9a8}
+.urgent-toggle.on{border-color:#e8a99b;background:linear-gradient(180deg,#fff0ea,#fff9f6);box-shadow:0 0 0 2px rgba(226,86,74,.1)}
+.urgent-toggle input{width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:#c93b2b;cursor:pointer}
+.urgent-toggle .ut-t{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.urgent-toggle .ut-t b{font-size:13px;font-weight:850;letter-spacing:-.02em}
+.urgent-toggle .ut-t small{font-size:11px;color:#9a8f7c;font-weight:650;margin-top:1px}
+.urgent-toggle.on .ut-t b{color:#a8301f}
+.urgent-note{font-size:11.5px;line-height:1.5;margin-top:6px;color:#9a9080}
+.urgent-note.warn{color:#b4442f;font-weight:700}
+.rc-urgent{display:inline-block;margin:0 0 7px;padding:2px 8px;border:1.6px solid #b8332a;color:#b8332a;border-radius:6px;font-size:11px;font-weight:900;letter-spacing:.04em}
+.tag-urgent{font-size:11px;font-weight:900;color:#b8332a;letter-spacing:.02em;margin-bottom:3px}
+.notify-state{font-size:10.5px;font-weight:850;border-radius:999px;padding:2px 8px;margin-left:5px;background:#efe7da;color:#7a6a50;white-space:nowrap}
+.notify-state.ok{background:var(--sage-soft);color:#3d6b4f}
+.notify-state.no{background:#fae0da;color:#a83c25}
+#alarmRoot{z-index:90}
+.alarm-bar{position:sticky;top:0;z-index:90;background:linear-gradient(158deg,#d7503f,#a82c24);color:#fff;padding:10px 12px calc(11px);box-shadow:0 16px 38px -14px rgba(70,12,6,.65);animation:alarmDrop .28s cubic-bezier(.2,.9,.3,1);max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
+@keyframes alarmDrop{from{transform:translateY(-102%)}to{transform:none}}
+@keyframes bellShake{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-15deg)}78%{transform:rotate(13deg)}82%{transform:rotate(-9deg)}86%{transform:rotate(6deg)}90%{transform:rotate(0)}}
+.alarm-bar .ab-top{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:850;letter-spacing:-.02em;margin:2px 2px 9px}
+.alarm-inner{max-width:1180px;margin:0 auto}
+.alarm-bar .ab-bell{font-size:15px;display:inline-block;animation:bellShake 1.8s infinite}
+.alarm-bar .ab-count{margin-left:auto;font-size:11px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.alarm-item{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);border-radius:13px;padding:9px 10px;margin-bottom:7px}
+.alarm-item:last-of-type{margin-bottom:0}
+.alarm-item .ai-text{min-width:0;flex:1}
+.alarm-item .ai-name{font-size:13.5px;font-weight:850;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alarm-item .ai-name span{font-size:11px;font-weight:700;opacity:.88;margin-left:4px}
+.alarm-item .ai-time{font-size:11.5px;opacity:.96;margin-top:2px;line-height:1.45}
+.alarm-item .ai-time b{font-weight:850}
+.alarm-item .ai-acts{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.alarm-item .ai-acts .btn{min-height:29px;padding:0 9px;font-size:11px;font-weight:800;border-radius:8px;box-shadow:none;white-space:nowrap}
+.alarm-item .alarm-off{background:#fff;color:#a82c24;border-color:#fff}
+.alarm-item .alarm-off:hover{background:#fff3ef}
+.alarm-item .alarm-open{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55)}
+@media (max-width:500px){
+  .alarm-item{flex-wrap:wrap}
+  .alarm-item .ai-acts{flex-direction:row;width:100%;flex:1 0 100%}
+  .alarm-item .ai-acts .btn{flex:1}
+}
+
 /* ============ 리스트 뷰 ============ */
 .list-group{margin-bottom:18px}
 .list-group h3{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#6f6553;margin:0 0 8px;padding-left:2px}
@@ -773,6 +822,8 @@ details.sync-guide .inner{padding:11px 13px}
   </div>
 </header>
 
+<div id="alarmRoot"></div>
+
 <main id="view" aria-live="polite"></main>
 
 <button class="fab" data-act="new" id="fabNew">＋ 새 접수</button>
@@ -837,7 +888,8 @@ const DEFAULT_SETTINGS = {
   shopName: "러블리핏 수선실",
   shopPhone: DEFAULT_SHOP_PHONE,
   receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
-  smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)"
+  smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)",
+  urgentAlertHours: 3
 };
 /* 가게 연락처: 저장된 값이 비어 있으면(예전에 비워 둔 설정·클라우드 값) 기본 매장 번호를 씁니다. */
 const shopPhoneOf = s => { const v = String((s && s.shopPhone) || "").trim(); return v || DEFAULT_SHOP_PHONE; };
@@ -1103,6 +1155,7 @@ function normalizeRemoteJob(raw, key){
   j.statusHistory = Array.isArray(j.statusHistory) ? j.statusHistory : [];
   j.dueDate = typeof j.dueDate === "string" ? j.dueDate : "";
   j.dueTime = normDueTime(j.dueTime);
+  j.urgent = j.urgent === true;   /* 긴급건 표시 — 클라우드에서 예전 값이 와도 true/false로 맞춥니다. */
   repairPaidAt(j);
   return j;
 }
@@ -1179,12 +1232,14 @@ function renderRemote(){
   if(tab === "jobs") renderJobBody();
   else if(tab === "sales" || tab === "customers") render();
   updateSyncBadge();
+  checkUrgentAlarms();      // 클라우드에서 받은 긴급건도 바로 배너·알람으로
 }
 function renderRemoteSettings(){
   updateHeader();
+  checkUrgentAlarms();      // 클라우드에서 내려온 알람 설정(몇 시간 전)으로 다시 점검
   if(tab !== "settings") return;
   const a = document.activeElement;
-  if(a && a.matches && a.matches("[data-set], #syncConfigText, #syncKeyInput, #syncDatabaseURL, #syncApiKey, #syncAuthDomain, #syncProjectId, #syncAppId, #syncStorageBucket")) return;
+  if(a && a.matches && a.matches("[data-set], [data-num], #syncConfigText, #syncKeyInput, #syncDatabaseURL, #syncApiKey, #syncAuthDomain, #syncProjectId, #syncAppId, #syncStorageBucket")) return;
   render();
 }
 
@@ -1539,6 +1594,7 @@ function render(){
   else if(tab==="customers") v.innerHTML = customersViewHTML();
   else v.innerHTML = settingsViewHTML();
   afterRender();
+  checkUrgentAlarms();      // 긴급건 배너를 지금 상태(상태 변경·저장)에 바로 맞춥니다
 }
 function afterRender(){
   if(tab==="settings") bindSettings();
@@ -1681,13 +1737,13 @@ function listHTML(jobs){
     return `<div class="list-group">
       <h3><span class="dot ${st.cls}"></span>${st.label} <span style="color:#a99c85">${arr.length}</span></h3>
       <div class="rows">${arr.map(j=>`
-        <div class="row job-card" data-id="${j.id}" style="box-shadow:none">
+        <div class="row job-card${j.urgent ? " urgent" : ""}" data-id="${j.id}" style="box-shadow:none">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:64px">
             <span class="jc-no">${esc(j.no)}</span>
             <span style="font-size:11px;color:#9a8f7c">${fmtDueMD(j)} 마감</span>
           </div>
           <div>
-            <div class="rname">${esc(j.customer.name)} ${dueFlagHTML(j)}</div>
+            <div class="rname">${esc(j.customer.name)} ${j.urgent ? `<span class="flag urgent">🚨 긴급</span>` : ""} ${dueFlagHTML(j)}</div>
             <div class="rmeta">${esc(j.item)} · ${esc((j.detail||"").slice(0,34))}${(j.detail||"").length>34?"…":""}</div>
           </div>
           <div class="rprice">${won(j.price)}</div>
@@ -1715,9 +1771,10 @@ function dueFlagHTML(j){
   return "";
 }
 function jobCardHTML(j){
-  return `<article class="job-card" data-id="${j.id}" tabindex="0">
+  return `<article class="job-card${j.urgent ? " urgent" : ""}" data-id="${j.id}" tabindex="0">
     <div class="jc-top">
       <span class="jc-no">${esc(j.no)}</span>
+      ${j.urgent ? `<span class="flag urgent" title="긴급건 — 찾으러 오시는 시간 전에 알람이 울립니다">🚨 긴급</span>` : ""}
       ${j.afterPhoto ? `<span class="flag after" title="완성 안내에 보낼 수선 후 사진이 있습니다">📷 수선 후</span>` : ""}
       ${dueFlagHTML(j)}
       ${j.notifiedAt ? `<span class="notified" style="margin-left:auto">✓ 안내 ${fmtMD(localDate(j.notifiedAt))}</span>` : ""}
@@ -1752,7 +1809,7 @@ function newDraft(){
     item: ITEMS[0], detail:"", price:"",
     payStatus:"prepaid", payMethod:"cash",
     dueDate: addDaysISO(todayISO(), 7), dueTime:"18:00",
-    memo:"", photo:null, afterPhoto:null, status:"received",
+    memo:"", photo:null, afterPhoto:null, status:"received", urgent:false,
     createdAt: new Date().toISOString(), paidAt:null, doneAt:null, pickedUpAt:null, notifiedAt:null
   };
 }
@@ -1823,6 +1880,17 @@ function jobModalInner(editing){
         </div>
       </div>
 
+      <div class="urgent-field">
+        <label class="urgent-toggle${d.urgent ? " on" : ""}" id="urgentToggle" for="f-urgent">
+          <input type="checkbox" id="f-urgent" name="urgent" value="1"${d.urgent ? " checked" : ""}>
+          <span class="ut-t">
+            <b>🚨 긴급건</b>
+            <small>찾으러 오시는 날짜·시간에 맞춰 미리 알람이 울립니다</small>
+          </span>
+        </label>
+        <div id="urgentNote">${urgentNoteHTML()}</div>
+      </div>
+
       <div class="field">
         <label>결제 상태</label>
         <div class="seg-line" id="payStatusPick">
@@ -1861,6 +1929,29 @@ function jobModalInner(editing){
       ${editing ? `<button class="btn danger" data-act="del" data-id="${d.id}">삭제</button>` : `<button class="btn" data-close>취소</button>`}
       <button class="btn primary" data-act="save">${editing ? "저장" : "접수 저장"}</button>
     </div>`;
+}
+function urgentNoteHTML(){
+  if(!draft || !draft.urgent) return "";
+  let s = `<div class="urgent-note">🚨 찾으러 오시는 날짜·시간 <b>${urgentAlertHours()}시간 전</b>에 화면 알람 · 소리 · 브라우저 알림이 울립니다.</div>`;
+  if(!normDueTime(draft.dueTime)) s += `<div class="urgent-note warn">찾으러 오시는 시간을 넣어야 알람이 울립니다.</div>`;
+  return s;
+}
+function refreshUrgentNote(){
+  const box = $("#urgentNote");
+  if(box) box.innerHTML = urgentNoteHTML();
+}
+/* 긴급건 체크 — 켰는데 날짜가 비어 있으면 오늘로 채워 둡니다(알람이 묻히지 않게). */
+function setDraftUrgent(on){
+  if(!draft) return;
+  draft.urgent = !!on;
+  const tg = $("#urgentToggle");
+  if(tg) tg.classList.toggle("on", draft.urgent);
+  if(draft.urgent && !draft.dueDate){
+    draft.dueDate = todayISO();
+    const el = $("#f-due");
+    if(el) el.value = draft.dueDate;
+  }
+  refreshUrgentNote();
 }
 function photoBoxHTML(){
   if(draft.photo){
@@ -1902,9 +1993,14 @@ function bindJobModal(editing){
       else if(t.name==="name"){ draft.customer.name = t.value; }
       else if(t.name==="detail"){ draft.detail = t.value; }
       else if(t.name==="price"){ draft.price = t.value; }
-      else if(t.name==="dueDate"){ draft.dueDate = t.value; }
-      else if(t.name==="dueTime"){ draft.dueTime = t.value; }
+      else if(t.name==="dueDate"){ draft.dueDate = t.value; refreshUrgentNote(); }
+      else if(t.name==="dueTime"){ draft.dueTime = t.value; refreshUrgentNote(); }
+      else if(t.name==="urgent"){ setDraftUrgent(t.checked); }
       else if(t.name==="memo"){ draft.memo = t.value; }
+    });
+    form.addEventListener("change", e=>{
+      const t = e.target;
+      if(t && t.name === "urgent") setDraftUrgent(t.checked);
     });
   }
   /* 접수 사진(수선 전) — 카메라(capture=environment)와 앨범 선택 두 갈래 모두 같은 draft.photo에 담깁니다. */
@@ -2002,6 +2098,10 @@ function saveDraft(){
     j.customer = { name, phone: resolveFullPhone(draft.customer.phone) };
     j.item = draft.item; j.detail = (draft.detail||"").trim();
     j.price = price; j.payStatus = draft.payStatus; j.payMethod = draft.payMethod;
+    const wasUrgent = j.urgent === true;
+    j.urgent = draft.urgent === true;
+    if(j.urgent && !draft.dueDate) draft.dueDate = todayISO();      // 긴급건은 찾으러 오시는 날짜가 비지 않게
+    if(j.urgent && !wasUrgent) dropUrgentAcks(j.id);                 // 껐다 다시 켜면 다시 울립니다
     j.dueDate = draft.dueDate || ""; j.dueTime = normDueTime(draft.dueTime);
     j.memo = (draft.memo||"").trim(); j.photo = draft.photo;
     syncPaidAt(j);
@@ -2013,10 +2113,10 @@ function saveDraft(){
       customer:{ name, phone: resolveFullPhone(draft.customer.phone) },
       item: draft.item, detail:(draft.detail||"").trim(),
       price: price, payStatus: draft.payStatus, payMethod: draft.payMethod,
-      dueDate: draft.dueDate || addDaysISO(todayISO(),7),
+      dueDate: draft.dueDate || (draft.urgent ? todayISO() : addDaysISO(todayISO(),7)),
       dueTime: normDueTime(draft.dueTime),
       memo:(draft.memo||"").trim(), photo: draft.photo, afterPhoto: draft.afterPhoto || null,
-      status:"received", createdAt: now,
+      status:"received", urgent: draft.urgent === true, createdAt: now,
       paidAt: draft.payStatus==="prepaid" ? now : null,
       doneAt:null, pickedUpAt:null, notifiedAt:null,
       statusHistory:[{status:"received", at:now}]
@@ -2306,6 +2406,7 @@ function receiptHTML(j){
       ${phone ? `<span class="tel">${esc(phone)}</span>` : ""}
     </div>
     <div class="rc-title">수 선 접 수 증</div>
+    ${j.urgent ? `<div class="rc-urgent">🚨 긴급</div>` : ""}
     <div class="rc-row"><span class="k">접수번호</span><span class="v big">${esc(j.no)}</span></div>
     <div class="rc-row"><span class="k">접수일시</span><span class="v">${fmtDateTime(j.createdAt)}</span></div>
     <div class="rc-row"><span class="k">고객명</span><span class="v big">${esc(j.customer.name)}</span></div>
@@ -2328,6 +2429,7 @@ function tagHTML(j){
   const s = state.settings;
   return `<div class="paper tag-paper">
     <div class="tag-top"><b>${esc(s.shopName || "러블리핏 수선실")}</b><span>${esc(j.no)}</span></div>
+    ${j.urgent ? `<div class="tag-urgent">🚨 긴급</div>` : ""}
     <div class="tag-name">${esc(j.customer.name)} <small>${esc(digits(j.customer.phone).replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"))}</small></div>
     <div class="tag-row">${esc(j.item)} · 완료 ${fmtDueMD(j)}</div>
     <div class="tag-row" style="font-size:11px;color:#666">${esc((j.detail||"").slice(0,60))}</div>
@@ -3869,6 +3971,24 @@ function settingsViewHTML(){
           </div>
           <div class="msg-note" style="margin:0"><span>🤖 완전 무인 자동 발송(카카오 알림톡·SMS API)은 추후 연동 시 지원됩니다. 현재는 <b>문자 앱 열기</b>, <b>문구 복사</b>, <b>사진+문구 함께 공유</b>로 바로 보낼 수 있습니다.</span></div>
         </div>
+
+        <div class="card" id="urgentCard">
+          <h3>🚨 긴급건 알람</h3>
+          <p class="desc">접수할 때 <b>🚨 긴급건</b>을 체크해 두면, 찾으러 오시는 날짜·시간보다 아래 시간만큼 앞서 화면 배너 · 소리 · 브라우저 알림으로 알려 드립니다. (접수·작업중인 건만)</p>
+          <div class="field">
+            <label for="s-urgent-hours">몇 시간 전에 알람을 울릴까요</label>
+            <div class="due-row" style="align-items:center;gap:8px">
+              <input class="input" id="s-urgent-hours" data-num="urgentAlertHours" type="number" min="0.5" max="24" step="0.5" inputmode="decimal" value="${urgentAlertHours()}" style="max-width:130px">
+              <span style="font-size:12.5px;font-weight:800;color:#7b7161;white-space:nowrap">시간 전</span>
+            </div>
+            <div class="hint">기본 <b>3시간</b> · <b>0.5 ~ 24시간</b>까지 0.5시간 단위로 바꿀 수 있어요.</div>
+          </div>
+          <div class="dz-btns" style="margin-bottom:9px">
+            <button class="btn block" data-act="notify-perm">🔔 브라우저 알림 허용${notifyStateHTML()}</button>
+            <button class="btn block" data-act="alarm-test">🔊 알람 소리 테스트</button>
+          </div>
+          <div class="hint">갤럭시 탭에서 이 앱을 켜 두면 제시간에 알람이 울립니다. 화면을 끄거나 다른 앱으로 가 있으면 소리가 늦을 수 있어요.</div>
+        </div>
       </div>
 
       <div>
@@ -3929,6 +4049,29 @@ function bindSettings(){
       }
       clearTimeout(settingsTimer);
       settingsTimer = setTimeout(()=>{ persist(); }, 500);
+    });
+  });
+  /* 긴급건 알람 — 몇 시간 전에 울릴지 (숫자 입력) */
+  $$("[data-num]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const raw = String(inp.value == null ? "" : inp.value).replace(",", ".").trim();
+      if(raw === "") return;                        // 입력 중 비어 있을 때는 저장하지 않음
+      const n = Number(raw);
+      if(!isFinite(n) || n < URGENT_MIN_HOURS) return;
+      state.settings[inp.dataset.num] = normAlertHours(n);
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(()=>{ persist(); }, 500);
+    });
+    inp.addEventListener("change", ()=>{
+      const raw = String(inp.value == null ? "" : inp.value).replace(",", ".").trim();
+      const n = Number(raw);
+      const cur = urgentAlertHours();
+      const v = (!isFinite(n) || n <= 0) ? cur : normAlertHours(n);
+      inp.value = String(v);
+      state.settings[inp.dataset.num] = v;
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(()=>{ persist(); }, 200);
+      checkUrgentAlarms();
     });
   });
   const f = $("#restoreInput");
@@ -4174,6 +4317,7 @@ function handleRestoreFile(e){
         payMethod: j.payMethod || "cash",
         dueDate: j.dueDate || "",
         dueTime: normDueTime(j.dueTime),
+        urgent: j.urgent === true,
         memo: j.memo || "",
         photo: j.photo || null,
         afterPhoto: j.afterPhoto || null,
@@ -4286,6 +4430,7 @@ document.addEventListener("click", async e=>{
       const id = actEl.dataset.id;
       if(confirm("이 접수를 삭제할까요? 되돌릴 수 없습니다.")){
         state.jobs = state.jobs.filter(j=>j.id!==id);
+        dropUrgentAcks(id);
         closeOverlays(); save(); toast("삭제했습니다");
       }
       break;
@@ -4368,6 +4513,21 @@ document.addEventListener("click", async e=>{
     case "scan": e.stopPropagation(); scanOpen(); break;
     case "scan-retry": e.stopPropagation(); scanStart(); break;
     case "scan-manual": e.stopPropagation(); scanManualSubmit(); break;
+    case "notify-perm": { await requestNotifyPermission(); break; }
+    case "alarm-test": {
+      unlockAudio();
+      const ok = playAlarmSound();
+      toast(ok ? "🔊 이렇게 긴급건 알람이 울립니다" : "이 브라우저에서는 소리를 재생하지 못했어요", ok ? "ok" : "warn");
+      break;
+    }
+    case "urgent-ack": { e.stopPropagation(); ackUrgent(actEl.dataset.key); break; }
+    case "urgent-open": {
+      e.stopPropagation();
+      const id = actEl.dataset.id;
+      if(id && getJob(id)) openJobModal(id);
+      else toast("접수를 찾지 못했습니다", "warn");
+      break;
+    }
   }
 });
 document.addEventListener("change", e=>{
@@ -4436,10 +4596,249 @@ function rerenderPicks(){
   if(lbl) lbl.innerHTML = "결제 수단 " + (draft.payStatus==="pickup" ? `<span style="font-weight:600;color:#a49a89">(예상)</span>` : "");
 }
 
+/* =====================================================================
+   🚨 긴급건 알람
+   ─────────────────────────────────────────────────────────────────────
+   접수할 때 '긴급건'을 체크한 건은 찾으러 오시는 시간(dueDate + dueTime)
+   보다 설정한 시간(기본 3시간) 앞서 화면 배너 · 소리 · 브라우저 알림으로
+   알려 줍니다. 접수·작업중인 긴급건만 대상이고, [확인(알람 끄기)]를 누르면
+   같은 (id + 날짜 + 시간) 조합으로는 다시 울리지 않습니다. 날짜·시간을
+   고치거나 긴급을 껐다 다시 켜면 새 조합이 되어 다시 울립니다.
+   ===================================================================== */
+const URGENT_ACK_KEY = "lovelyfit.urgent.ack.v1";
+const URGENT_DEFAULT_HOURS = 3;
+const URGENT_MIN_HOURS = 0.5;
+const URGENT_MAX_HOURS = 24;
+function normAlertHours(v){
+  const n = Number(String(v == null ? "" : v).replace(",", "."));
+  if(!isFinite(n) || n <= 0) return URGENT_DEFAULT_HOURS;
+  return Math.min(URGENT_MAX_HOURS, Math.max(URGENT_MIN_HOURS, Math.round(n * 2) / 2));
+}
+function urgentAlertHours(){
+  const raw = state && state.settings ? state.settings.urgentAlertHours : undefined;
+  if(raw === "" || raw === null || raw === undefined) return URGENT_DEFAULT_HOURS;
+  const n = Number(String(raw).replace(",", "."));
+  if(!isFinite(n) || n <= 0) return URGENT_DEFAULT_HOURS;
+  return Math.min(URGENT_MAX_HOURS, Math.max(URGENT_MIN_HOURS, n));
+}
+function loadUrgentAcks(){
+  try{
+    const p = JSON.parse(localStorage.getItem(URGENT_ACK_KEY) || "{}");
+    return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+  }catch(e){ return {}; }
+}
+let urgentAcks = loadUrgentAcks();
+function saveUrgentAcks(){
+  try{ localStorage.setItem(URGENT_ACK_KEY, JSON.stringify(urgentAcks)); }catch(e){}
+}
+const urgentKey = j => String((j && j.id) || "") + "|" + String((j && j.dueDate) || "") + "|" + normDueTime(j && j.dueTime);
+/* 그 접수의 확인 기록을 모두 지웁니다 — 긴급을 껐다 다시 켰을 때 다시 울리게. */
+function dropUrgentAcks(id){
+  const pre = String(id || "") + "|";
+  let hit = false;
+  Object.keys(urgentAcks).forEach(k=>{ if(k.indexOf(pre) === 0){ delete urgentAcks[k]; hit = true; } });
+  if(hit) saveUrgentAcks();
+  return hit;
+}
+function dueDateTime(j){
+  if(!j || !j.dueDate) return null;
+  const t = normDueTime(j.dueTime);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(j.dueDate)) || !/^\d{2}:\d{2}$/.test(t)) return null;
+  const [y, mo, d] = String(j.dueDate).split("-").map(Number);
+  const [hh, mm] = t.split(":").map(Number);
+  const dt = new Date(y, mo - 1, d, hh, mm, 0, 0);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+/* 알람이 울려야 할 긴급건 목록 — 상태가 접수/작업중이고, 날짜+시간이 있고,
+   (찾으러 오시는 시각 - 설정시간) <= 지금이며, 아직 확인하지 않은 건. */
+function urgentAlarms(now){
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  const lead = urgentAlertHours() * 3600000;
+  const out = [];
+  (state.jobs || []).forEach(j=>{
+    if(!j || j.urgent !== true) return;
+    if(j.status !== "received" && j.status !== "working") return;
+    const due = dueDateTime(j);
+    if(!due) return;
+    const key = urgentKey(j);
+    if(base.getTime() < due.getTime() - lead) return;
+    if(urgentAcks[key]) return;
+    out.push({ job:j, due: due, key: key, alertAt: due.getTime() - lead });
+  });
+  return out.sort((a,b)=>(a.due.getTime() - b.due.getTime()) || (String(a.job.customer && a.job.customer.name) < String(b.job.customer && b.job.customer.name) ? -1 : 1));
+}
+function remainText(a, now){
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  const ms = a.due.getTime() - base.getTime();
+  const mins = Math.round(Math.abs(ms) / 60000);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const span = h ? (m ? h + "시간 " + m + "분" : h + "시간") : (m ? m + "분" : "곧");
+  return ms >= 0 ? span + " 남음" : span + " 지남";
+}
+function notifyStateHTML(){
+  let p = "unsupported";
+  try{ p = (typeof Notification === "undefined") ? "unsupported" : Notification.permission; }catch(e){ p = "unsupported"; }
+  const label = { granted:"허용됨", denied:"차단됨", "default":"아직 설정 안 함", unsupported:"이 브라우저 미지원" }[p] || p;
+  const cls = p === "granted" ? " ok" : (p === "denied" ? " no" : "");
+  return `<span class="notify-state${cls}" id="notifyState">${esc(label)}</span>`;
+}
+function updateNotifyStateUI(){
+  const el = $("#notifyState");
+  if(el) el.outerHTML = notifyStateHTML();
+}
+function renderAlarmBar(list, now){
+  const root = $("#alarmRoot");
+  if(!root) return;
+  const items = list || [];
+  if(!items.length){
+    if(root.innerHTML) root.innerHTML = "";
+    document.body.classList.remove("alarm-on");
+    return;
+  }
+  document.body.classList.add("alarm-on");
+  const rows = items.map(a=>{
+    const j = a.job;
+    return `<div class="alarm-item" data-alarm-key="${esc(a.key)}">
+      <div class="ai-text">
+        <div class="ai-name">${esc((j.customer && j.customer.name) || "고객")}<span>${esc(j.item || "수선")}</span></div>
+        <div class="ai-time">찾으러 오시는 시각 <b>${fmtDueMD(j)}</b> · <b class="ai-remain">${remainText(a, now)}</b></div>
+      </div>
+      <div class="ai-acts">
+        <button class="btn sm alarm-off" data-act="urgent-ack" data-key="${esc(a.key)}">확인(알람 끄기)</button>
+        <button class="btn sm alarm-open" data-act="urgent-open" data-id="${esc(j.id)}">상세/완료 보기</button>
+      </div>
+    </div>`;
+  }).join("");
+  root.innerHTML = `<div class="alarm-bar" role="alert" aria-live="assertive" aria-label="긴급건 알람">
+    <div class="alarm-inner">
+      <div class="ab-top"><span class="ab-bell" aria-hidden="true">🚨</span><b>긴급건 알람</b><span class="ab-count">${items.length}건</span></div>
+      ${rows}
+    </div>
+  </div>`;
+}
+/* ---------- 소리 (Web Audio) ---------- */
+const alarmRt = { keys:[], lastSoundAt:0, soundCount:0, lastAudio:"none", intervalMs:30000, timer:null };
+let audioCtx = null;
+function ensureAudio(){
+  if(audioCtx) return audioCtx;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    audioCtx = new AC();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+/* 첫 터치/클릭에서 오디오를 깨워 두면, 카운터 태블릿에 켜 둔 채로도 제시간에 소리가 납니다. */
+function unlockAudio(){
+  const ctx = ensureAudio();
+  try{ if(ctx && ctx.state === "suspended" && ctx.resume) ctx.resume().catch(()=>{}); }catch(e){}
+  return ctx;
+}
+function playAlarmSound(){
+  alarmRt.soundCount += 1;
+  const ctx = ensureAudio();
+  alarmRt.lastAudio = ctx ? ctx.state : "none";
+  if(!ctx) return false;
+  try{
+    if(ctx.state === "suspended" && ctx.resume) ctx.resume().catch(()=>{});
+    const t0 = ctx.currentTime + 0.03;
+    [0, 0.36, 0.72].forEach((off, i)=>{
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(i === 1 ? 1174.7 : 880, t0 + off);
+      gain.gain.setValueAtTime(0.0001, t0 + off);
+      gain.gain.exponentialRampToValueAtTime(0.30, t0 + off + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.30);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t0 + off); osc.stop(t0 + off + 0.33);
+    });
+    return true;
+  }catch(e){ return false; }
+}
+function notifyUrgent(a){
+  try{
+    if(typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+    const j = a.job;
+    const n = new Notification("🚨 긴급건 · " + ((j.customer && j.customer.name) || "고객"), {
+      body: (j.item || "수선") + " · 찾으러 오시는 시각 " + fmtDueMD(j) + " (" + remainText(a) + ")",
+      tag: "lovelyfit-urgent-" + a.key,
+      requireInteraction: true
+    });
+    n.onclick = ()=>{ try{ window.focus(); }catch(e){} };
+    return true;
+  }catch(e){ return false; }
+}
+async function requestNotifyPermission(){
+  if(typeof Notification === "undefined"){
+    updateNotifyStateUI();
+    toast("이 브라우저는 알림을 지원하지 않아요. 화면 배너와 소리로 알려 드립니다.", "warn");
+    return "unsupported";
+  }
+  let p = Notification.permission;
+  try{
+    if(p === "default") p = await Notification.requestPermission();
+  }catch(e){ p = Notification.permission; }
+  updateNotifyStateUI();
+  if(p === "granted"){
+    toast("브라우저 알림을 허용했습니다. 긴급건 알람이 OS 알림으로도 뜹니다.", "ok");
+    try{ new Notification("🔔 러블리핏 긴급건 알람", { body: "이제 긴급건 알람이 도착하면 여기에 함께 표시됩니다." }); }catch(e){}
+  }else if(p === "denied"){
+    toast("알림이 차단되어 있어요. 브라우저 설정의 사이트 알림을 '허용'으로 바꿔 주세요.", "warn");
+  }else{
+    toast("알림 허용을 선택하지 않았어요. 화면 배너와 소리는 그대로 울립니다.");
+  }
+  return p;
+}
+/* [확인(알람 끄기)] — 같은 (id+날짜+시간) 조합으로는 다시 울리지 않게 기록합니다. */
+function ackUrgent(key){
+  const k = String(key || "");
+  if(!k) return false;
+  const hit = urgentAlarms().find(a=>a.key === k);
+  const id = k.split("|")[0];
+  urgentAcks[k] = new Date().toISOString();
+  saveUrgentAcks();
+  checkUrgentAlarms();
+  const j = hit ? hit.job : getJob(id);
+  toast(((j && j.customer && j.customer.name) ? j.customer.name + "님 " : "") + "긴급건 알람을 껐습니다", "ok");
+  return true;
+}
+function checkUrgentAlarms(now){
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  const list = urgentAlarms(base);
+  const keys = list.map(a=>a.key);
+  renderAlarmBar(list, base);
+  const fresh = keys.filter(k=>alarmRt.keys.indexOf(k) === -1);
+  const nowMs = base.getTime();
+  const shouldSound = keys.length > 0 && (fresh.length > 0 || nowMs - alarmRt.lastSoundAt > 60000);
+  if(shouldSound){ playAlarmSound(); alarmRt.lastSoundAt = nowMs; }
+  if(fresh.length){
+    fresh.forEach(k=>{ const a = list.find(x=>x.key === k); if(a) notifyUrgent(a); });
+  }
+  alarmRt.keys = keys;
+  return list;
+}
+function startUrgentWatch(){
+  checkUrgentAlarms();
+  if(alarmRt.timer) clearInterval(alarmRt.timer);
+  alarmRt.timer = setInterval(()=>checkUrgentAlarms(), alarmRt.intervalMs);
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") checkUrgentAlarms(); });
+  window.addEventListener("focus", ()=>checkUrgentAlarms());
+  ["pointerdown","touchstart","keydown","click"].forEach(ev=>{
+    document.addEventListener(ev, ()=>{ unlockAudio(); }, { once:true, passive:true, capture:true });
+  });
+}
+window.lovelyfitAlarm = {
+  check: checkUrgentAlarms, list: urgentAlarms, ack: ackUrgent, hours: urgentAlertHours,
+  key: urgentKey, sound: playAlarmSound, unlock: unlockAudio, state: notifyStateHTML,
+  rt: alarmRt, dropAcks: dropUrgentAcks
+};
+
 /* ================= 시작 ================= */
 loadPin();
 nbLoadPrefs();
 render();
+startUrgentWatch();
 if(pinActive() && !unlocked) showLockScreen();
 if(sync.config && sync.config.databaseURL){
   connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
