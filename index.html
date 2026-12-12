@@ -282,6 +282,65 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
 .tbl td{padding:8px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:middle}
 .tbl td.num{text-align:right;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl tr:last-child td{border-bottom:0}
+
+/* ============ 매출 달력 ============ */
+.cal-panel{margin-bottom:14px;padding:15px 15px 12px}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.cal-nav{
+  width:34px;height:34px;flex:0 0 34px;border-radius:11px;border:1px solid var(--line);
+  background:var(--paper-2);color:var(--ink-2);font-size:12px;font-weight:800;font-family:inherit;
+  display:grid;place-items:center;line-height:1;transition:.12s;
+}
+.cal-nav:hover{border-color:#ddc9ab;color:var(--ink)}
+.cal-nav:active{background:#f3e9da;transform:scale(.96)}
+.cal-title{flex:1;min-width:0;text-align:center;line-height:1.3}
+.cal-title > b{display:block;font-size:15.5px;font-weight:850;letter-spacing:-.035em;color:var(--ink)}
+.cal-title > span{display:block;margin-top:1px;font-size:11.5px;color:#8f8574;font-weight:700;font-variant-numeric:tabular-nums}
+.cal-title > span b{font-size:12.5px;color:var(--terra-d);font-weight:850}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{margin-bottom:5px}
+.cal-wd span{text-align:center;font-size:11px;font-weight:800;color:#948974;padding:1px 0;letter-spacing:-.02em}
+.cal-wd span.sun{color:#c0483a}
+.cal-wd span.sat{color:var(--slate)}
+.cal-day{
+  min-width:0;min-height:54px;height:100%;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;
+  padding:4px 2px 3px;border-radius:10px;border:1px solid transparent;background:var(--paper-2);
+  color:var(--ink-2);font-family:inherit;cursor:pointer;transition:.12s;-webkit-tap-highlight-color:transparent;
+}
+.cal-day:hover{border-color:#e4d6c1}
+.cal-day:active{transform:scale(.96)}
+.cal-day .dn{font-size:11.5px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cal-day.sun .dn{color:#c0483a}
+.cal-day.sat .dn{color:var(--slate)}
+.cal-day .amt{font-size:10px;font-weight:850;line-height:1.25;letter-spacing:-.05em;color:var(--terra-d);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cal-day .cnt{font-size:9.5px;font-weight:700;line-height:1.25;color:#a99c85;white-space:nowrap;max-width:100%;overflow:hidden}
+.cal-day.has{background:var(--terra-soft);border-color:#eed6c6}
+.cal-day.has .amt{color:var(--terra-d)}
+.cal-day.has .cnt{color:#ab7a5f}
+.cal-day.today{border-color:var(--navy)}
+.cal-day.today .dn{display:grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:999px;background:var(--navy);color:#fff;letter-spacing:-.02em}
+.cal-day.today.sel .dn{background:#fff;color:var(--navy)}
+.cal-day.sel,.cal-day.sel.has{background:var(--navy);border-color:var(--navy);box-shadow:none}
+.cal-day.sel .dn,.cal-day.sel.sun .dn,.cal-day.sel.sat .dn{color:#fff;text-decoration:none}
+.cal-day.sel .amt{color:#ffd9c4}
+.cal-day.sel .cnt{color:#c3ccdd}
+.cal-detail{margin-top:11px;border-top:1px dashed var(--line-2);padding-top:10px}
+.cal-empty{font-size:12px;color:#9b9080;padding:5px 2px;line-height:1.55}
+.cal-dhead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.cal-dhead b{font-size:13.5px;font-weight:850;color:var(--ink);letter-spacing:-.025em}
+.cal-dhead .ct{font-size:11.5px;color:#8f8574;font-weight:700}
+.cal-dhead .tot{font-size:14px;font-weight:850;color:var(--terra-d);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.cal-methods{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.cal-methods span{font-size:11px;font-weight:700;color:var(--ink-2);background:#f8f1e5;border:1px solid #eee0cb;border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line-2);font-size:12px}
+.cal-row:last-child{border-bottom:0}
+.cal-row .ct{font-size:11px;color:#a1957f;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-row .cmain{min-width:0;display:flex;align-items:baseline;gap:4px;overflow:hidden}
+.cal-row .cname{font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.cal-row .citem{font-size:11px;color:#948974;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.cal-row .cm{font-size:10px;font-weight:800;color:#8b8170;background:#f8f1e5;border:1px solid #efe3d2;border-radius:999px;padding:1px 6px;white-space:nowrap;flex:0 0 auto}
+.cal-row .cp{font-size:12.5px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:-.01em}
 .pill.received{background:var(--slate-soft);color:#3a5a86}
 .pill.working{background:var(--amber-soft);color:#8a5f16}
@@ -655,6 +714,27 @@ details.sync-guide .inner{padding:11px 13px}
   .lock-pad{grid-template-columns:repeat(3,66px);gap:9px}
   .lock-pad button{height:56px;font-size:20px}
   .sync-badge{font-size:10.5px;padding:3px 8px}
+}
+@media (max-width:440px){
+  .cal-panel{padding:12px 10px 10px}
+  .cal-grid{gap:3px}
+  .cal-day{min-height:48px;padding:3px 1px 2px;border-radius:9px}
+  .cal-day .dn{font-size:11px}
+  .cal-day .amt{font-size:9.5px;letter-spacing:-.06em}
+  .cal-day .cnt{font-size:9px}
+  .cal-head{gap:6px;margin-bottom:9px}
+  .cal-nav{width:30px;height:30px;flex-basis:30px;border-radius:9px;font-size:11px}
+  .cal-title > b{font-size:14.5px}
+  .cal-title > span{font-size:11px}
+  .cal-row{grid-template-columns:36px minmax(0,1fr) auto;gap:6px}
+}
+@media (min-width:700px){
+  .cal-day{min-height:66px;padding:6px 4px 5px}
+  .cal-day .dn{font-size:13px}
+  .cal-day .amt{font-size:12px}
+  .cal-day .cnt{font-size:10.5px}
+  .cal-title > b{font-size:17px}
+  .cal-dhead b{font-size:15px}
 }
 @media print{
   html,body{background:#fff!important;padding:0!important;margin:0!important}
@@ -3331,6 +3411,8 @@ window.lovelyfitScan = { open:scanOpen, find:scanFindJob, norm:normCode, hit:sca
 
 /* ================= 매출 탭 ================= */
 let salesPeriod = "30d";
+let salesCalYM = "";      /* 달력에 보이는 달 — 빈 값이면 이번 달 */
+let salesCalDay = "";     /* 달력에서 선택한 날짜(YYYY-MM-DD) */
 function paidJobs(period){
   return state.jobs.filter(j=>j.paidAt && inRange(j.paidAt, period));
 }
@@ -3372,6 +3454,8 @@ function salesViewHTML(){
       <div class="sum amber"><div class="lab">미수금</div><div class="val">${won(unpaidSum)}</div><div class="sub">픽업 시 결제 예정 ${unpaid.length}건</div></div>
       <div class="sum"><div class="lab">이번 달 픽업 완료</div><div class="val">${doneMonth}<span style="font-size:13px;font-weight:700;color:#9a9080">건</span></div><div class="sub">수선완료 대기 ${state.jobs.filter(j=>j.status==="done").length}건</div></div>
     </div>
+
+    ${salesCalendarHTML()}
 
     <div class="toolbar">
       <div class="seg" role="group" aria-label="집계 기간">
@@ -3434,6 +3518,112 @@ function barRows(rows, total, colors){
       <span class="bar-val">${won(r.value)}${total>0&&r.value>0?` <span style="color:#a99c85;font-weight:700">${pct}%</span>`:""}</span>
     </div>`;
   }).join("");
+}
+
+/* ---- 월별 매출 달력 (paidAt 기준 집계) ---- */
+function salesCalMonth(){
+  return /^\d{4}-\d{2}$/.test(salesCalYM) ? salesCalYM : monthKey(todayISO());
+}
+function shiftMonthKey(ym, delta){
+  const p = String(ym).split("-").map(Number);
+  const d = new Date(p[0], (p[1]||1)-1+delta, 1);
+  return d.getFullYear()+"-"+pad2(d.getMonth()+1);
+}
+/* 달력 칸용 짧은 금액: 9,000 → "9천", 50,000 → "5만", 62,000 → "6.2만" */
+function calMoney(n){
+  const v = Math.round(Number(n)||0);
+  if(v <= 0) return "";
+  if(v >= 10000){
+    const m = Math.round(v/1000)/10;
+    return (m >= 100 ? Math.round(m) : m) + "만";
+  }
+  if(v >= 1000) return (Math.round(v/100)/10) + "천";
+  return String(v);
+}
+/* 결제일(paidAt)별 매출 — 기존 매출 탭과 같은 기준 */
+function salesDayMap(){
+  const map = new Map();
+  state.jobs.forEach(j=>{
+    if(!j.paidAt) return;
+    const d = localDate(j.paidAt);
+    if(!d) return;
+    let e = map.get(d);
+    if(!e){ e = { date:d, total:0, count:0, jobs:[] }; map.set(d, e); }
+    e.total += Number(j.price||0);
+    e.count++;
+    e.jobs.push(j);
+  });
+  map.forEach(e=>e.jobs.sort((a,b)=>(a.paidAt||"")<(b.paidAt||"")?-1:1));
+  return map;
+}
+function salesCalendarHTML(){
+  const today = todayISO();
+  const ym = salesCalMonth();
+  const y = Number(ym.slice(0,4)), m = Number(ym.slice(5,7));
+  const map = salesDayMap();
+  const pad = new Date(y, m-1, 1).getDay();
+  const days = new Date(y, m, 0).getDate();
+  let mTotal = 0, mCount = 0;
+  for(let d=1; d<=days; d++){
+    const e = map.get(ym+"-"+pad2(d));
+    if(e){ mTotal += e.total; mCount += e.count; }
+  }
+  const cells = [];
+  for(let d=1; d<=days; d++){
+    const date = ym+"-"+pad2(d);
+    const wd = new Date(y, m-1, d).getDay();
+    const e = map.get(date);
+    const cls = ["cal-day", wd===0?"sun":"", wd===6?"sat":"", e?"has":"", date===today?"today":"", date===salesCalDay?"sel":""]
+      .filter(Boolean).join(" ");
+    const label = m+"월 "+d+"일"+(e ? " 매출 "+won(e.total)+" "+e.count+"건" : " 매출 없음");
+    cells.push(`<button type="button" class="${cls}" data-act="cal-day" data-date="${date}" data-total="${e?e.total:0}" data-count="${e?e.count:0}" aria-label="${label}"${date===salesCalDay?' aria-pressed="true"':''}${d===1&&pad>0?` style="grid-column-start:${pad+1}"`:""}>
+      <span class="dn">${d}</span>
+      <span class="amt">${e?calMoney(e.total):""}</span>
+      <span class="cnt">${e?e.count+"건":""}</span>
+    </button>`);
+  }
+  return `
+    <div class="panel cal-panel" id="salesCal" data-cal-ym="${ym}" data-cal-total="${mTotal}" data-cal-count="${mCount}">
+      <div class="cal-head">
+        <button type="button" class="cal-nav" data-act="cal-prev" aria-label="이전 달">◀</button>
+        <div class="cal-title">
+          <b data-cal-label>${y}년 ${m}월</b>
+          <span>합계 <b data-cal-month-total>${won(mTotal)}</b> · ${mCount}건</span>
+        </div>
+        <button type="button" class="cal-nav" data-act="cal-next" aria-label="다음 달">▶</button>
+      </div>
+      <div class="cal-grid cal-wd" aria-hidden="true">
+        ${WD.map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}
+      </div>
+      <div class="cal-grid cal-days">${cells.join("")}</div>
+      <div class="cal-detail" id="salesCalDetail">${salesCalDetailHTML()}</div>
+    </div>`;
+}
+function salesCalDetailHTML(){
+  if(!salesCalDay) return `<div class="cal-empty">날짜를 누르면 그날 결제 내역이 여기에 보입니다.</div>`;
+  const map = salesDayMap();
+  const e = map.get(salesCalDay);
+  const d = parseISO(salesCalDay);
+  const head = (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+WD[d.getDay()]+")";
+  if(!e) return `<div class="cal-dhead"><b>${head}</b><span class="ct">결제 없음</span></div>
+    <div class="cal-empty">이 날은 결제 내역이 없습니다.</div>`;
+  const methods = ["cash","transfer","card"].map(k=>({
+    key:k, label:PAY_METHODS[k],
+    value: e.jobs.filter(j=>(j.payMethod||"card")===k).reduce((a,j)=>a+Number(j.price||0),0)
+  }));
+  return `
+    <div class="cal-dhead">
+      <b>${head}</b><span class="ct">${e.count}건</span>
+      <span class="tot">${won(e.total)}</span>
+    </div>
+    <div class="cal-methods">${methods.map(r=>`<span>${esc(r.label)} ${won(r.value)}</span>`).join("")}</div>
+    <div class="cal-list">
+      ${e.jobs.map(j=>`<div class="cal-row">
+        <span class="ct">${fmtTime(j.paidAt)}</span>
+        <span class="cmain"><b class="cname">${esc(j.customer.name)}</b><span class="citem">${esc(j.item)}</span><span class="cm">${esc(PAY_METHODS[j.payMethod]||"카드")}</span></span>
+        <b class="cp">${won(j.price)}</b>
+      </div>`).join("")}
+    </div>`;
 }
 
 /* ================= 고객 탭 ================= */
@@ -4098,6 +4288,19 @@ document.addEventListener("click", async e=>{
     case "filter": { filter.status = actEl.dataset.filter; render(); break; }
     case "view": { jobView = actEl.dataset.view; try{ localStorage.setItem("lovelyfit.view", jobView); }catch(e){} render(); break; }
     case "period": { salesPeriod = actEl.dataset.period; render(); break; }
+    case "cal-prev": { salesCalYM = shiftMonthKey(salesCalMonth(), -1); salesCalDay = ""; render(); break; }
+    case "cal-next": { salesCalYM = shiftMonthKey(salesCalMonth(), 1); salesCalDay = ""; render(); break; }
+    case "cal-day": {
+      salesCalDay = actEl.dataset.date || "";
+      $$("#salesCal .cal-day").forEach(b=>{
+        const on = b.dataset.date === salesCalDay;
+        b.classList.toggle("sel", on);
+        if(on) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
+      });
+      const box = $("#salesCalDetail");
+      if(box) box.innerHTML = salesCalDetailHTML();
+      break;
+    }
     case "cust": openCustomerModal(actEl.dataset.key); break;
     case "new-for": {
       const c = customerList().find(x=>x.key===actEl.dataset.key);
