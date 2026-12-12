@@ -831,12 +831,16 @@ const STATUSES = [
 const ST_LABEL = Object.fromEntries(STATUSES.map(s=>[s.id,s.label]));
 const PAY_STATUS = { prepaid:"선불완료", pickup:"픽업시결제" };
 const PAY_METHODS = { card:"카드", cash:"현금", transfer:"계좌이체" };
+/* 새로 개통한 러블리핏 매장 전용 번호 — 설정이 비어 있어도 화면·인쇄물은 이 번호로 표시됩니다. */
+const DEFAULT_SHOP_PHONE = "010-4639-9084";
 const DEFAULT_SETTINGS = {
   shopName: "러블리핏 수선실",
-  shopPhone: "",
+  shopPhone: DEFAULT_SHOP_PHONE,
   receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
   smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)"
 };
+/* 가게 연락처: 저장된 값이 비어 있으면(예전에 비워 둔 설정·클라우드 값) 기본 매장 번호를 씁니다. */
+const shopPhoneOf = s => { const v = String((s && s.shopPhone) || "").trim(); return v || DEFAULT_SHOP_PHONE; };
 
 /* =====================================================================
    샘플 데이터 구분
@@ -2294,11 +2298,12 @@ function barcodeHTML(code){
 }
 function receiptHTML(j){
   const s = state.settings;
+  const phone = shopPhoneOf(s);
   return `<div class="paper">
     <div class="rc-shop">
       <span class="mk">🧵</span>
       <span class="nm">${esc(s.shopName || "러블리핏 수선실")}</span>
-      ${s.shopPhone ? `<span class="tel">${esc(s.shopPhone)}</span>` : ""}
+      ${phone ? `<span class="tel">${esc(phone)}</span>` : ""}
     </div>
     <div class="rc-title">수 선 접 수 증</div>
     <div class="rc-row"><span class="k">접수번호</span><span class="v big">${esc(j.no)}</span></div>
@@ -2316,7 +2321,7 @@ function receiptHTML(j){
     ${barcodeHTML(j.no)}
     <div class="bc-num">${esc(j.no)}</div>
     <div class="rc-foot">${esc(s.receiptFooter || "")}</div>
-    <div class="rc-note">${esc(s.shopName||"")}${s.shopPhone ? " · "+esc(s.shopPhone) : ""}</div>
+    <div class="rc-note">${esc(s.shopName||"")}${phone ? " · "+esc(phone) : ""}</div>
   </div>`;
 }
 function tagHTML(j){
@@ -3841,7 +3846,7 @@ function settingsViewHTML(){
           </div>
           <div class="field">
             <label for="s-phone">가게 연락처</label>
-            <input class="input" id="s-phone" data-set="shopPhone" value="${esc(s.shopPhone)}" placeholder="054-000-0000" inputmode="tel">
+            <input class="input" id="s-phone" data-set="shopPhone" value="${esc(shopPhoneOf(s))}" placeholder="010-0000-0000" inputmode="tel">
           </div>
           <div class="field">
             <label for="s-foot">접수증 하단 인쇄 문구</label>
