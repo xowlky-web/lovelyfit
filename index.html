@@ -479,6 +479,22 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .seg-line{display:flex;gap:6px;background:#f4ecdf;border-radius:12px;padding:4px}
 .seg-line button{flex:1;padding:9px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:#7d7362;transition:.12s}
 .seg-line button.on{background:#fff;color:var(--navy);font-weight:850;box-shadow:0 1px 3px rgba(36,48,73,.14)}
+.sound-list{display:grid;gap:6px}
+.sound-opt{
+  position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border:1.5px solid #ecdfcb;border-radius:12px;background:#fffaf2;cursor:pointer;transition:.12s;
+}
+.sound-opt:hover{border-color:#dccdb2}
+.sound-opt.on{background:#f6efe2;border-color:var(--navy);box-shadow:0 5px 14px -11px rgba(36,48,73,.7)}
+.sound-opt:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(36,48,73,.16)}
+.sound-opt input{position:absolute;left:8px;top:50%;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.sound-opt .so-emoji{font-size:18px;line-height:1}
+.sound-opt .so-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sound-opt .so-text b{font-size:13px;font-weight:850;color:var(--ink)}
+.sound-opt .so-text i{font-size:11.5px;font-style:normal;color:#8a8070;line-height:1.35}
+.sound-opt .so-badge{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#fff;background:var(--terra);border-radius:999px;padding:2px 8px}
+.sound-opt.on .so-text b{color:var(--navy)}
+.sound-opt.on .so-emoji{transform:scale(1.1)}
 
 /* 사진 */
 .photo-box{border:1.5px dashed var(--line);border-radius:13px;padding:8px;background:#fffdf8}
@@ -889,7 +905,8 @@ const DEFAULT_SETTINGS = {
   shopPhone: DEFAULT_SHOP_PHONE,
   receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
   smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)",
-  urgentAlertHours: 3
+  urgentAlertHours: 3,
+  urgentAlarmSound: "electronic"
 };
 /* 가게 연락처: 저장된 값이 비어 있으면(예전에 비워 둔 설정·클라우드 값) 기본 매장 번호를 씁니다. */
 const shopPhoneOf = s => { const v = String((s && s.shopPhone) || "").trim(); return v || DEFAULT_SHOP_PHONE; };
@@ -3986,11 +4003,16 @@ function settingsViewHTML(){
             </div>
             <div class="hint">기본 <b>3시간</b> · <b>0.5 ~ 24시간</b>까지 0.5시간 단위로 바꿀 수 있어요.</div>
           </div>
+          <div class="field" id="alarmSoundField">
+            <label>알람 소리 종류</label>
+            <div class="sound-list" id="soundPick" role="radiogroup" aria-label="알람 소리 종류">${alarmSoundOptionsHTML()}</div>
+            <div class="hint">소리를 바꾸면 바로 그 소리로 미리 울려 봅니다. 두 기기(아이폰·태블릿)에 함께 저장됩니다.</div>
+          </div>
           <div class="dz-btns" style="margin-bottom:9px">
             <button class="btn block" data-act="notify-perm">🔔 브라우저 알림 허용${notifyStateHTML()}</button>
-            <button class="btn block" data-act="alarm-test">🔊 알람 소리 테스트</button>
+            <button class="btn block" data-act="alarm-test">🔊 선택한 소리 테스트</button>
           </div>
-          <div class="hint">갤럭시 탭에서 이 앱을 켜 두면 제시간에 알람이 울립니다. 화면을 끄거나 다른 앱으로 가 있으면 소리가 늦을 수 있어요.</div>
+          <div class="hint">갤럭시 탭에서 이 앱을 켜 두면 제시간에 알람이 울립니다. 화면을 끄거나 다른 앱으로 가 있으면 소리가 늦을 수 있어요. 알람이 울릴 때는 소리와 함께 진동도 옵니다.</div>
         </div>
       </div>
 
@@ -4079,6 +4101,14 @@ function bindSettings(){
   });
   const f = $("#restoreInput");
   if(f) f.addEventListener("change", handleRestoreFile);
+  /* 긴급건 알람 소리 — 고르는 즉시 저장하고 그 소리로 미리 들려줍니다.
+     (키보드는 라디오 그룹 기본 동작인 방향키로도 바꿀 수 있고, change가 함께 옵니다) */
+  $$('#soundPick input[name="urgentAlarmSound"]').forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      if(!inp.checked) return;
+      setAlarmSound(inp.value, true);
+    });
+  });
 }
 
 /* ================= 동기화 · PIN 동작 ================= */
@@ -4519,8 +4549,8 @@ document.addEventListener("click", async e=>{
     case "notify-perm": { await requestNotifyPermission(); break; }
     case "alarm-test": {
       unlockAudio();
-      const ok = playAlarmSound();
-      toast(ok ? "🔊 이렇게 긴급건 알람이 울립니다" : "이 브라우저에서는 소리를 재생하지 못했어요", ok ? "ok" : "warn");
+      const ok = playAlarmSound(alarmSoundId());
+      toast(ok ? "🔊 " + alarmSoundName(alarmSoundId()) + " — 이렇게 울립니다" : "이 브라우저에서는 소리를 재생하지 못했어요", ok ? "ok" : "warn");
       break;
     }
     case "urgent-ack": { e.stopPropagation(); ackUrgent(actEl.dataset.key); break; }
@@ -4720,7 +4750,7 @@ function renderAlarmBar(list, now){
   </div>`;
 }
 /* ---------- 소리 (Web Audio) ---------- */
-const alarmRt = { keys:[], lastSoundAt:0, soundCount:0, lastAudio:"none", intervalMs:30000, timer:null };
+const alarmRt = { keys:[], lastSoundAt:0, soundCount:0, lastAudio:"none", lastSoundId:"", lastSoundMs:0, lastVibrate:false, touched:false, intervalMs:30000, timer:null };
 let audioCtx = null;
 function ensureAudio(){
   if(audioCtx) return audioCtx;
@@ -4733,29 +4763,185 @@ function ensureAudio(){
 }
 /* 첫 터치/클릭에서 오디오를 깨워 두면, 카운터 태블릿에 켜 둔 채로도 제시간에 소리가 납니다. */
 function unlockAudio(){
+  alarmRt.touched = true;      // 이제부터 진동도 부를 수 있습니다(브라우저 진동 허용 조건)
   const ctx = ensureAudio();
   try{ if(ctx && ctx.state === "suspended" && ctx.resume) ctx.resume().catch(()=>{}); }catch(e){}
   return ctx;
 }
-function playAlarmSound(){
+/* 알람 소리 3종 — 수선실 미싱·일상 소음에 묻히지 않도록 2.4~2.9초 길게 울립니다. */
+const ALARM_SOUNDS = [
+  { id:"electronic", emoji:"🚨", name:"긴급 전자 경고음", note:"삐비빅 삐비빅 3번 · 가장 또렷하게 들려요" },
+  { id:"chime",      emoji:"🔔", name:"매장 차임벨",     note:"딩동댕동 2번 · 도-미-솔-도 화음" },
+  { id:"beep",       emoji:"⏰", name:"탁상 시계 비프",  note:"삐-삐-삐-삐 2번 · 단단하고 일정해요" }
+];
+const ALARM_SOUND_DEFAULT = "electronic";
+const ALARM_VIBRATE = [200, 100, 200, 100, 400];
+function alarmSoundId(){
+  const raw = state && state.settings ? state.settings.urgentAlarmSound : undefined;
+  const v = String(raw == null ? "" : raw).trim();
+  return ALARM_SOUNDS.some(s=>s.id === v) ? v : ALARM_SOUND_DEFAULT;
+}
+function alarmSoundMeta(id){
+  return ALARM_SOUNDS.find(s=>s.id === id) || ALARM_SOUNDS[0];
+}
+function alarmSoundName(id){
+  const m = alarmSoundMeta(id);
+  return m.emoji + " " + m.name;
+}
+function alarmSoundOptionsHTML(){
+  const cur = alarmSoundId();
+  return ALARM_SOUNDS.map(s=>`<label class="sound-opt${s.id === cur ? " on" : ""}" data-sound="${esc(s.id)}">
+      <input type="radio" name="urgentAlarmSound" value="${esc(s.id)}"${s.id === cur ? " checked" : ""}>
+      <span class="so-emoji" aria-hidden="true">${s.emoji}</span>
+      <span class="so-text"><b>${esc(s.name)}</b><i>${esc(s.note)}</i></span>
+      ${s.id === ALARM_SOUND_DEFAULT ? `<span class="so-badge">추천</span>` : ""}
+    </label>`).join("");
+}
+/* 소리 고르기 — 저장하고, 원하면 바로 그 소리로 미리 들려줍니다. */
+function setAlarmSound(id, preview){
+  const v = ALARM_SOUNDS.some(s=>s.id === id) ? id : ALARM_SOUND_DEFAULT;
+  state.settings.urgentAlarmSound = v;
+  $$("#soundPick .sound-opt").forEach(
+    el=>el.classList.toggle("on", el.dataset.sound === v));
+  $$('#soundPick input[name="urgentAlarmSound"]').forEach(inp=>{ inp.checked = (inp.value === v); });
+  clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(()=>{ persist(); }, 250);
+  let ok = null;
+  if(preview){
+    unlockAudio();
+    ok = playAlarmSound(v);
+    if(ok) toast("🔊 " + alarmSoundName(v) + " 로 바꿨습니다", "ok");
+  }
+  return { sound: v, played: ok };
+}
+/* 모든 소리는 이 버스(마스터 게인 0.68 → 리미터)를 거칩니다.
+   게인을 1.0까지 올리면 태블릿 스피커에서 찢어지므로 0.68로 두고,
+   여러 음이 겹치는 순간 피크만 리미터(문턱 -3dB)로 살짝 눌러 줍니다. */
+function alarmBus(ctx){
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(0.68, ctx.currentTime);
+  let out = bus;
+  try{
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-3, ctx.currentTime);
+    comp.knee.setValueAtTime(6, ctx.currentTime);
+    comp.ratio.setValueAtTime(20, ctx.currentTime);
+    comp.attack.setValueAtTime(0.002, ctx.currentTime);
+    comp.release.setValueAtTime(0.12, ctx.currentTime);
+    bus.connect(comp);
+    out = comp;
+  }catch(e){}
+  out.connect(ctx.destination);
+  return bus;
+}
+/* 한 음(voice) — 타입·주파수·길이·엔벨로프로 삐/딩/비프를 만듭니다. */
+function alarmTone(ctx, bus, o){
+  const at = o.at;
+  const dur = Math.max(0.05, o.dur);
+  const peak = o.peak == null ? 0.3 : o.peak;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = o.type || "sine";
+  osc.frequency.setValueAtTime(o.freq, at);
+  if(o.to && o.to !== o.freq) osc.frequency.exponentialRampToValueAtTime(o.to, at + dur);
+  if(o.detune) osc.detune.setValueAtTime(o.detune, at);
+  const attack = Math.min(o.attack == null ? 0.008 : o.attack, dur * 0.4);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(peak, at + attack);
+  if(o.shape === "decay"){
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  }else{
+    const release = Math.min(o.release == null ? 0.03 : o.release, dur * 0.5);
+    const hold = at + dur - release;
+    if(hold > at + attack) gain.gain.setValueAtTime(peak, hold);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  }
+  osc.connect(gain);
+  gain.connect(bus);
+  osc.start(at);
+  osc.stop(at + dur + 0.02);
+  return at + dur;
+}
+/* 1) 🚨 긴급 전자 경고음 — "삐비빅" 3사이클(약 2.6초).
+   짧은 삐 두 번 뒤에 살짝 올라가는 긴 빅을 붙여 귀에 꽂히게 했습니다. */
+function soundElectronic(ctx, t0){
+  const bus = alarmBus(ctx);
+  const cycle = 0.86;
+  for(let c = 0; c < 3; c++){
+    const base = t0 + c * cycle;
+    [0, 0.17].forEach((off, i)=>{
+      const f = i ? 1500 : 1180;
+      alarmTone(ctx, bus, { type:"sawtooth", freq:f,       detune:i ? -7 : 7, at:base + off, dur:0.10, peak:0.42, attack:0.005, release:0.018 });
+      alarmTone(ctx, bus, { type:"square",   freq:f * 2,   at:base + off, dur:0.09, peak:0.12, attack:0.004, release:0.015 });
+      alarmTone(ctx, bus, { type:"sine",     freq:i ? 300 : 236, at:base + off, dur:0.12, peak:0.22, attack:0.006, release:0.03 });
+    });
+    alarmTone(ctx, bus, { type:"sawtooth", freq:980,  to:1480, at:base + 0.36, dur:0.40, peak:0.46, attack:0.012, release:0.07 });
+    alarmTone(ctx, bus, { type:"triangle", freq:1960, to:2960, at:base + 0.36, dur:0.40, peak:0.12, attack:0.012, release:0.07 });
+    alarmTone(ctx, bus, { type:"sine",     freq:240,  to:300,  at:base + 0.36, dur:0.42, peak:0.26, attack:0.012, release:0.08 });
+  }
+  return t0 + 3 * cycle;
+}
+/* 2) 🔔 매장 차임벨 — 도-미-솔-도 4음을 두 번(약 2.9초). 종·마림바처럼 배음을 얹고 길게 감쇠합니다. */
+function soundChime(ctx, t0){
+  const bus = alarmBus(ctx);
+  const NOTES = [523.25, 659.25, 783.99, 1046.5];
+  const step = 0.26, cycle = 1.12;
+  for(let c = 0; c < 2; c++){
+    const base = t0 + c * cycle;
+    NOTES.forEach((f, i)=>{
+      const at = base + i * step;
+      const ring = (c === 1 && i === NOTES.length - 1) ? 1.20 : 0.95;
+      alarmTone(ctx, bus, { type:"sine",     freq:f,        at, dur:ring,        peak:0.48, attack:0.008, shape:"decay" });
+      alarmTone(ctx, bus, { type:"sine",     freq:f * 2,    at, dur:ring * 0.62, peak:0.14, attack:0.008, shape:"decay" });
+      alarmTone(ctx, bus, { type:"sine",     freq:f * 3.01, at, dur:ring * 0.40, peak:0.07, attack:0.008, shape:"decay" });
+      alarmTone(ctx, bus, { type:"triangle", freq:f * 4,    at, dur:0.05,        peak:0.04, attack:0.004, release:0.02 });
+    });
+  }
+  return t0 + cycle + 3 * step + 1.20;
+}
+/* 3) ⏰ 탁상 시계 비프 — 4연타 × 2사이클(약 2.4초). 디지털 시계처럼 단단하고 일정합니다. */
+function soundBeep(ctx, t0){
+  const bus = alarmBus(ctx);
+  const on = 0.18, step = 0.32, cycle = step * 4;
+  for(let c = 0; c < 2; c++){
+    for(let i = 0; i < 4; i++){
+      const at = t0 + c * cycle + i * step;
+      alarmTone(ctx, bus, { type:"square",   freq:1760, at, dur:on,         peak:0.40, attack:0.004, release:0.02 });
+      alarmTone(ctx, bus, { type:"triangle", freq:3520, at, dur:on * 0.80,  peak:0.08, attack:0.004, release:0.02 });
+      alarmTone(ctx, bus, { type:"sine",     freq:880,  at, dur:on,         peak:0.22, attack:0.005, release:0.03 });
+    }
+  }
+  return t0 + cycle + 3 * step + on;
+}
+/* 소리 종류를 넘기지 않으면 설정에 저장된 소리로 울립니다(기본: 긴급 전자 경고음). */
+/* 진동 — 태블릿·폰에서 소리와 함께 울립니다.
+   화면을 한 번도 누르지 않은 상태(새로 연 직후)에는 브라우저가 진동을
+   막으면서 콘솔에 경고를 남기므로, 사용자가 이미 한 번 누른 뒤에만 부릅니다. */
+function alarmVibrate(){
+  let ok = false;
+  try{
+    if(!navigator.vibrate) return false;
+    if(!alarmRt.touched) return false;
+    ok = navigator.vibrate(ALARM_VIBRATE) !== false;
+  }catch(e){ ok = false; }
+  alarmRt.lastVibrate = ok;
+  return ok;
+}
+function playAlarmSound(type){
   alarmRt.soundCount += 1;
+  const id = ALARM_SOUNDS.some(s=>s.id === type) ? type : alarmSoundId();
+  alarmRt.lastSoundId = id;
+  alarmVibrate();
   const ctx = ensureAudio();
   alarmRt.lastAudio = ctx ? ctx.state : "none";
   if(!ctx) return false;
   try{
     if(ctx.state === "suspended" && ctx.resume) ctx.resume().catch(()=>{});
-    const t0 = ctx.currentTime + 0.03;
-    [0, 0.36, 0.72].forEach((off, i)=>{
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(i === 1 ? 1174.7 : 880, t0 + off);
-      gain.gain.setValueAtTime(0.0001, t0 + off);
-      gain.gain.exponentialRampToValueAtTime(0.30, t0 + off + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.30);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(t0 + off); osc.stop(t0 + off + 0.33);
-    });
+    const t0 = ctx.currentTime + 0.04;
+    const end = id === "chime" ? soundChime(ctx, t0)
+              : id === "beep"  ? soundBeep(ctx, t0)
+              : soundElectronic(ctx, t0);
+    alarmRt.lastSoundMs = Math.round((end - t0) * 1000);
     return true;
   }catch(e){ return false; }
 }
@@ -4814,7 +5000,7 @@ function checkUrgentAlarms(now){
   const fresh = keys.filter(k=>alarmRt.keys.indexOf(k) === -1);
   const nowMs = base.getTime();
   const shouldSound = keys.length > 0 && (fresh.length > 0 || nowMs - alarmRt.lastSoundAt > 60000);
-  if(shouldSound){ playAlarmSound(); alarmRt.lastSoundAt = nowMs; }
+  if(shouldSound){ playAlarmSound(alarmSoundId()); alarmRt.lastSoundAt = nowMs; }
   if(fresh.length){
     fresh.forEach(k=>{ const a = list.find(x=>x.key === k); if(a) notifyUrgent(a); });
   }
@@ -4828,13 +5014,14 @@ function startUrgentWatch(){
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") checkUrgentAlarms(); });
   window.addEventListener("focus", ()=>checkUrgentAlarms());
   ["pointerdown","touchstart","keydown","click"].forEach(ev=>{
-    document.addEventListener(ev, ()=>{ unlockAudio(); }, { once:true, passive:true, capture:true });
+    document.addEventListener(ev, ()=>{ alarmRt.touched = true; unlockAudio(); }, { once:true, passive:true, capture:true });
   });
 }
 window.lovelyfitAlarm = {
   check: checkUrgentAlarms, list: urgentAlarms, ack: ackUrgent, hours: urgentAlertHours,
   key: urgentKey, sound: playAlarmSound, unlock: unlockAudio, state: notifyStateHTML,
-  rt: alarmRt, dropAcks: dropUrgentAcks
+  rt: alarmRt, dropAcks: dropUrgentAcks,
+  soundId: alarmSoundId, sounds: ALARM_SOUNDS, setSound: setAlarmSound
 };
 
 /* ================= 시작 ================= */
