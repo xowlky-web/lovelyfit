@@ -928,7 +928,8 @@ details.sync-guide .inner{padding:11px 13px}
 /* =====================================================================
    러블리핏 수선실 — 수선 접수·작업·매출 관리 (단일 HTML 파일)
    · Firebase를 연결하지 않으면 예전처럼 이 브라우저(localStorage)에만 저장됩니다.
-   · Firebase를 연결하면 두 폰(아내분 아이폰 · 내 폰)이 같은 데이터를 실시간으로 함께 씁니다.
+   · Firebase를 연결하면 같은 매장의 여러 기기가 같은 데이터를 실시간으로 함께 씁니다.
+   · 주소에 ?shop={매장키}를 붙이면 매장별 데이터가 완전히 분리됩니다.
    ===================================================================== */
 
 /* =====================================================================
@@ -958,12 +959,47 @@ const FIREBASE_CONFIG = {
   measurementId: "G-4FVQC2S3FY"
 };
 
-/* 두 폰이 같은 매장 데이터를 보려면 이 키를 같게 쓰면 됩니다. */
+/* 두 기기가 같은 매장 데이터를 보려면 이 키를 같게 쓰면 됩니다. */
 const FIREBASE_SHOP_KEY = "lovelyfit-main";
 /* ▲▲▲  FIREBASE 설정 끝  ─────────────────────────────────────────── */
 
+/* =====================================================================
+   매장 분리 (?shop={매장키})
+   ─────────────────────────────────────────────────────────────────────
+   · 주소에 ?shop=busan-01 (또는 #shop=busan-01)을 붙이면 그 매장 전용
+     데이터(localStorage·Firebase shops/busan-01)로 완전히 분리됩니다.
+   · ?shop 이 없거나 lovelyfit-main 이면 예전 그대로(러블리핏 본 매장)
+     키·전화번호·상호명을 씁니다.
+   ===================================================================== */
+function sanitizeShopKey(k){ return (String(k==null?"":k).trim().replace(/[.#$/\[\]]/g,"-") || "main"); }
+const sanitizeKey = k => sanitizeShopKey(k);
+function readShopParam(){
+  let raw = "";
+  try{
+    const q = new URLSearchParams(location.search || "").get("shop");
+    if(q != null && String(q).trim() !== "") raw = q;
+    else {
+      const m = /(?:^|[#&])shop=([^&]*)/.exec(location.hash || "");
+      if(m){ try{ raw = decodeURIComponent(m[1] || ""); }catch(e){ raw = m[1] || ""; } }
+    }
+  }catch(e){}
+  raw = String(raw == null ? "" : raw).trim();
+  if(!raw) return "";
+  const k = sanitizeShopKey(raw);
+  return k === FIREBASE_SHOP_KEY ? "" : k;   // lovelyfit-main 은 본 매장으로 취급
+}
+const URL_SHOP_KEY = readShopParam();        // "" = 본 매장(?shop 없음 또는 lovelyfit-main)
+const IS_MAIN_SHOP = !URL_SHOP_KEY;
+/* 이 매장의 Firebase 데이터 키 — ?shop 으로 들어온 매장은 그 키로 고정됩니다. */
+const SHOP_KEY = IS_MAIN_SHOP ? FIREBASE_SHOP_KEY : URL_SHOP_KEY;
+
 /* ---------------- 상수 ---------------- */
-const STORE_KEY = "lovelyfit.data.v1";
+/* 매장이 다르면 이 브라우저의 저장칸도 매장별로 따로 씁니다. */
+const STORE_KEY = IS_MAIN_SHOP ? "lovelyfit.data.v1" : "lovelyfit.data.v1." + URL_SHOP_KEY;
+const SYNC_KEY  = IS_MAIN_SHOP ? "lovelyfit.sync.v1" : "lovelyfit.sync.v1." + URL_SHOP_KEY;
+const PIN_KEY   = IS_MAIN_SHOP ? "lovelyfit.pin.v1"  : "lovelyfit.pin.v1."  + URL_SHOP_KEY;
+const URGENT_ACK_KEY = IS_MAIN_SHOP ? "lovelyfit.urgent.ack.v1" : "lovelyfit.urgent.ack.v1." + URL_SHOP_KEY;
+const VIEW_KEY  = IS_MAIN_SHOP ? "lovelyfit.view"    : "lovelyfit.view."    + URL_SHOP_KEY;
 /* 예전 6개 품목 — 매출 '품목별' 집계와 예전 접수 데이터 호환용으로 남겨 둡니다. */
 const ITEMS = ["바지 기장","자켓/코트","원피스/스커트","교복/체육복","지퍼/단추","리폼/기타"];
 
@@ -1130,6 +1166,62 @@ const MENU = [
     ]}
   ]}
 ];
+/* =====================================================================
+   매장 맞춤 메뉴판
+   ─────────────────────────────────────────────────────────────────────
+   기본값은 위 MENU(러블리핏 메뉴판 9개 대분류·92개 품목)입니다.
+   설정 → 📋 매장 맞춤 메뉴판에서 바꾸면 state.settings.customMenu 에
+   저장되고(같은 매장 키를 쓰는 기기와 실시간 동기화) 접수 품목 선택에
+   바로 쓰입니다. customMenu 가 없거나 형식이 맞지 않으면 기본 MENU.
+   ===================================================================== */
+function normalizeMenuCategory(c){
+  if(!c || typeof c !== "object" || Array.isArray(c)) return null;
+  const key = String(c.key == null ? "" : c.key).trim();
+  if(!key || !Array.isArray(c.groups)) return null;
+  const groups = [];
+  c.groups.forEach(g=>{
+    if(!g || typeof g !== "object" || !Array.isArray(g.items)) return;
+    const name = String(g.name == null ? "" : g.name).trim() || "기본";
+    const items = [];
+    g.items.forEach(it=>{
+      if(!it || typeof it !== "object") return;
+      const label = String(it.label == null ? "" : it.label).trim();
+      if(!label) return;
+      items.push({ label, price: String(it.price == null ? "" : it.price).trim() });
+    });
+    if(items.length) groups.push({ name, items });
+  });
+  if(!groups.length) return null;
+  const out = { key, groups };
+  if(c.hidden === true) out.hidden = true;
+  return out;
+}
+function normalizeCustomMenu(v){
+  if(!Array.isArray(v) || !v.length) return null;
+  const out = [], used = {};
+  v.forEach(c=>{
+    const n = normalizeMenuCategory(c);
+    if(!n) return;
+    let k = n.key, i = 2;
+    while(used[k]){ k = n.key + " " + (i++); }
+    n.key = k; used[k] = true;
+    out.push(n);
+  });
+  return out.length ? out : null;
+}
+/* 맞춤 메뉴판 원본(숨긴 대분류 포함) — 없으면 기본 MENU */
+function menuSource(){
+  const cm = (typeof state !== "undefined" && state && state.settings) ? state.settings.customMenu : null;
+  return normalizeCustomMenu(cm) || MENU;
+}
+/* 지금 접수 화면에 보이는 메뉴판 (숨긴 대분류는 뺌) */
+function activeMenu(){
+  const src = menuSource();
+  if(src === MENU) return MENU;
+  return src.filter(c=>!c.hidden);
+}
+function hasCustomMenu(){ return !!normalizeCustomMenu((typeof state !== "undefined" && state && state.settings) ? state.settings.customMenu : null); }
+
 const STATUSES = [
   { id:"received", label:"접수",      cls:"received" },
   { id:"working",  label:"작업중",    cls:"working"  },
@@ -1139,18 +1231,27 @@ const STATUSES = [
 const ST_LABEL = Object.fromEntries(STATUSES.map(s=>[s.id,s.label]));
 const PAY_STATUS = { prepaid:"선불완료", pickup:"픽업시결제" };
 const PAY_METHODS = { card:"카드", cash:"현금", transfer:"계좌이체" };
-/* 새로 개통한 러블리핏 매장 전용 번호 — 설정이 비어 있어도 화면·인쇄물은 이 번호로 표시됩니다. */
+/* 새로 개통한 러블리핏 매장 전용 번호 — 설정이 비어 있어도 화면·인쇄물은 이 번호로 표시됩니다.
+   단, ?shop= 으로 들어온 다른 매장에는 이 번호를 절대 폴백하지 않습니다. */
 const DEFAULT_SHOP_PHONE = "010-4639-9084";
+const DEFAULT_SHOP_NAME = IS_MAIN_SHOP ? "러블리핏 수선실" : "우리 수선실";
 const DEFAULT_SETTINGS = {
-  shopName: "러블리핏 수선실",
-  shopPhone: DEFAULT_SHOP_PHONE,
+  shopName: DEFAULT_SHOP_NAME,
+  shopPhone: IS_MAIN_SHOP ? DEFAULT_SHOP_PHONE : "",
   receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
   smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)",
   urgentAlertHours: 3,
   urgentAlarmSound: "electronic"
 };
-/* 가게 연락처: 저장된 값이 비어 있으면(예전에 비워 둔 설정·클라우드 값) 기본 매장 번호를 씁니다. */
-const shopPhoneOf = s => { const v = String((s && s.shopPhone) || "").trim(); return v || DEFAULT_SHOP_PHONE; };
+/* 상호명: 저장된 값이 비어 있으면 매장 기본 상호명(본 매장 러블리핏 수선실 / 다른 매장 우리 수선실) */
+const shopNameOf = s => String((s && s.shopName) || "").trim() || DEFAULT_SHOP_NAME;
+/* 가게 연락처: 본 매장은 비어 있으면(예전에 비워 둔 설정·클라우드 값) 기본 매장 번호를,
+   다른 매장은 폴백하지 않고 빈 값을 돌려줍니다(러블리핏 번호가 찍히면 안 됨). */
+const shopPhoneOf = s => {
+  const v = String((s && s.shopPhone) || "").trim();
+  if(v) return v;
+  return IS_MAIN_SHOP ? DEFAULT_SHOP_PHONE : "";
+};
 
 /* =====================================================================
    샘플 데이터 구분
@@ -1188,8 +1289,6 @@ function isSampleJob(j){
    접수는 id 단위로 올리고 지우므로, 두 사람이 서로 다른 접수를 동시에
    고쳐도 상대 것을 덮어쓰지 않습니다.
    ===================================================================== */
-const SYNC_KEY  = "lovelyfit.sync.v1";   // 이 기기에 저장되는 연결 설정
-const PIN_KEY   = "lovelyfit.pin.v1";    // 이 기기에 저장되는 매장 PIN
 const SDK_URLS = [
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
@@ -1198,7 +1297,7 @@ const SYNC_LABEL = { off:"미연결", connecting:"연결 중…", online:"실시
 
 const sync = {
   config: null,
-  shopKey: FIREBASE_SHOP_KEY,
+  shopKey: SHOP_KEY,
   app: null,
   db: null,
   status: "off",          // off | connecting | online | offline | error
@@ -1222,7 +1321,6 @@ let lockEntry = "";
 let unlocked = false;      // 이번에 연 화면에서 PIN을 풀었는지 (새로고침하면 다시 묻습니다)
 
 /* ---------------- 동기화 유틸 ---------------- */
-const sanitizeKey = k => (String(k==null?"":k).trim().replace(/[.#$/\[\]]/g,"-") || "main");
 function basePath(){ return "shops/" + sanitizeKey(sync.shopKey); }
 
 function canonical(v){
@@ -1252,6 +1350,8 @@ function loadSyncPrefs(){
       if(p && p.shopKey) sync.shopKey = sanitizeKey(p.shopKey);
     }
   }catch(e){ console.warn("동기화 설정을 읽지 못했습니다", e); }
+  /* ?shop= 으로 들어온 매장은 데이터 키를 주소의 키로 고정합니다. */
+  if(!IS_MAIN_SHOP) sync.shopKey = URL_SHOP_KEY;
   if(!sync.config && FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL){
     sync.config = Object.assign({}, FIREBASE_CONFIG);
   }
@@ -1298,7 +1398,7 @@ function syncStateHTML(){
   const cfg = sync.config;
   const lines = [];
   if(!cfg || !cfg.databaseURL){
-    lines.push("이 기기에만 저장하는 <b>로컬 모드</b>로 동작 중입니다. 아래 설정을 넣고 <b>저장 후 연결</b>을 누르면 두 폰이 같은 데이터를 함께 봅니다.");
+    lines.push("이 기기에만 저장하는 <b>로컬 모드</b>로 동작 중입니다. 아래 설정을 넣고 <b>저장 후 연결</b>을 누르면 같은 매장의 여러 기기가 데이터를 함께 봅니다.");
     return lines.map(l=>"<div>"+l+"</div>").join("");
   }
   lines.push("프로젝트 <b>" + esc(cfg.projectId || cfg.databaseURL) + "</b> · 매장 데이터 키 <b>" + esc(sync.shopKey) + "</b>");
@@ -1596,7 +1696,7 @@ function showLockScreen(){
   wrap.innerHTML = `
     <div class="lk-mark" aria-hidden="true">🧵</div>
     <div>
-      <h2>${esc(state.settings.shopName || "러블리핏 수선실")}</h2>
+      <h2>${esc(shopNameOf(state.settings))}</h2>
       <p>매장 PIN 4자리를 입력해 주세요</p>
     </div>
     <div class="lock-dots" id="lockDots">${[0,1,2,3].map(()=>"<i></i>").join("")}</div>
@@ -1821,8 +1921,8 @@ function toast(msg, kind){
 /* ---------------- 헤더/탭 ---------------- */
 function updateHeader(){
   document.body.setAttribute("data-tab", tab);
-  $("#brandName").textContent = state.settings.shopName || "러블리핏 수선실";
-  document.title = (state.settings.shopName||"러블리핏 수선실") + " · 수선 접수 관리";
+  $("#brandName").textContent = shopNameOf(state.settings);
+  document.title = shopNameOf(state.settings) + " · 수선 접수 관리";
   const now = new Date();
   const dS = parseISO(todayISO());
   $("#todayChip").innerHTML =
@@ -1929,7 +2029,7 @@ function filteredJobs(){
   });
 }
 let jobView = "kanban";
-try{ jobView = localStorage.getItem("lovelyfit.view") || "kanban"; }catch(e){}
+try{ jobView = localStorage.getItem(VIEW_KEY) || "kanban"; }catch(e){}
 
 function jobsViewHTML(){
   return `
@@ -2092,8 +2192,8 @@ function openJobModal(id, prefill){
   bindJobModal(editing);
 }
 /* ================= 메뉴판 품목 선택 + cm 조절 ================= */
-function isMenuCat(v){ return MENU.some(c=>c.key===v); }
-function menuCatOf(key){ return MENU.find(c=>c.key===key) || null; }
+function isMenuCat(v){ return menuSource().some(c=>c.key===v); }
+function menuCatOf(key){ return menuSource().find(c=>c.key===key) || null; }
 function menuGroupOf(cat, group){
   const c = menuCatOf(cat);
   return c ? (c.groups.find(g=>g.name===group) || null) : null;
@@ -2182,7 +2282,7 @@ function menuPickerBodyHTML(){
   const cat = manual ? null : menuCatOf(d.menuCat);
   return `
     <div class="cat-row">
-      ${MENU.map(c=>{
+      ${activeMenu().map(c=>{
         const n = draftPicks().filter(p=>p.cat===c.key).length;
         return `<button type="button" class="cat-chip${!manual && d.menuCat===c.key ? " on" : ""}" data-act="menu-cat" data-cat="${esc(c.key)}">${esc(c.key)}${n ? `<b class="cnt">${n}</b>` : ""}</button>`;
       }).join("")}
@@ -2839,7 +2939,7 @@ function receiptHTML(j){
   return `<div class="paper">
     <div class="rc-shop">
       <span class="mk">🧵</span>
-      <span class="nm">${esc(s.shopName || "러블리핏 수선실")}</span>
+      <span class="nm">${esc(shopNameOf(s))}</span>
       ${phone ? `<span class="tel">${esc(phone)}</span>` : ""}
     </div>
     <div class="rc-title">수 선 접 수 증</div>
@@ -2865,7 +2965,7 @@ function receiptHTML(j){
 function tagHTML(j){
   const s = state.settings;
   return `<div class="paper tag-paper">
-    <div class="tag-top"><b>${esc(s.shopName || "러블리핏 수선실")}</b><span>${esc(j.no)}</span></div>
+    <div class="tag-top"><b>${esc(shopNameOf(s))}</b><span>${esc(j.no)}</span></div>
     ${j.urgent ? `<div class="tag-urgent">🚨 긴급</div>` : ""}
     <div class="tag-name">${esc(j.customer.name)} <small>${esc(digits(j.customer.phone).replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"))}</small></div>
     <div class="tag-row">${esc(j.item)} · 완료 ${fmtDueMD(j)}</div>
@@ -2907,7 +3007,7 @@ function doPrint(html){
 }
 function printDocHTML(title, headers, rows, foot){
   return `<div class="print-doc">
-    <div class="pd-head"><b>${esc(state.settings.shopName || "러블리핏 수선실")}</b><span>${esc(title)} · ${fmtFull(todayISO())}</span></div>
+    <div class="pd-head"><b>${esc(shopNameOf(state.settings))}</b><span>${esc(title)} · ${fmtFull(todayISO())}</span></div>
     <table class="pd-table">
       <thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
       <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
@@ -3163,7 +3263,7 @@ function nbLabelCanvas(job, prefs){
   x.fillText(noShown, W-pad, headBase);
   x.textAlign = "left";
   x.font = font(f.shop, 800);
-  x.fillText(nbClip(x, s.shopName || "러블리핏 수선실", inner - noW - Math.round(10*k)), pad, headBase);
+  x.fillText(nbClip(x, shopNameOf(s), inner - noW - Math.round(10*k)), pad, headBase);
   x.fillRect(pad, M.rule1, inner, M.ruleH);
 
   /* 고객명 + 연락처 */
@@ -3974,7 +4074,7 @@ function salesViewHTML(){
     key:m, label:PAY_METHODS[m],
     value: paid.filter(j=>(j.payMethod||"card")===m).reduce((a,j)=>a+Number(j.price||0),0)
   }));
-  const statItemKeys = MENU.map(c=>c.key).concat(ITEMS);
+  const statItemKeys = activeMenu().map(c=>c.key).concat(ITEMS);
   const statKeyOf = v => String(v||"").replace(/ 외$/, "");
   const byItem = statItemKeys.map(it=>({
     key:it, label:it,
@@ -4272,7 +4372,7 @@ function openCustomerModal(key){
 /* ================= 설정 탭 ================= */
 function syncCardHTML(){
   const cfg = (syncDraft && syncDraft.config) || sync.config || {};
-  const keyVal = (syncDraft && syncDraft.shopKey) || sync.shopKey;
+  const keyVal = !IS_MAIN_SHOP ? URL_SHOP_KEY : ((syncDraft && syncDraft.shopKey) || sync.shopKey);
   const cfgText = (cfg && cfg.databaseURL) ? JSON.stringify(cfg, null, 2) : (cfg && Object.keys(cfg).length ? JSON.stringify(cfg, null, 2) : "");
   const field = (id, label, val, ph, extra) => `
     <div class="field">
@@ -4282,7 +4382,7 @@ function syncCardHTML(){
   return `
     <div class="card">
       <h3>☁️ 실시간 동기화 <span class="sync-badge ${syncStatusCls()}">${syncStatusLabel()}</span></h3>
-      <p class="desc">아내분 아이폰과 이 폰에서 같은 접수·매출을 실시간으로 함께 봅니다. Firebase Realtime Database 무료 요금제로 동작합니다. 연결하지 않아도 앱은 지금처럼 이 기기에만 저장됩니다.</p>
+      <p class="desc">매장 태블릿과 사장님 폰에서 같은 접수·매출을 실시간으로 함께 봅니다. Firebase Realtime Database 무료 요금제로 동작합니다. 연결하지 않아도 앱은 지금처럼 이 기기에만 저장됩니다.</p>
       <div class="sync-state" id="syncState">${syncStateHTML()}</div>
 
       <div class="seg" role="group" aria-label="입력 방식" style="display:flex;width:100%;margin:13px 0 11px">
@@ -4309,8 +4409,12 @@ function syncCardHTML(){
 
       <div class="field">
         <label for="syncKeyInput">매장 데이터 키</label>
-        <input class="input mono" id="syncKeyInput" value="${esc(keyVal)}" placeholder="lovelyfit-main" spellcheck="false" autocomplete="off">
-        <div class="hint">두 폰이 <b>같은 키</b>를 써야 같은 데이터를 봅니다. 다른 가게와 섞이지 않도록 한 번 정해 두세요.</div>
+        <input class="input mono" id="syncKeyInput" value="${esc(keyVal)}" placeholder="lovelyfit-main" spellcheck="false" autocomplete="off"${IS_MAIN_SHOP ? "" : " readonly"}>
+        <div class="hint">${IS_MAIN_SHOP
+          ? "여러 기기가 <b>같은 키</b>를 써야 같은 데이터를 봅니다. 다른 가게와 섞이지 않도록 한 번 정해 두세요."
+          : "이 주소의 전용 매장 키(<b>" + esc(URL_SHOP_KEY) + "</b>)로 고정되어 있습니다."}</div>
+        <button type="button" class="btn block" data-act="copy-shop-link" style="margin-top:9px">🔗 이 매장 전용 접속 링크 복사</button>
+        <div class="hint">위 매장 데이터 키로 접속하는 전용 링크를 클립보드에 복사합니다. 매장 태블릿·사장님 폰의 홈 화면에 추가할 때 쓰세요.</div>
       </div>
 
       <div class="dz-btns">
@@ -4336,7 +4440,7 @@ function syncCardHTML(){
             <li>프로젝트 설정(⚙) → 내 앱 → <b>웹 앱 추가</b> → 나오는 <code>firebaseConfig</code> 복사</li>
             <li>위 칸에 붙여넣고 <b>저장 후 연결</b> → 초록색 <b>실시간 연결됨</b> 확인</li>
             <li>이 폰에서 <b>이 폰 데이터를 클라우드로 올리기</b>를 한 번 누르기</li>
-            <li>아내분 폰에서도 같은 주소를 열고 <b>같은 firebaseConfig·매장 데이터 키</b>를 넣으면 접수가 자동으로 내려옵니다</li>
+            <li>매장 태블릿이나 사장님 폰에서도 같은 주소를 열고 <b>같은 firebaseConfig·매장 데이터 키</b>를 넣으면 접수가 자동으로 내려옵니다</li>
           </ol>
           <div style="margin-top:9px">⚠️ 무료 <b>테스트 모드</b> 규칙은 <b>30일 뒤 만료</b>됩니다. 그때는 Firebase 콘솔 → Realtime Database → 규칙에서 다시 열어 주세요. 주소를 아는 사람은 볼 수 있으니 아래 <b>매장 PIN</b>을 함께 켜 두세요.</div>
         </div>
@@ -4348,7 +4452,7 @@ function pinCardHTML(){
   return `
     <div class="card">
       <h3>🔒 매장 잠금 (PIN)</h3>
-      <p class="desc">주소를 아는 사람이 함부로 열지 못하도록 4자리 PIN을 겁니다. PIN은 이 브라우저(폰)에만 저장되니 두 폰에서 각각 켜 주세요.</p>
+      <p class="desc">주소를 아는 사람이 함부로 열지 못하도록 4자리 PIN을 겁니다. PIN은 이 브라우저(기기)에만 저장되니 매장 기기마다 각각 켜 주세요.</p>
       <div class="sync-state" id="pinState" style="margin:0 0 13px">${on
         ? "지금 <b>PIN 잠금이 켜져</b> 있습니다. 앱을 새로 열면 PIN을 물어봅니다. (이번에 연 화면은 이미 잠금 해제 상태)"
         : "PIN 잠금이 <b>꺼져</b> 있습니다. 아래에 4자리를 정하고 <b>PIN 켜기</b>를 누르면 다음부터 잠깁니다."}</div>
@@ -4369,6 +4473,173 @@ function pinCardHTML(){
       </div>
     </div>`;
 }
+/* ================= 📋 매장 맞춤 메뉴판 ================= */
+let menuEdit = null;
+function menuStats(menu){
+  const all = Array.isArray(menu) ? menu : [];
+  const cats = all.filter(c=>!c.hidden);
+  let items = 0;
+  cats.forEach(c=>{ (c.groups||[]).forEach(g=>{ items += (g.items||[]).length; }); });
+  return { cats: cats.length, items: items, allCats: all.length };
+}
+function customMenuCardHTML(){
+  const cm = normalizeCustomMenu(state.settings.customMenu);
+  const usingCustom = !!cm;
+  const st = menuStats(usingCustom ? cm : MENU);
+  const hiddenCats = st.allCats - st.cats;
+  return `
+    <div class="card" id="customMenuCard">
+      <h3>📋 매장 맞춤 메뉴판</h3>
+      <p class="desc">접수할 때 고르는 수선 품목(대분류·세부 품목·참고가)을 이 매장에 맞게 바꿉니다. 바꾼 메뉴판은 같은 매장 키를 쓰는 기기와 실시간으로 함께 바뀝니다.</p>
+      <div class="sync-state" id="menuState">${usingCustom
+        ? "지금 <b>맞춤 메뉴판</b>을 쓰고 있습니다."
+        : "지금은 <b>기본 메뉴판</b>을 쓰고 있습니다."}
+        · 대분류 <b>${st.cats}개</b> · 품목 <b>${st.items}개</b>${hiddenCats > 0 ? ` (숨긴 대분류 ${hiddenCats}개)` : ""}</div>
+      <div class="dz-btns">
+        <button class="btn${usingCustom ? "" : " primary"}" data-act="menu-edit">✏️ 메뉴판 편집</button>
+        ${usingCustom ? `<button class="btn danger" data-act="menu-edit-reset">↩️ 기본 메뉴판으로 초기화</button>` : ""}
+      </div>
+      <div class="hint">대분류 추가·숨김, 품목 추가·삭제, 참고가 수정, JSON 편집을 할 수 있습니다. 참고가는 안내용이며 금액은 접수할 때 직접 입력합니다.</div>
+    </div>`;
+}
+function editorInitMenu(){
+  const cm = normalizeCustomMenu(state.settings.customMenu);
+  return JSON.parse(JSON.stringify(cm || MENU));
+}
+function openMenuEditor(){
+  menuEdit = { draft: editorInitMenu(), tab: "simple", jsonText: "" };
+  renderMenuEditor();
+}
+function closeMenuEditor(){
+  const ov = $("#menuEditorOverlay");
+  if(ov) ov.remove();
+  if(!$("#modalRoot").children.length) document.body.style.overflow = "";
+  menuEdit = null;
+}
+function renderMenuEditor(){
+  if(!menuEdit) return;
+  let ov = $("#menuEditorOverlay");
+  if(ov) ov.remove();
+  const wrap = document.createElement("div");
+  wrap.className = "overlay"; wrap.id = "menuEditorOverlay";
+  wrap.innerHTML = `<div class="sheet wide" role="dialog" aria-modal="true">${menuEditorHTML()}</div>`;
+  wrap.addEventListener("click", e=>{ if(e.target === wrap) closeMenuEditor(); });
+  $("#modalRoot").appendChild(wrap);
+  document.body.style.overflow = "hidden";
+}
+function menuEditorHTML(){
+  const d = menuEdit.draft;
+  const json = menuEdit.tab === "json";
+  return `<div class="sheet-head">
+      <div>
+        <h2>📋 매장 맞춤 메뉴판 편집</h2>
+        <p class="sub">저장하면 접수 품목 선택에 바로 쓰이고, 같은 매장 키를 쓰는 기기와 실시간으로 함께 바뀝니다.</p>
+      </div>
+      <button class="icon-btn" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="seg" role="group" aria-label="편집 방식" style="display:flex;width:100%;margin:0 0 13px">
+        <button class="${json ? "" : "on"}" data-act="menu-edit-tab" data-tab="simple" style="flex:1">간편 편집</button>
+        <button class="${json ? "on" : ""}" data-act="menu-edit-tab" data-tab="json" style="flex:1">JSON 편집</button>
+      </div>
+      ${json ? menuEditorJsonHTML() : menuEditorSimpleHTML(d)}
+    </div>
+    <div class="sheet-foot">
+      <button class="btn danger" data-act="menu-edit-reset">기본 메뉴판으로 초기화</button>
+      <button class="btn" data-close>취소</button>
+      <button class="btn primary" data-act="menu-edit-save">메뉴판 저장</button>
+    </div>`;
+}
+function menuEditorSimpleHTML(d){
+  const rows = (d||[]).map((c, ci)=>{
+    const hidden = c.hidden === true;
+    return `<div class="me-cat" data-ci="${ci}" style="border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:11px;background:${hidden ? "#f4efe6" : "var(--paper)"}">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:800;color:#a2937a">대분류 ${ci+1}</span>
+        <input class="input" data-mf="cat" data-ci="${ci}" value="${esc(c.key)}" placeholder="대분류 이름" style="flex:1;min-width:120px;font-weight:800" autocomplete="off">
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#6f6657;white-space:nowrap">
+          <input type="checkbox" data-mf="cat-hidden" data-ci="${ci}"${hidden ? "" : " checked"}> 접수 화면에 보이기
+        </label>
+        <button type="button" class="btn sm danger" data-act="menu-edit-del-cat" data-ci="${ci}">대분류 삭제</button>
+      </div>
+      ${hidden ? `<div class="hint" style="margin:6px 0 0">숨김 상태 — 접수 품목 선택에 나오지 않습니다 (기존 접수는 그대로).</div>` : ""}
+      ${(c.groups||[]).map((g, gi)=>`
+        <div class="me-group" style="margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-2)">
+          <div style="display:flex;align-items:center;gap:6px">
+            <input class="input" data-mf="group" data-ci="${ci}" data-gi="${gi}" value="${esc(g.name)}" placeholder="중분류 (예: 기장)" style="flex:1;font-weight:700;font-size:13.5px" autocomplete="off">
+            <span style="font-size:11px;color:#a2937a;white-space:nowrap">${(g.items||[]).length}개</span>
+            <button type="button" class="btn sm danger" data-act="menu-edit-del-group" data-ci="${ci}" data-gi="${gi}" aria-label="${esc(g.name)} 중분류 삭제">✕</button>
+          </div>
+          <div style="margin-top:7px;display:flex;flex-direction:column;gap:6px">
+            ${(g.items||[]).map((it, ii)=>`
+              <div style="display:flex;gap:6px;align-items:center">
+                <input class="input" data-mf="label" data-ci="${ci}" data-gi="${gi}" data-ii="${ii}" value="${esc(it.label)}" placeholder="품목 이름" style="flex:1.4;min-width:0;font-size:13px" autocomplete="off">
+                <input class="input" data-mf="price" data-ci="${ci}" data-gi="${gi}" data-ii="${ii}" value="${esc(it.price)}" placeholder="참고가 (예: 10,000~)" style="flex:1;min-width:0;font-size:13px" autocomplete="off">
+                <button type="button" class="btn sm danger" data-act="menu-edit-del-item" data-ci="${ci}" data-gi="${gi}" data-ii="${ii}" aria-label="${esc(it.label)} 품목 삭제">✕</button>
+              </div>`).join("")}
+            <div><button type="button" class="btn sm" data-act="menu-edit-add-item" data-ci="${ci}" data-gi="${gi}">＋ 품목 추가</button></div>
+          </div>
+        </div>`).join("")}
+      <div style="margin-top:9px"><button type="button" class="btn sm" data-act="menu-edit-add-group" data-ci="${ci}">＋ 중분류 추가</button></div>
+    </div>`;
+  }).join("");
+  return `${rows}
+    <button type="button" class="btn block" data-act="menu-edit-add-cat">＋ 대분류 추가</button>
+    <div class="hint" style="margin-top:8px">품목 이름을 비우면 저장할 때 그 품목은 빠집니다. 참고가는 안내용으로만 보입니다.</div>`;
+}
+function menuEditorJsonHTML(){
+  return `<div class="field">
+      <label for="menuJsonText">메뉴판 JSON</label>
+      <textarea class="input mono" id="menuJsonText" spellcheck="false" style="min-height:320px;font-size:12px">${esc(menuEdit.jsonText || JSON.stringify(menuEdit.draft, null, 2))}</textarea>
+      <div class="hint">형식: <code>[{ "key":"대분류", "groups":[{ "name":"중분류", "items":[{ "label":"품목", "price":"10,000~" }] }] }]</code> · 대분류에 <code>"hidden": true</code> 면 숨김 · 수정한 뒤 <b>메뉴판 저장</b>을 누르세요.</div>
+      <div style="margin-top:8px"><button type="button" class="btn" data-act="menu-edit-json-apply">↪ JSON 적용해 간편 편집으로 보기</button></div>
+    </div>`;
+}
+function collectMenuEditorForm(){
+  const ov = $("#menuEditorOverlay");
+  if(!ov || !menuEdit) return;
+  const ta = $("#menuJsonText", ov);
+  if(ta) menuEdit.jsonText = ta.value;
+  if(menuEdit.tab === "json") return;
+  const d = menuEdit.draft;
+  $$("[data-mf]", ov).forEach(el=>{
+    const ci = Number(el.dataset.ci), gi = Number(el.dataset.gi), ii = Number(el.dataset.ii);
+    const f = el.dataset.mf;
+    const cat = d[ci]; if(!cat) return;
+    if(f === "cat"){ cat.key = el.value; return; }
+    if(f === "cat-hidden"){ if(el.checked) delete cat.hidden; else cat.hidden = true; return; }
+    const g = cat.groups && cat.groups[gi]; if(!g) return;
+    if(f === "group"){ g.name = el.value; return; }
+    const it = g.items && g.items[ii]; if(!it) return;
+    if(f === "label") it.label = el.value;
+    else if(f === "price") it.price = el.value;
+  });
+}
+function saveMenuEditor(){
+  if(!menuEdit) return;
+  collectMenuEditorForm();
+  let draft = menuEdit.draft;
+  if(menuEdit.tab === "json"){
+    try{ draft = JSON.parse(menuEdit.jsonText); }
+    catch(e){ toast("JSON 형식이 맞지 않습니다: " + (e.message || ""), "warn"); return; }
+  }
+  const norm = normalizeCustomMenu(draft);
+  if(!norm){ toast("대분류와 품목이 하나 이상 있어야 저장할 수 있습니다", "warn"); return; }
+  if(!norm.some(c=>!c.hidden)){ toast("접수 화면에 보일 대분류를 하나 이상 켜 두세요", "warn"); return; }
+  state.settings.customMenu = norm;
+  persist();
+  closeMenuEditor();
+  render();
+  toast("매장 맞춤 메뉴판을 저장했습니다", "ok");
+}
+function resetCustomMenu(){
+  if(!confirm("기본 메뉴판(러블리핏 메뉴판 9개 대분류·92개 품목)으로 되돌릴까요?")) return;
+  delete state.settings.customMenu;
+  persist();
+  closeMenuEditor();
+  render();
+  toast("기본 메뉴판으로 되돌렸습니다", "ok");
+}
 function settingsViewHTML(){
   const s = state.settings;
   const preview = fillTemplate(s.smsTemplate, { customer:{name:"김서연"}, item:"바지 기장", price:9000 });
@@ -4383,7 +4654,7 @@ function settingsViewHTML(){
           <p class="desc">접수증과 인쇄물 상단에 표시됩니다 · 입력하면 자동 저장됩니다.</p>
           <div class="field">
             <label for="s-shop">상호명</label>
-            <input class="input" id="s-shop" data-set="shopName" value="${esc(s.shopName)}" placeholder="러블리핏 수선실">
+            <input class="input" id="s-shop" data-set="shopName" value="${esc(s.shopName)}" placeholder="${esc(DEFAULT_SHOP_NAME)}">
           </div>
           <div class="field">
             <label for="s-phone">가게 연락처</label>
@@ -4433,6 +4704,8 @@ function settingsViewHTML(){
           </div>
           <div class="hint">갤럭시 탭에서 이 앱을 켜 두면 제시간에 알람이 울립니다. 화면을 끄거나 다른 앱으로 가 있으면 소리가 늦을 수 있어요. 알람이 울릴 때는 소리와 함께 진동도 옵니다.</div>
         </div>
+
+        ${customMenuCardHTML()}
       </div>
 
       <div>
@@ -4486,7 +4759,7 @@ function bindSettings(){
   $$("[data-set]").forEach(inp=>{
     inp.addEventListener("input", ()=>{
       state.settings[inp.dataset.set] = inp.value;
-      const nm = $("#brandName"); if(nm) nm.textContent = state.settings.shopName || "러블리핏 수선실";
+      const nm = $("#brandName"); if(nm) nm.textContent = shopNameOf(state.settings);
       if(inp.dataset.set==="smsTemplate"){
         const p = $("#smsPreview");
         if(p) p.textContent = fillTemplate(state.settings.smsTemplate, { customer:{name:"김서연"}, item:"바지 기장", price:9000 });
@@ -4531,9 +4804,22 @@ function bindSettings(){
 }
 
 /* ================= 동기화 · PIN 동작 ================= */
+/* 매장 전용 접속 링크 — 지금 열린 주소 기준(깃허브 페이지면 https://xowlky-web.github.io/lovelyfit/?shop=키) */
+function shopLinkFor(key){
+  const k = sanitizeKey(key || SHOP_KEY);
+  let base = "https://xowlky-web.github.io/lovelyfit/";
+  try{
+    if(/^https?:$/.test(location.protocol) && location.origin && location.origin !== "null"){
+      base = location.origin + location.pathname;
+    }
+  }catch(e){}
+  return base + "?shop=" + encodeURIComponent(k);
+}
 function collectSyncFormDraft(){
   const keyEl = $("#syncKeyInput");
-  const shopKey = keyEl && keyEl.value.trim() ? sanitizeKey(keyEl.value.trim()) : (syncDraft && syncDraft.shopKey) || sync.shopKey;
+  const shopKey = IS_MAIN_SHOP
+    ? (keyEl && keyEl.value.trim() ? sanitizeKey(keyEl.value.trim()) : (syncDraft && syncDraft.shopKey) || sync.shopKey)
+    : URL_SHOP_KEY;
   if(syncMode === "json"){
     const el = $("#syncConfigText");
     const txt = el ? el.value.trim() : "";
@@ -4572,7 +4858,10 @@ function syncReadForm(){
   if(!config.databaseURL) return { error:"databaseURL이 없습니다. Firebase 콘솔의 firebaseConfig 전체를 복사해 주세요" };
   if(!/^https?:\/\//.test(config.databaseURL)) return { error:"databaseURL은 https://… 형태여야 합니다" };
   const keyEl = $("#syncKeyInput");
-  const shopKey = sanitizeKey((keyEl && keyEl.value.trim()) ? keyEl.value.trim() : sync.shopKey);
+  /* ?shop= 으로 들어온 매장은 주소의 키로 고정 */
+  const shopKey = IS_MAIN_SHOP
+    ? sanitizeKey((keyEl && keyEl.value.trim()) ? keyEl.value.trim() : sync.shopKey)
+    : URL_SHOP_KEY;
   return { config, shopKey };
 }
 
@@ -4815,7 +5104,7 @@ document.addEventListener("click", async e=>{
   if(pinBtn){ e.preventDefault(); pinPress(pinBtn.dataset.pin); return; }
 
   const closeBtn = e.target.closest("[data-close]");
-  if(closeBtn){ const ov = closeBtn.closest(".overlay"); if(ov) closeOverlay(ov); return; }
+  if(closeBtn){ const ov = closeBtn.closest(".overlay"); if(ov){ if(ov.id === "menuEditorOverlay") menuEdit = null; closeOverlay(ov); } return; }
 
   const tabBtn = e.target.closest("#tabs .tab");
   if(tabBtn){ setTab(tabBtn.dataset.tab); return; }
@@ -4958,7 +5247,7 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "filter": { filter.status = actEl.dataset.filter; render(); break; }
-    case "view": { jobView = actEl.dataset.view; try{ localStorage.setItem("lovelyfit.view", jobView); }catch(e){} render(); break; }
+    case "view": { jobView = actEl.dataset.view; try{ localStorage.setItem(VIEW_KEY, jobView); }catch(e){} render(); break; }
     case "period": { salesPeriod = actEl.dataset.period; render(); break; }
     case "cal-prev": { salesCalYM = shiftMonthKey(salesCalMonth(), -1); salesCalDay = ""; render(); break; }
     case "cal-next": { salesCalYM = shiftMonthKey(salesCalMonth(), 1); salesCalDay = ""; render(); break; }
@@ -4984,7 +5273,7 @@ document.addEventListener("click", async e=>{
     case "backup": exportJSON(); break;
     case "restore": { const f = $("#restoreInput") || $("#restoreInputSales"); if(f) f.click(); break; }
     case "seed": {
-      const seedWarn = sync.canWrite ? "\n\n☁️ 지금 클라우드와 연결돼 있어 두 폰 모두에 이 샘플이 보입니다." : "";
+      const seedWarn = sync.canWrite ? "\n\n☁️ 지금 클라우드와 연결돼 있어 같은 매장 기기에 모두 이 샘플이 보입니다." : "";
       if(confirm("현재 접수 " + state.jobs.length + "건을 지우고 샘플 4건으로 되돌릴까요?" + seedWarn)){
         state.jobs = seedJobs(); save(); toast("샘플 데이터로 되돌렸습니다", "ok");
       }
@@ -5012,10 +5301,94 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "sync-mode": { e.stopPropagation(); collectSyncFormDraft(); syncMode = actEl.dataset.mode; render(); break; }
+    case "copy-shop-link": {
+      e.stopPropagation();
+      const keyEl = $("#syncKeyInput");
+      const key = IS_MAIN_SHOP
+        ? sanitizeKey((keyEl && keyEl.value.trim()) ? keyEl.value.trim() : sync.shopKey)
+        : URL_SHOP_KEY;
+      const link = shopLinkFor(key);
+      const ok = await copyText(link);
+      toast(ok ? "🔗 전용 접속 링크를 복사했습니다: " + link : "복사하지 못했습니다. 링크: " + link, ok ? "ok" : "warn");
+      break;
+    }
     case "sync-test": syncTestConnection(); break;
     case "sync-save": syncSaveAndConnect(); break;
     case "sync-disconnect": syncDisconnect(); break;
     case "sync-migrate": migrateLocalToCloud(); break;
+    case "menu-edit": openMenuEditor(); break;
+    case "menu-edit-reset": resetCustomMenu(); break;
+    case "menu-edit-save": saveMenuEditor(); break;
+    case "menu-edit-tab": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      const t = actEl.dataset.tab === "json" ? "json" : "simple";
+      if(t === "json") menuEdit.jsonText = JSON.stringify(menuEdit.draft, null, 2);
+      menuEdit.tab = t;
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-json-apply": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      let parsed;
+      try{ parsed = JSON.parse(menuEdit.jsonText); }
+      catch(err){ toast("JSON 형식이 맞지 않습니다: " + (err.message || ""), "warn"); break; }
+      const norm = normalizeCustomMenu(parsed);
+      if(!norm){ toast("메뉴판 형식이 아닙니다 (대분류 key·groups, 품목 label 필요)", "warn"); break; }
+      menuEdit.draft = JSON.parse(JSON.stringify(norm));
+      menuEdit.tab = "simple";
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-add-cat": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      menuEdit.draft.push({ key:"새 대분류", groups:[{ name:"기본", items:[{ label:"새 품목", price:"" }] }] });
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-del-cat": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      menuEdit.draft.splice(Number(actEl.dataset.ci) || 0, 1);
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-add-group": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      const c = menuEdit.draft[Number(actEl.dataset.ci) || 0];
+      if(c){ if(!Array.isArray(c.groups)) c.groups = []; c.groups.push({ name:"새 중분류", items:[{ label:"새 품목", price:"" }] }); }
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-del-group": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      const c = menuEdit.draft[Number(actEl.dataset.ci) || 0];
+      if(c && Array.isArray(c.groups)) c.groups.splice(Number(actEl.dataset.gi) || 0, 1);
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-add-item": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      const c = menuEdit.draft[Number(actEl.dataset.ci) || 0];
+      const g = c && c.groups && c.groups[Number(actEl.dataset.gi) || 0];
+      if(g){ if(!Array.isArray(g.items)) g.items = []; g.items.push({ label:"새 품목", price:"" }); }
+      renderMenuEditor();
+      break;
+    }
+    case "menu-edit-del-item": {
+      if(!menuEdit) break;
+      collectMenuEditorForm();
+      const c = menuEdit.draft[Number(actEl.dataset.ci) || 0];
+      const g = c && c.groups && c.groups[Number(actEl.dataset.gi) || 0];
+      if(g && Array.isArray(g.items)) g.items.splice(Number(actEl.dataset.ii) || 0, 1);
+      renderMenuEditor();
+      break;
+    }
     case "pin-save": pinSave(); break;
     case "pin-off": pinOff(); break;
     case "pin-lock": pinLockNow(); break;
@@ -5128,7 +5501,6 @@ function rerenderPicks(){
    같은 (id + 날짜 + 시간) 조합으로는 다시 울리지 않습니다. 날짜·시간을
    고치거나 긴급을 껐다 다시 켜면 새 조합이 되어 다시 울립니다.
    ===================================================================== */
-const URGENT_ACK_KEY = "lovelyfit.urgent.ack.v1";
 const URGENT_DEFAULT_HOURS = 3;
 const URGENT_MIN_HOURS = 0.5;
 const URGENT_MAX_HOURS = 24;
@@ -5514,10 +5886,50 @@ window.lovelyfitAlarm = {
   soundId: alarmSoundId, sounds: ALARM_SOUNDS, setSound: setAlarmSound
 };
 
+/* =====================================================================
+   홈 화면 추가(manifest) — ?shop= 매장 주소가 유지되게 동적 manifest
+   ─────────────────────────────────────────────────────────────────────
+   기본 manifest.json 의 start_url 은 "./" 라서 홈 화면 아이콘으로 열면
+   ?shop= 가 사라집니다. ?shop= 으로 들어온 매장은 start_url·scope 와
+   아이콘 주소를 절대 주소로 넣은 manifest 를(blob) 지금 문서에 연결합니다.
+   ===================================================================== */
+async function applyShopManifest(){
+  if(IS_MAIN_SHOP) return;
+  const abs = u => { try{ return new URL(u, location.href).href; }catch(e){ return u; } };
+  const pathAbs = abs(location.pathname);
+  const startAbs = pathAbs + "?shop=" + encodeURIComponent(URL_SHOP_KEY);
+  const scopeAbs = abs(location.pathname.replace(/[^/]*$/, ""));
+  let base = null;
+  try{
+    const res = await fetch("manifest.json", { cache:"no-store" });
+    if(res.ok) base = await res.json();
+  }catch(e){}
+  const fallbackIcons = [
+    { src:"icon-192.png", sizes:"192x192", type:"image/png" },
+    { src:"icon-512.png", sizes:"512x512", type:"image/png" }
+  ];
+  const icons = ((base && Array.isArray(base.icons) && base.icons.length) ? base.icons : fallbackIcons)
+    .map(ic=>Object.assign({}, ic, { src: abs(ic.src) }));
+  const m = Object.assign({}, base || {
+    name: DEFAULT_SHOP_NAME + " · 수선 접수 관리", short_name: DEFAULT_SHOP_NAME,
+    display: "standalone", background_color: "#ffffff", theme_color: "#ffffff"
+  }, { start_url: startAbs, scope: scopeAbs, icons: icons });
+  try{
+    const link = document.querySelector('link[rel="manifest"]');
+    const blob = new Blob([JSON.stringify(m)], { type:"application/manifest+json" });
+    const url = URL.createObjectURL(blob);
+    if(link) link.href = url;
+    else { const l = document.createElement("link"); l.rel = "manifest"; l.href = url; document.head.appendChild(l); }
+    try{ const mt = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(mt) mt.setAttribute("content", DEFAULT_SHOP_NAME); }catch(e){}
+    window.__shopManifest = m;
+  }catch(e){}
+}
+
 /* ================= 시작 ================= */
 loadPin();
 nbLoadPrefs();
 render();
+applyShopManifest();
 startUrgentWatch();
 if(pinActive() && !unlocked) showLockScreen();
 if(sync.config && sync.config.databaseURL){
