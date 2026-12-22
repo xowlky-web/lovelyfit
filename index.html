@@ -1785,6 +1785,21 @@ function normDueTime(v){
 }
 function fmtDueMD(j){ if(!j || !j.dueDate) return fmtMD(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtMD(j.dueDate) + (t ? " " + t : ""); }
 function fmtDueFull(j){ if(!j || !j.dueDate) return fmtFull(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtFull(j.dueDate) + (t ? " " + t : ""); }
+/* 종이에 출력되는 날짜(옷 태그·님봇 B1 라벨·접수증)는 날짜 뒤에 한국어 요일을 붙입니다. 예) 12/29(화) */
+function wdSuffix(iso){
+  if(!iso) return "";
+  const d = parseISO(iso);
+  if(isNaN(d.getTime())) return "";
+  return "(" + WD[d.getDay()] + ")";
+}
+function fmtDueMDWd(j){ if(!j || !j.dueDate) return fmtMD(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtMD(j.dueDate) + wdSuffix(j.dueDate) + (t ? " " + t : ""); }
+function fmtDueFullWd(j){ if(!j || !j.dueDate) return fmtFull(j && j.dueDate); const t = normDueTime(j.dueTime); return fmtFull(j.dueDate) + wdSuffix(j.dueDate) + (t ? " " + t : ""); }
+function fmtDateTimeWd(isoTime){
+  if(!isoTime) return "-";
+  const d = new Date(isoTime);
+  if(isNaN(d.getTime())) return "-";
+  return (d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+") "+pad2(d.getHours())+":"+pad2(d.getMinutes());
+}
 function monthKey(isoOrTime){
   if(!isoOrTime) return "";
   const d = String(isoOrTime).length<=10 ? parseISO(isoOrTime) : new Date(isoOrTime);
@@ -2945,12 +2960,12 @@ function receiptHTML(j){
     <div class="rc-title">수 선 접 수 증</div>
     ${j.urgent ? `<div class="rc-urgent">🚨 긴급</div>` : ""}
     <div class="rc-row"><span class="k">접수번호</span><span class="v big">${esc(j.no)}</span></div>
-    <div class="rc-row"><span class="k">접수일시</span><span class="v">${fmtDateTime(j.createdAt)}</span></div>
+    <div class="rc-row"><span class="k">접수일시</span><span class="v">${fmtDateTimeWd(j.createdAt)}</span></div>
     <div class="rc-row"><span class="k">고객명</span><span class="v big">${esc(j.customer.name)}</span></div>
     <div class="rc-row"><span class="k">연락처</span><span class="v">${esc(j.customer.phone || "-")}</span></div>
     <div class="rc-row"><span class="k">품목</span><span class="v">${esc(j.item)}</span></div>
     <div class="rc-row"><span class="k">수선내용</span><span class="v">${esc(j.detail || "-")}</span></div>
-    <div class="rc-row"><span class="k">완료예정</span><span class="v">${fmtDueFull(j)}</span></div>
+    <div class="rc-row"><span class="k">완료예정</span><span class="v">${fmtDueFullWd(j)}</span></div>
     ${j.memo ? `<div class="rc-row"><span class="k">메모</span><span class="v">${esc(j.memo)}</span></div>` : ""}
     <div class="rc-price">
       <span class="k">${PAY_STATUS[j.payStatus]||""} · ${PAY_METHODS[j.payMethod]||""}</span>
@@ -2968,7 +2983,7 @@ function tagHTML(j){
     <div class="tag-top"><b>${esc(shopNameOf(s))}</b><span>${esc(j.no)}</span></div>
     ${j.urgent ? `<div class="tag-urgent">🚨 긴급</div>` : ""}
     <div class="tag-name">${esc(j.customer.name)} <small>${esc(digits(j.customer.phone).replace(/(\d{3})(\d{4})(\d{4})/,"$1-$2-$3"))}</small></div>
-    <div class="tag-row">${esc(j.item)} · 완료 ${fmtDueMD(j)}</div>
+    <div class="tag-row">${esc(j.item)} · 완료 ${fmtDueMDWd(j)}</div>
     <div class="tag-row" style="font-size:11px;color:#666">${esc((j.detail||"").slice(0,60))}</div>
     <div class="tag-price">${won(j.price)} <span>${PAY_STATUS[j.payStatus]||""}</span></div>
     ${barcodeHTML(j.no)}
@@ -3282,7 +3297,7 @@ function nbLabelCanvas(job, prefs){
 
   /* 품목 + 완료예정(날짜·시간) */
   const itemBase = M.itemBase;
-  const dueTxt = j.dueDate ? ("완료 " + fmtDueMD(j)) : "";
+  const dueTxt = j.dueDate ? ("완료 " + fmtDueMDWd(j)) : "";
   let dueW = 0;
   if(dueTxt){
     let duePx = f.item;
