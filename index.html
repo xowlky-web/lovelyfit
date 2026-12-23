@@ -513,6 +513,7 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .opt.on .op{color:#b07a5c}
 .manual-row .input{width:100%}
 .picked{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.picked.legacy{margin-top:0}
 .picked-head{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8a8272;font-weight:750}
 .picked-head b{color:var(--ink)}
 .picked-head .n{color:var(--terra-d)}
@@ -547,6 +548,24 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .st-mid.neg{color:var(--slate);border-color:#cfdcef;background:#eef4fc;border-style:solid}
 .st-mid.pos{color:var(--terra-d);border-color:#eccfbb;background:var(--terra-soft);border-style:solid}
 .picked-hint{font-size:10.5px;color:#a49a89;line-height:1.35;padding:0 2px}
+/* 대분류 버튼 바로 오른쪽에 붙는 −/+ cm 조절 창 */
+.cat-row{align-items:center}
+.cat-unit{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.cat-step{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;
+  border:1.5px solid #eccfbb;border-radius:12px;background:#fffdf8;
+  animation:fade .12s ease-out;
+}
+.st-btn.sm{width:32px;height:36px;border-radius:9px;font-size:19px}
+.st-mid.sm{height:36px;min-width:56px;padding:0 6px;font-size:12.5px;border-style:solid;border-color:#e3d7c3}
+.cat-step .pk-x{width:22px;height:22px;border-radius:7px;font-size:10.5px}
+@media (max-width:380px){
+  .cat-unit{gap:4px}
+  .cat-step{gap:2px;padding:2px}
+  .st-btn.sm{width:28px;height:34px;font-size:17px}
+  .st-mid.sm{height:34px;min-width:46px;padding:0 4px;font-size:11.5px}
+  .cat-step .pk-x{width:20px;height:20px;font-size:10px}
+}
 .item-now{
   display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:7px;
   background:var(--terra-soft);color:var(--terra-d);font-size:11px;font-weight:850;
@@ -2174,11 +2193,51 @@ function jobCardHTML(j){
 /* ================= 접수 폼(모달) ================= */
 let draft = null;
 let jobModalEl = null;
+let phoneFreeMode = false;      // 수정 모드에서 010이 아닌 번호(02·054·011…)를 불러온 경우 그대로 자유 입력
+
+/* 고객 연락처: 010- 고정 입력용 형식 맞추기 (뒷번호만 있으면 010-1234-5678로) */
+function formatPhone010(v){
+  const d = digits(v);
+  const r = (d.startsWith("010") ? d.slice(3) : d).slice(0, 8);
+  return "010-" + (r.length > 4 ? r.slice(0,4) + "-" + r.slice(4) : r);
+}
+/* 단골 조회·번호 보완용 숫자: '010'만 있고 아직 다 안 찼으면 뒷자리(010 이후)로 맞춥니다. */
+function phoneSearchDigits(phone){
+  const d = digits(phone);
+  if(d.startsWith("010") && d.length < 11) return d.slice(3);
+  return d;
+}
+/* 고객 연락처 입력 처리: 010- 고정 모드에서는 뒷번호만 받아 010-1234-5678 형식으로 맞춥니다.
+   010-까지 지우려 해도 010-로 되돌리고, 010이 아닌 번호를 불러온 수정 모드는 손대지 않습니다. */
+function handlePhoneInput(el){
+  if(phoneFreeMode){
+    const d = digits(el.value);
+    if(!d || !d.startsWith("010")){
+      draft.customer.phone = el.value;
+      lookupCustomer();
+      return;
+    }
+    phoneFreeMode = false;
+  }
+  const d = digits(el.value);
+  let rest;
+  if(d.startsWith("010")) rest = d.slice(3);
+  else if(d && "010".startsWith(d)) rest = "";   // 010-를 지우려 해도 010-로 유지
+  else rest = d;
+  rest = rest.slice(0, 8);
+  const val = "010-" + (rest.length > 4 ? rest.slice(0,4) + "-" + rest.slice(4) : rest);
+  if(el.value !== val){
+    el.value = val;
+    try{ el.setSelectionRange(val.length, val.length); }catch(e){}
+  }
+  draft.customer.phone = val;
+  lookupCustomer();
+}
 
 function newDraft(){
   return {
     id:"", no:"",
-    customer:{ name:"", phone:"" },
+    customer:{ name:"", phone:"010-" },
     item:"", detail:"", price:"",
     picks:[], itemMode:"menu", itemManual:"", menuCat:"", cmStep:1, detailAuto:"",
     payStatus:"prepaid", payMethod:"cash",
@@ -2202,6 +2261,9 @@ function openJobModal(id, prefill){
       if(prefill.item) draft.item = prefill.item;
     }
   }
+  /* 010 번호·빈 값은 '010-' 고정 모드, 02·054·011 같은 다른 번호는 불러온 그대로 자유 입력 */
+  phoneFreeMode = !!digits(draft.customer.phone) && !digits(draft.customer.phone).startsWith("010");
+  if(!phoneFreeMode) draft.customer.phone = formatPhone010(draft.customer.phone);
   initDraftPicks();
   jobModalEl = showOverlay(jobModalInner(editing), { wide:false });
   bindJobModal(editing);
@@ -2291,47 +2353,27 @@ function renderMenuPicker(){
   box.innerHTML = menuPickerBodyHTML();
   refreshItem();
 }
-function menuPickerBodyHTML(){
-  const d = draft;
-  const manual = d.itemMode === "manual";
-  const cat = manual ? null : menuCatOf(d.menuCat);
-  return `
-    <div class="cat-row">
-      ${activeMenu().map(c=>{
-        const n = draftPicks().filter(p=>p.cat===c.key).length;
-        return `<button type="button" class="cat-chip${!manual && d.menuCat===c.key ? " on" : ""}" data-act="menu-cat" data-cat="${esc(c.key)}">${esc(c.key)}${n ? `<b class="cnt">${n}</b>` : ""}</button>`;
-      }).join("")}
-      <button type="button" class="cat-chip manual${manual ? " on" : ""}" data-act="item-mode" data-mode="${manual ? "menu" : "manual"}">✎ 직접입력</button>
-    </div>
-    ${manual ? `<div class="manual-row">
-        <input class="input" id="f-item-manual" autocomplete="off" value="${esc(d.itemManual||"")}" placeholder="예: 바지 기장, 교복/체육복">
-      </div>` : `<div class="menu-panel">
-      ${cat ? cat.groups.map(g=>`
-        <div class="mgroup">
-          <div class="mgroup-h">${esc(g.name)}</div>
-          <div class="opt-grid">
-            ${g.items.map(it=>`<button type="button" class="opt${findPick(cat.key, g.name, it.label) ? " on" : ""}" data-act="menu-opt" data-cat="${esc(cat.key)}" data-group="${esc(g.name)}" data-label="${esc(it.label)}">
-              <span class="ol">${esc(it.label)}</span><span class="op">${esc(it.price)}</span>
-            </button>`).join("")}
-          </div>
-        </div>`).join("")
-        : `<div class="menu-hint">대분류를 고르면 세부 품목이 나옵니다. 여러 개를 같이 고를 수 있어요.</div>`}
-    </div>`}
-    ${picksHTML()}`;
+/* 대분류 단위 품목(소분류 없음): { cat, group:"", label:cat, cm } */
+function isCatPick(p){ return !!(p && p.cat && p.label === p.cat && !p.group); }
+function catPickOf(catKey){ return draftPicks().find(p=>p.cat===catKey && isCatPick(p)) || null; }
+/* 대분류 버튼 바로 오른쪽에 붙는 − 0 cm + 창 (버튼과 같은 .cat-unit 안에 둡니다) */
+function catStepHTML(catKey){
+  const pk = catPickOf(catKey);
+  if(!pk) return "";
+  const k = esc(pickKey(pk));
+  const n = Number(pk.cm)||0;
+  return `<span class="cat-step" data-pk="${k}">
+      <button type="button" class="st-btn sm minus" data-act="pick-cm" data-key="${k}" data-delta="${-draft.cmStep}" aria-label="${esc(catKey)} 줄이기">−</button>
+      <button type="button" class="st-mid sm${n<0 ? " neg" : ""}${n>0 ? " pos" : ""}" data-act="pick-cm-set" data-key="${k}" aria-label="${esc(catKey)} 0cm로">${cmLabel(pk.cm)}</button>
+      <button type="button" class="st-btn sm plus" data-act="pick-cm" data-key="${k}" data-delta="${draft.cmStep}" aria-label="${esc(catKey)} 늘리기">+</button>
+      <button type="button" class="pk-x" data-act="pick-del" data-key="${k}" aria-label="${esc(catKey)} 선택 해제">✕</button>
+    </span>`;
 }
-function picksHTML(){
-  const picks = draftPicks();
-  if(!picks.length) return "";
-  return `<div class="picked">
-    <div class="picked-head">
-      <b>선택한 수선 <span class="n">${picks.length}</span></b>
-      <div class="cm-step" role="group" aria-label="cm 단위">
-        <span>cm</span>
-        <button type="button" class="st${draft.cmStep===1 ? " on" : ""}" data-act="cm-step" data-step="1">1</button>
-        <button type="button" class="st${draft.cmStep===0.5 ? " on" : ""}" data-act="cm-step" data-step="0.5">0.5</button>
-      </div>
-    </div>
-    ${picks.map(p=>{
+/* 예전 접수에 저장된 세부 품목(소분류)은 데이터를 잃지 않게 아래에 그대로 이어서 보여 줍니다. */
+function legacyPicksHTML(list){
+  if(!list.length) return "";
+  return `<div class="picked legacy">
+    ${list.map(p=>{
       const k = esc(pickKey(p));
       const n = Number(p.cm)||0;
       const price = p.price || (menuItemOf(p.cat, p.group, p.label) || {}).price || "";
@@ -2349,8 +2391,39 @@ function picksHTML(){
         </div>
       </div>`;
     }).join("")}
-    <div class="picked-hint">0 cm이면 '수선 내용'에 cm 없이 적힙니다 · 가운데 숫자를 누르면 0으로 돌아갑니다</div>
   </div>`;
+}
+function menuPickerBodyHTML(){
+  const d = draft;
+  const manual = d.itemMode === "manual";
+  const picks = draftPicks();
+  const legacy = picks.filter(p=>!isCatPick(p));
+  return `
+    <div class="cat-row">
+      ${activeMenu().map(c=>{
+        const n = picks.filter(p=>p.cat===c.key).length;
+        return `<span class="cat-unit${n ? " on" : ""}">
+          <button type="button" class="cat-chip${n ? " on" : ""}" data-act="menu-cat" data-cat="${esc(c.key)}">${esc(c.key)}${n ? `<b class="cnt">${n}</b>` : ""}</button>
+          ${catStepHTML(c.key)}
+        </span>`;
+      }).join("")}
+      <button type="button" class="cat-chip manual${manual ? " on" : ""}" data-act="item-mode" data-mode="${manual ? "menu" : "manual"}">✎ 직접입력</button>
+    </div>
+    ${manual ? `<div class="manual-row" style="margin-top:8px">
+        <input class="input" id="f-item-manual" autocomplete="off" value="${esc(d.itemManual||"")}" placeholder="예: 바지 기장, 교복/체육복">
+      </div>` : ""}
+    ${picks.length ? `<div class="picked-head" style="margin-top:2px">
+        <b>선택한 수선 <span class="n">${picks.length}</span></b>
+        <div class="cm-step" role="group" aria-label="cm 단위">
+          <span>cm</span>
+          <button type="button" class="st${d.cmStep===1 ? " on" : ""}" data-act="cm-step" data-step="1">1</button>
+          <button type="button" class="st${d.cmStep===0.5 ? " on" : ""}" data-act="cm-step" data-step="0.5">0.5</button>
+        </div>
+      </div>
+      ${legacyPicksHTML(legacy)}
+      <div class="picked-hint">0 cm이면 '수선 내용'에 cm 없이 적힙니다 · 가운데 숫자를 누르면 0으로 돌아갑니다</div>`
+      : `<div class="menu-hint">대분류를 누르면 오른쪽에 −/+ cm 조절 창이 열립니다. 여러 개를 같이 고를 수 있어요.</div>`}
+  `;
 }
 /* 열 때: 저장된 품목·cm(없으면 예전 품목)을 화면 상태로 되살립니다. */
 function initDraftPicks(){
@@ -2400,7 +2473,7 @@ function jobModalInner(editing){
       <div class="field">
         <label>품목 <span class="item-now${d.item ? "" : " empty"}" id="itemPreview">${esc(d.item || "미선택")}</span></label>
         <div class="menu-wrap" id="menuPicker">${menuPickerBodyHTML()}</div>
-        <div class="hint" style="margin-top:8px">메뉴판 참고가는 안내용입니다 — <b>금액은 직접 입력</b>해 주세요.</div>
+        <div class="hint" style="margin-top:8px">품목을 누르면 오른쪽에서 cm를 조절할 수 있어요 — <b>금액은 직접 입력</b>해 주세요.</div>
       </div>
 
       <div class="field">
@@ -2534,7 +2607,7 @@ function bindJobModal(editing){
     form.addEventListener("submit", e=>{ e.preventDefault(); saveDraft(); });
     form.addEventListener("input", e=>{
       const t = e.target;
-      if(t.name==="phone"){ draft.customer.phone = t.value; lookupCustomer(); }
+      if(t.name==="phone"){ handlePhoneInput(t); }
       else if(t.name==="name"){ draft.customer.name = t.value; }
       else if(t.name==="detail"){ draft.detail = t.value; }
       else if(t.name==="price"){ draft.price = t.value; }
@@ -2547,6 +2620,17 @@ function bindJobModal(editing){
     form.addEventListener("change", e=>{
       const t = e.target;
       if(t && t.name === "urgent") setDraftUrgent(t.checked);
+      if(t && t.name === "phone") lookupCustomer(false, true);   // 뒷자리만 치고 손을 뗐을 때 단골 이름·메모 채우기
+    });
+    /* 010- 고정 모드: 백스페이스·Delete로 010- 부분을 지우지 못하게 막습니다 (선택 삭제는 input에서 복원) */
+    form.addEventListener("keydown", e=>{
+      const t = e.target;
+      if(!t || t.name !== "phone" || phoneFreeMode) return;
+      if(e.key !== "Backspace" && e.key !== "Delete") return;
+      const s = t.selectionStart, en = t.selectionEnd;
+      if(s == null || en == null || s !== en) return;
+      if(e.key === "Backspace" && s <= 4) e.preventDefault();
+      else if(e.key === "Delete" && s < 4) e.preventDefault();
     });
   }
   /* 접수 사진(수선 전) — 카메라(capture=environment)와 앨범 선택 두 갈래 모두 같은 draft.photo에 담깁니다. */
@@ -2569,10 +2653,11 @@ function bindJobModal(editing){
   });
   if(editing) lookupCustomer(true);
 }
-function lookupCustomer(silent){
+function lookupCustomer(silent, allowPartialFill){
   const hint = $("#lookupHint");
   if(!hint) return;
-  const d = digits(draft.customer.phone);
+  const raw = String(draft.customer.phone||"");
+  const d = phoneSearchDigits(raw);
   if(d.length < 4){ hint.innerHTML = ""; return; }
   const matches = state.jobs
     .filter(j=>digits(j.customer.phone).endsWith(d) && j.id !== draft.id)
@@ -2589,7 +2674,10 @@ function lookupCustomer(silent){
   const visits = matches.length;
   hint.innerHTML = `<span style="color:#4f7a5f;font-weight:700">✓ 단골 ${esc(name)} · ${visits}회 방문</span>` +
     (memo ? ` <span style="color:#8a7d68">· 지난 메모: ${esc(memo.slice(0,42))}${memo.length>42?"…":""}</span>` : "");
-  if(!silent){
+  /* 010- 뒷자리만 입력 중인 때(전체 번호를 칠 때 지나가는 순간)에는 이름·메모를 자동으로 안 채우고,
+     손을 때거나(change) 번호를 다 친 뒤에만 채웁니다. */
+  const partial010 = digits(raw).startsWith("010") && digits(raw).length < 11;
+  if(!silent && (!partial010 || allowPartialFill)){
     const nameEl = $("#f-name");
     if(nameEl && !nameEl.value.trim() && name){ nameEl.value = name; draft.customer.name = name; }
     const memoEl = $("#f-memo");
@@ -2626,12 +2714,18 @@ function resizeImage(file, max){
   });
 }
 function resolveFullPhone(phone){
-  const d = digits(phone);
-  if(d.length < 4 || d.length >= 10) return String(phone||"").trim();
-  const match = state.jobs.slice()
-    .sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1)
-    .find(j=> digits(j.customer.phone).endsWith(d));
-  return match ? match.customer.phone : String(phone||"").trim();
+  const raw = String(phone||"").trim();
+  const d = digits(raw);
+  if(!d || d === "010") return "";                 // '010-'만 남은 칸은 연락처 없음으로 저장
+  const sd = phoneSearchDigits(raw);               // '010-5678'처럼 부분 입력이면 010 이후 뒷자리로 찾기
+  if(sd.length >= 4 && sd.length < 10){
+    const match = state.jobs.slice()
+      .sort((a,b)=> (a.createdAt||"") < (b.createdAt||"") ? 1 : -1)
+      .find(j=> digits(j.customer.phone).endsWith(sd));
+    if(match) return match.customer.phone;
+  }
+  if(d.startsWith("010")) return formatPhone010(d);  // 010-1234-5678 형식으로 통일
+  return raw;                                        // 02·054·011 등은 입력한 그대로
 }
 function saveDraft(){
   if(!draft) return;
@@ -5166,31 +5260,19 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "menu-cat": {
+      /* 대분류 버튼 = 품목 선택. 누르면 바로 오른쪽에 −/+ cm 창이 붙고, 다시 누르면 해제됩니다.
+         직접입력 모드에서 대분류를 누르면 품목을 빼지 않고 메뉴 모드로만 돌아옵니다. */
       collectForm();
       const key = actEl.dataset.cat;
+      const wasManual = draft.itemMode === "manual";
+      const has = draftPicks().some(p=>p.cat===key);
+      if(!wasManual && has) draft.picks = draftPicks().filter(p=>p.cat!==key);
+      else if(!has) draftPicks().push({ cat:key, group:"", label:key, price:"", cm:0 });
       draft.itemMode = "menu";
       draft.itemManual = "";
-      draft.menuCat = (draft.menuCat === key) ? "" : key;
-      renderMenuPicker();
-      break;
-    }
-    case "menu-opt": {
-      collectForm();
-      const cat = actEl.dataset.cat, group = actEl.dataset.group, label = actEl.dataset.label;
-      const it = menuItemOf(cat, group, label);
-      const ex = findPick(cat, group, label);
-      if(ex) draft.picks = draftPicks().filter(p=>p !== ex);
-      else draftPicks().push({ cat, group, label, price: it ? it.price : "", cm: 0 });
-      draft.itemMode = "menu";
-      draft.itemManual = "";
-      draft.menuCat = cat;
+      draft.menuCat = key;
       applyPicksToDetail();
       renderMenuPicker();
-      /* 처음 고른 품목은 cm 조절줄이 보이게 살짝 내려 줍니다 (여러 개 고를 때는 화면이 튀지 않게 그대로). */
-      if(!ex && draftPicks().length === 1){
-        const row = $("#menuPicker .pk-row");
-        if(row && row.scrollIntoView) row.scrollIntoView({ block:"center" });
-      }
       break;
     }
     case "pick-cm": {
