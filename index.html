@@ -182,6 +182,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
 .dot.received{background:var(--slate)}
 .dot.working{background:var(--amber)}
 .dot.done{background:var(--sage)}
+.dot.unpicked{background:#d0674a}
 .dot.pickedup{background:#9b9080}
 .kcol-head h3{font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .kcol-head .cnt{margin-left:auto;font-size:11.5px;font-weight:800;color:#8b7f6b;background:#fffdf8;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
@@ -394,6 +395,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 56px}
 .pill.received{background:var(--slate-soft);color:#3a5a86}
 .pill.working{background:var(--amber-soft);color:#8a5f16}
 .pill.done{background:var(--sage-soft);color:#3d6a4d}
+.pill.unpicked{background:#fae0da;color:#a83c25}
 .pill.pickedup{background:#efe9dd;color:#6f6553}
 .pill.prepaid{background:var(--sage-soft);color:#3d6a4d}
 .pill.pickup{background:var(--terra-soft);color:#a1542f}
@@ -1255,6 +1257,76 @@ const STATUSES = [
   { id:"pickedup", label:"픽업완료",  cls:"pickedup" }
 ];
 const ST_LABEL = Object.fromEntries(STATUSES.map(s=>[s.id,s.label]));
+/* ---------------- 진행 상태 탭 · 미픽업 자동 분류 ----------------
+   · 본 매장(러블리핏, ?shop 없음): '작업중 · 수선완료' 단계를 쓰지 않는 심플 모드.
+       탭 = 전체 / 접수 / 미픽업 / 픽업완료, 상태 전환 버튼 = 접수 / 픽업완료.
+   · 스탠다드(?shop=매장키 로 들어온 도입 매장): 작업중 · 수선완료 탭을 그대로 두고
+       미픽업 탭을 더한 모드. 탭 = 전체 / 접수 / 작업중 / 수선완료 / 미픽업 / 픽업완료.
+   · 두 모드 공통: 픽업 예정일(dueDate, dueTime 이 있으면 그 시각)이 지났는데 아직
+       픽업완료가 아니면 자동으로 '미픽업'에 잡힙니다. 저장된 status 값은 바꾸지 않고
+       화면에서 매번 계산하므로 예전 working/done 데이터도 그대로 호환됩니다. */
+const JOB_TABS_MAIN = [
+  { id:"all",      label:"전체"     },
+  { id:"received", label:"접수"     },
+  { id:"unpicked", label:"미픽업"   },
+  { id:"pickedup", label:"픽업완료" }
+];
+const JOB_TABS_STANDARD = [
+  { id:"all",      label:"전체"     },
+  { id:"received", label:"접수"     },
+  { id:"working",  label:"작업중"   },
+  { id:"done",     label:"수선완료" },
+  { id:"unpicked", label:"미픽업"   },
+  { id:"pickedup", label:"픽업완료" }
+];
+/* 본 매장 칸반·리스트에 보이는 칸 (미픽업이 별도 칸) */
+const STAGE_MAIN = [
+  { id:"received", label:"접수",     cls:"received" },
+  { id:"unpicked", label:"미픽업",   cls:"unpicked" },
+  { id:"pickedup", label:"픽업완료", cls:"pickedup" }
+];
+const STAGE_LABEL = { received:"접수", unpicked:"미픽업", pickedup:"픽업완료" };
+function jobTabs(){ return IS_MAIN_SHOP ? JOB_TABS_MAIN : JOB_TABS_STANDARD; }
+function boardCols(){ return IS_MAIN_SHOP ? STAGE_MAIN : STATUSES; }
+/* 상태 전환 버튼: 본 매장은 접수·픽업완료만, 스탠다드는 네 단계 모두 */
+function stepChoices(){ return IS_MAIN_SHOP ? [STATUSES[0], STATUSES[3]] : STATUSES; }
+function stepOn(j, s){
+  if(IS_MAIN_SHOP) return s.id === "pickedup" ? j.status === "pickedup" : j.status !== "pickedup";
+  return j.status === s.id;
+}
+/* 픽업 예정일이 지났는지 — dueTime 이 있으면 그 날 그 시각을, 없으면 그 날짜가 끝난 뒤(다음 날 0시)를 기준 */
+function duePassed(j, now){
+  if(!j || !j.dueDate) return false;
+  const ds = String(j.dueDate);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return false;
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  if(normDueTime(j.dueTime)){
+    const dt = dueDateTime(j);
+    return !!dt && base.getTime() > dt.getTime();
+  }
+  const p = ds.split("-").map(Number);
+  const next = new Date(p[0], p[1]-1, p[2]+1, 0, 0, 0, 0);
+  return base.getTime() >= next.getTime();
+}
+function isUnpicked(j, now){ return !!j && j.status !== "pickedup" && duePassed(j, now); }
+/* 본 매장에서 보여 줄 단계(저장값은 그대로 두고 화면 분류만): 픽업완료 / 미픽업 / 접수 */
+function jobStage(j){
+  if(j.status === "pickedup") return "pickedup";
+  return isUnpicked(j) ? "unpicked" : "received";
+}
+function boardStageOf(j){ return IS_MAIN_SHOP ? jobStage(j) : j.status; }
+function jobStatusLabel(j){
+  if(IS_MAIN_SHOP) return STAGE_LABEL[jobStage(j)] || "";
+  return ST_LABEL[j.status] || "";
+}
+function jobPillHTML(j){
+  const cls = IS_MAIN_SHOP ? jobStage(j) : j.status;
+  return `<span class="pill ${cls}">${esc(jobStatusLabel(j))}</span>`;
+}
+function activeJobCount(){
+  if(IS_MAIN_SHOP) return state.jobs.filter(j=>jobStage(j) !== "pickedup").length;
+  return state.jobs.filter(j=>j.status === "received" || j.status === "working").length;
+}
 const PAY_STATUS = { prepaid:"선불완료", pickup:"픽업시결제" };
 const PAY_METHODS = { card:"카드", cash:"현금", transfer:"계좌이체" };
 /* 새로 개통한 러블리핏 매장 전용 번호 — 설정이 비어 있어도 화면·인쇄물은 이 번호로 표시됩니다.
@@ -1969,7 +2041,7 @@ function updateHeader(){
   $("#todayChip").innerHTML =
     '<span class="dl">' + fmtFull(todayISO()) + ' <b>' + WD[now.getDay()] + '요일</b></span>' +
     '<span class="ds">' + (dS.getMonth()+1) + '/' + dS.getDate() + ' <b>' + WD[now.getDay()] + '</b></span>';
-  const active = state.jobs.filter(j=>j.status==="received"||j.status==="working").length;
+  const active = activeJobCount();
   const c = $("#tabCountJobs");
   if(c) c.textContent = active;
   $$("#tabs .tab").forEach(b=>{
@@ -2029,23 +2101,27 @@ function afterRender(){
 function jobCounts(){
   return state.jobs.reduce((a,j)=>{ a[j.status]=(a[j.status]||0)+1; return a; }, {});
 }
-function chipCounts(){
-  const today = todayISO();
-  return {
-    all: state.jobs.length,
-    today: state.jobs.filter(j=>j.status!=="pickedup" && j.dueDate===today).length,
-    working: state.jobs.filter(j=>j.status==="working").length,
-    waitpick: state.jobs.filter(j=>j.status==="done").length,
-    overdue: state.jobs.filter(j=>j.status==="done" && daysSince(j.doneAt||j.createdAt)>=7).length
-  };
+function tabCounts(now){
+  const c = {};
+  jobTabs().forEach(t=>{ c[t.id] = state.jobs.filter(j=>matchFilter(j, t.id, now)).length; });
+  return c;
 }
-function matchFilter(j, f){
+function matchFilter(j, f, now){
   if(f==="all") return true;
-  if(f==="today") return j.status!=="pickedup" && j.dueDate===todayISO();
-  if(f==="working") return j.status==="working";
-  if(f==="waitpick") return j.status==="done";
-  if(f==="overdue") return j.status==="done" && daysSince(j.doneAt||j.createdAt)>=7;
-  return true;
+  const picked = j.status === "pickedup";
+  if(f==="pickedup") return picked;
+  /* 미픽업: 픽업 예정일이 지났는데 아직 픽업완료가 아닌 건 (두 모드 공통, 상태와 관계없이) */
+  if(f==="unpicked") return isUnpicked(j, now);
+  if(IS_MAIN_SHOP){
+    /* 본 매장: 미픽업이 아닌 미픽업완료 전 건은 모두 '접수' (예전 working/done 포함) */
+    if(f==="received") return !picked && !isUnpicked(j, now);
+    return false;
+  }
+  /* 스탠다드: 상태별 탭 — 예정일이 지난 working/done 도 각자 탭에서 빠지지 않음 */
+  if(f==="received") return j.status === "received";
+  if(f==="working") return j.status === "working";
+  if(f==="done") return j.status === "done";
+  return false;
 }
 function filteredJobs(){
   const q = filter.q.trim().toLowerCase();
@@ -2077,7 +2153,7 @@ function jobsViewHTML(){
     <div class="view-head">
       <div>
         <h2>접수 · 작업</h2>
-        <p>오늘 <b>${state.jobs.filter(j=>j.status!=="pickedup" && j.dueDate===todayISO()).length}건</b> 마감 · 진행 중 <b>${state.jobs.filter(j=>j.status==="received"||j.status==="working").length}건</b></p>
+        <p id="jobSummary">${jobSummaryHTML()}</p>
       </div>
       <div class="grow"></div>
       <div class="seg" role="group" aria-label="보기 방식">
@@ -2096,15 +2172,20 @@ function jobsViewHTML(){
     <div id="jobBody">${jobBodyHTML()}</div>
     <div class="tips">
       <div class="tip"><span class="ti">📞</span><div><b>단골 자동 인식</b><p>전화번호 뒷자리만 넣어도 지난 사이즈 메모가 따라옵니다.</p></div></div>
-      <div class="tip"><span class="ti">💬</span><div><b>완성 안내 한 번에</b><p>수선완료로 바꾸면 문자 문구가 자동으로 채워집니다.</p></div></div>
+      <div class="tip"><span class="ti">💬</span><div><b>완성 안내 한 번에</b><p>${IS_MAIN_SHOP ? "💬 완성 안내를 누르면 문자 문구가 자동으로 채워집니다." : "수선완료로 바꾸면 문자 문구가 자동으로 채워집니다."}</p></div></div>
       <div class="tip"><span class="ti">🖨</span><div><b>접수증 · 옷 태그</b><p>바코드가 찍힌 접수증과 옷에 다는 태그를 바로 인쇄합니다.</p></div></div>
     </div>
   `;
 }
+function jobSummaryHTML(){
+  const todayDue = state.jobs.filter(j=>j.status!=="pickedup" && j.dueDate===todayISO()).length;
+  return `오늘 <b>${todayDue}건</b> 마감 · 진행 중 <b>${activeJobCount()}건</b>${IS_MAIN_SHOP ? ` · <b>미픽업 ${state.jobs.filter(j=>isUnpicked(j)).length}건</b>` : ""}`;
+}
 function chipsHTML(){
-  const c = chipCounts();
-  const defs = [["all","전체",c.all],["today","오늘 마감",c.today],["working","작업중",c.working],["waitpick","픽업대기",c.waitpick],["overdue","미픽업 7일+",c.overdue]];
-  return defs.map(([id,label,n])=>`<button class="chip ${filter.status===id?"on":""}" data-act="filter" data-filter="${id}">${label} <span class="n">${n}</span></button>`).join("");
+  const c = tabCounts();
+  const tabs = jobTabs();
+  if(!tabs.some(t=>t.id===filter.status)) filter.status = "all";
+  return tabs.map(t=>`<button class="chip ${filter.status===t.id?"on":""}" data-act="filter" data-filter="${t.id}">${t.label} <span class="n">${c[t.id]||0}</span></button>`).join("");
 }
 function renderJobBody(){
   const body = $("#jobBody");
@@ -2112,6 +2193,8 @@ function renderJobBody(){
   body.innerHTML = jobBodyHTML();
   const chips = $("#jobChips");
   if(chips) chips.innerHTML = chipsHTML();
+  const sm = $("#jobSummary");
+  if(sm) sm.innerHTML = jobSummaryHTML();
 }
 function jobBodyHTML(){
   const jobs = filteredJobs();
@@ -2121,8 +2204,11 @@ function jobBodyHTML(){
   return jobView==="kanban" ? kanbanHTML(jobs) : listHTML(jobs);
 }
 function kanbanHTML(jobs){
-  return `<div class="kanban">` + STATUSES.map(st=>{
-    const arr = jobs.filter(j=>j.status===st.id);
+  const allCols = boardCols();
+  /* 탭 필터를 고르면 결과가 있는 칸만 보여 줍니다 (모바일에서 빈 칸을 넘기지 않게) */
+  const cols = filter.status === "all" ? allCols : allCols.filter(st => jobs.some(j=>boardStageOf(j)===st.id));
+  return `<div class="kanban" style="grid-template-columns:repeat(${allCols.length},minmax(0,1fr))">` + cols.map(st=>{
+    const arr = jobs.filter(j=>boardStageOf(j)===st.id);
     return `<section class="kcol" data-status="${st.id}">
       <div class="kcol-head"><span class="dot ${st.cls}"></span><h3>${st.label}</h3><span class="cnt">${arr.length}</span></div>
       <div class="kstack">${arr.length ? arr.map(jobCardHTML).join("") : `<div class="empty" style="padding:18px 8px;font-size:12px;border-radius:12px">비어 있음</div>`}</div>
@@ -2130,8 +2216,9 @@ function kanbanHTML(jobs){
   }).join("") + `</div>`;
 }
 function listHTML(jobs){
-  return STATUSES.map(st=>{
-    const arr = jobs.filter(j=>j.status===st.id);
+  const cols = boardCols();
+  return cols.map(st=>{
+    const arr = jobs.filter(j=>boardStageOf(j)===st.id);
     if(!arr.length) return "";
     return `<div class="list-group">
       <h3><span class="dot ${st.cls}"></span>${st.label} <span style="color:#a99c85">${arr.length}</span></h3>
@@ -2155,13 +2242,14 @@ function listHTML(jobs){
     </div>`;
   }).join("");
 }
-function dueFlagHTML(j){
+function dueFlagHTML(j, now){
   if(j.status==="pickedup") return "";
-  const today = todayISO();
-  if(j.status==="done"){
-    const n = daysSince(j.doneAt||j.createdAt);
-    return n>=7 ? `<span class="flag late">미픽업 ${n}일</span>` : `<span class="flag over">픽업 대기</span>`;
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  if(isUnpicked(j, base)){
+    const n = j.dueDate ? Math.max(0, -daysFromToday(j.dueDate)) : 0;
+    return `<span class="flag late">미픽업${n>0 ? " "+n+"일" : ""}</span>`;
   }
+  if(!IS_MAIN_SHOP && j.status==="done") return `<span class="flag over">픽업 대기</span>`;
   if(!j.dueDate) return "";
   const d = daysFromToday(j.dueDate);
   if(d===0) return `<span class="flag today">오늘 마감</span>`;
@@ -2186,8 +2274,8 @@ function jobCardHTML(j){
       <span>${j.payStatus==="prepaid" ? "💳 "+PAY_STATUS.prepaid : "🧾 "+PAY_STATUS.pickup}</span>
       <span class="price">${won(j.price)}</span>
     </div>
-    <div class="steps" role="group" aria-label="상태 변경">
-      ${STATUSES.map(s=>`<button class="${j.status===s.id?"on st-"+s.cls:""}" data-act="status" data-id="${j.id}" data-status="${s.id}">${s.label}</button>`).join("")}
+    <div class="steps" role="group" aria-label="상태 변경"${IS_MAIN_SHOP ? ` style="grid-template-columns:repeat(2,1fr)"` : ""}>
+      ${stepChoices().map(s=>`<button class="${stepOn(j,s)?"on st-"+s.cls:""}" data-act="status" data-id="${j.id}" data-status="${s.id}">${s.label}</button>`).join("")}
     </div>
     <div class="jc-actions">
       <button class="btn msg" data-act="msg" data-id="${j.id}">💬 완성 안내</button>
@@ -2596,13 +2684,23 @@ function photoBoxHTML(){
     </div>
     <span class="photo-cap">옷 전체 또는 수선할 부위를 찍어 두세요 (자동으로 줄여 저장)</span>`;
 }
+function statusHintHTML(d){
+  if(IS_MAIN_SHOP){
+    if(d.status==="pickedup") return "";
+    if(isUnpicked(d)) return `<div class="hint" style="color:#a1542f">픽업 예정일이 지나 <b>미픽업</b>으로 자동 분류되었습니다. 찾아가셨으면 <b>픽업완료</b>를 눌러 주세요.</div>`;
+    if(d.status==="done") return `<div class="hint" style="color:#a1542f">수선은 끝났고 아직 찾아가지 않은 접수입니다. 찾아가셨으면 <b>픽업완료</b>를 눌러 주세요.</div>`;
+    if(d.status==="working") return `<div class="hint" style="color:#a1542f">작업 중인 접수입니다. 픽업 예정일이 지나면 자동으로 <b>미픽업</b>으로 분류됩니다.</div>`;
+    return "";
+  }
+  return d.status==="done" ? `<div class="hint" style="color:#a1542f">수선완료 상태입니다. 아래 <b>완성 안내 문자</b>로 바로 알려 주세요.</div>` : "";
+}
 function statusBarHTML(d){
   return `<div class="field" style="margin-bottom:15px">
       <label>진행 상태 <span style="font-weight:600;color:#a49a89">— 한 번 누르면 바로 바뀝니다</span></label>
       <div class="seg-line">
-        ${STATUSES.map(s=>`<button type="button" class="${d.status===s.id?"on":""}" data-act="status" data-id="${d.id}" data-status="${s.id}">${s.label}</button>`).join("")}
+        ${stepChoices().map(s=>`<button type="button" class="${stepOn(d,s)?"on":""}" data-act="status" data-id="${d.id}" data-status="${s.id}">${s.label}</button>`).join("")}
       </div>
-      ${d.status==="done" ? `<div class="hint" style="color:#a1542f">수선완료 상태입니다. 아래 <b>완성 안내 문자</b>로 바로 알려 주세요.</div>`:""}
+      ${statusHintHTML(d)}
     </div>
     <div style="display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap">
       <button type="button" class="btn sm msg" data-act="msg" data-id="${d.id}" style="background:#fdf2ea;color:#a9552f;border-color:#eed6c6">💬 완성 안내 문자</button>
@@ -2817,6 +2915,7 @@ function setStatus(id, status){
   if(!j) return;
   const now = new Date().toISOString();
   const prev = j.status;
+  if(IS_MAIN_SHOP && status !== "received" && status !== "pickedup") return;   // 본 매장은 접수·픽업완료 두 단계만
   j.status = status;
   j.statusHistory = j.statusHistory || [];
   j.statusHistory.push({ status, at: now });
@@ -4224,7 +4323,7 @@ function salesViewHTML(){
       <div class="sum terra"><div class="lab">오늘 매출</div><div class="val">${won(todayRevenue)}</div><div class="sub">${state.jobs.filter(j=>j.paidAt && localDate(j.paidAt)===today).length}건 결제</div></div>
       <div class="sum navy"><div class="lab">이번 달 누적</div><div class="val">${won(monthRevenue)}</div><div class="sub">${pad2(parseISO(today).getMonth()+1)}월 결제 합계</div></div>
       <div class="sum amber"><div class="lab">미수금</div><div class="val">${won(unpaidSum)}</div><div class="sub">픽업 시 결제 예정 ${unpaid.length}건</div></div>
-      <div class="sum"><div class="lab">이번 달 픽업 완료</div><div class="val">${doneMonth}<span style="font-size:13px;font-weight:700;color:#9a9080">건</span></div><div class="sub">수선완료 대기 ${state.jobs.filter(j=>j.status==="done").length}건</div></div>
+      <div class="sum"><div class="lab">이번 달 픽업 완료</div><div class="val">${doneMonth}<span style="font-size:13px;font-weight:700;color:#9a9080">건</span></div><div class="sub">${IS_MAIN_SHOP ? "미픽업 " + state.jobs.filter(j=>isUnpicked(j)).length + "건" : "수선완료 대기 " + state.jobs.filter(j=>j.status==="done").length + "건"}</div></div>
     </div>
 
     ${salesCalendarHTML()}
@@ -4261,7 +4360,7 @@ function salesViewHTML(){
       <div class="panel">
         <div class="panel-head"><h3>미수금 (픽업 시 결제)</h3><span class="tot">${won(unpaidSum)}</span></div>
         ${unpaid.length ? `<table class="tbl"><thead><tr><th>접수번호</th><th>고객</th><th>상태</th><th style="text-align:right">금액</th></tr></thead><tbody>
-          ${unpaid.slice().sort((a,b)=>(a.dueDate||"")<(b.dueDate||"")?-1:1).map(j=>`<tr><td>${esc(j.no)}</td><td>${esc(j.customer.name)}</td><td><span class="pill ${j.status}">${ST_LABEL[j.status]}</span></td><td class="num">${won(j.price)}</td></tr>`).join("")}
+          ${unpaid.slice().sort((a,b)=>(a.dueDate||"")<(b.dueDate||"")?-1:1).map(j=>`<tr><td>${esc(j.no)}</td><td>${esc(j.customer.name)}</td><td>${jobPillHTML(j)}</td><td class="num">${won(j.price)}</td></tr>`).join("")}
         </tbody></table>` : `<div class="empty" style="padding:22px">미수금이 없습니다 👍</div>`}
       </div>
     </div>
@@ -4485,7 +4584,7 @@ function openCustomerModal(key){
           <td style="font-variant-numeric:tabular-nums">${esc(j.no)}</td>
           <td>${esc(j.item)}<div style="color:#a1978a;font-size:11px">${esc((j.detail||"").slice(0,26))}</div></td>
           <td class="num">${won(j.price)}</td>
-          <td><span class="pill ${j.status}">${ST_LABEL[j.status]}</span></td>
+          <td>${jobPillHTML(j)}</td>
         </tr>`).join("")}</tbody>
       </table>
     </div>
@@ -4870,8 +4969,12 @@ function settingsViewHTML(){
           <h3>사용 팁</h3>
           <ul style="margin:0;padding-left:18px;font-size:12.5px;color:#6f6657;line-height:1.8">
             <li>연락처에 <b>전화번호 뒷자리</b>만 넣어도 단골의 지난 사이즈 메모가 자동으로 불러와집니다.</li>
-            <li>카드의 <b>접수 / 작업중 / 수선완료 / 픽업완료</b>를 눌러 한 번에 상태를 바꿀 수 있어요.</li>
-            <li>수선완료로 바꾸면 <b>완성 안내 문자</b> 창이 자동으로 열립니다.</li>
+            <li>카드의 <b>${IS_MAIN_SHOP ? "접수 / 픽업완료" : "접수 / 작업중 / 수선완료 / 픽업완료"}</b>를 눌러 한 번에 상태를 바꿀 수 있어요.</li>
+            ${IS_MAIN_SHOP
+              ? `<li>픽업 예정일이 지났는데 아직 찾아가지 않은 접수는 <b>미픽업</b> 탭으로 자동으로 옮겨집니다.</li>
+                 <li>카드의 <b>💬 완성 안내</b>를 누르면 문자 문구가 자동으로 채워집니다.</li>`
+              : `<li>수선완료로 바꾸면 <b>완성 안내 문자</b> 창이 자동으로 열립니다.</li>
+                 <li>픽업 예정일이 지난 건은 상태와 관계없이 <b>미픽업</b> 탭에 함께 잡힙니다.</li>`}
             <li>접수증은 <b>🖨</b> 버튼에서 미리보기 후 바로 인쇄할 수 있습니다.</li>
             <li>브라우저 메뉴의 <b>홈 화면에 추가</b>로 앱처럼 실행할 수 있습니다.</li>
           </ul>
@@ -5151,7 +5254,7 @@ function exportCSV(){
     rows.push([
       j.no, localDate(j.createdAt), j.customer.name, j.customer.phone, j.item, j.detail,
       Number(j.price||0), PAY_STATUS[j.payStatus]||"", PAY_METHODS[j.payMethod]||"",
-      j.paidAt ? localDate(j.paidAt) : "", j.dueDate||"", ST_LABEL[j.status]||"", j.memo||""
+      j.paidAt ? localDate(j.paidAt) : "", j.dueDate||"", jobStatusLabel(j), j.memo||""
     ]);
   });
   const csv = "\uFEFF" + rows.map(r=>r.map(csvEscape).join(",")).join("\r\n");
@@ -5369,7 +5472,7 @@ document.addEventListener("click", async e=>{
       }
       break;
     }
-    case "filter": { filter.status = actEl.dataset.filter; render(); break; }
+    case "filter": { const f = actEl.dataset.filter; if(jobTabs().some(t=>t.id===f)) filter.status = f; render(); break; }
     case "view": { jobView = actEl.dataset.view; try{ localStorage.setItem(VIEW_KEY, jobView); }catch(e){} render(); break; }
     case "period": { salesPeriod = actEl.dataset.period; render(); break; }
     case "cal-prev": { salesCalYM = shiftMonthKey(salesCalMonth(), -1); salesCalDay = ""; render(); break; }
@@ -5990,7 +6093,16 @@ function checkUrgentAlarms(now){
     fresh.forEach(k=>{ const a = list.find(x=>x.key === k); if(a) notifyUrgent(a); });
   }
   alarmRt.keys = keys;
+  /* 시간이 지나 미픽업으로 자동 분류되는 건이 생기면 접수·작업 목록을 다시 그립니다 */
+  const sig = stageSignature(base);
+  if(lastStageSig && sig !== lastStageSig && tab === "jobs" && !jobModalEl) renderJobBody();
+  lastStageSig = sig;
   return list;
+}
+let lastStageSig = "";
+function stageSignature(now){
+  const base = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  return (state.jobs || []).map(j=>j.id + ":" + boardStageOf(j) + (isUnpicked(j, base) ? "!" : "")).join("|");
 }
 function startUrgentWatch(){
   checkUrgentAlarms();
