@@ -467,6 +467,13 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .sheet-body{padding:16px 18px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1}
 .sheet-foot{display:flex;gap:8px;padding:13px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--line-2);background:#fffdf8;border-radius:0 0 20px 20px}
 .sheet-foot .btn{flex:1}
+/* 접수 모달 하단: '🏷 태그 인쇄' 한 줄 + [삭제/취소][저장] 한 줄 (좁은 화면에서도 버튼이 깨지지 않게) */
+.sheet-foot.col{flex-direction:column;gap:8px}
+.sheet-foot.col > .btn{flex:0 0 auto;width:100%}
+.sheet-foot .foot-row{display:flex;gap:8px}
+.sheet-foot .foot-row .btn{flex:1;min-width:0}
+.btn.tagprint{background:#fdf2ea;color:var(--terra-d);border-color:#eed6c6;font-weight:800}
+.btn.tagprint:hover{background:#fbe8da;border-color:#e3c2ab}
 
 /* 세그먼트/픽 */
 .pick-row{display:flex;gap:6px;flex-wrap:wrap}
@@ -2540,9 +2547,12 @@ function jobModalInner(editing){
         </div>` : ""}
       </div>
     </form>
-    <div class="sheet-foot">
-      ${editing ? `<button class="btn danger" data-act="del" data-id="${d.id}">삭제</button>` : `<button class="btn" data-close>취소</button>`}
-      <button class="btn primary" data-act="save">${editing ? "저장" : "접수 저장"}</button>
+    <div class="sheet-foot col">
+      <button type="button" class="btn tagprint" data-act="save-print-tag" id="jobTagPrintBtn" title="${editing ? "수정 내용을 저장하고 옷 태그 인쇄 화면을 엽니다" : "접수를 저장하고 바로 옷 태그 인쇄 화면을 엽니다"}">🏷 ${editing ? "태그 인쇄" : "저장·태그 인쇄"}</button>
+      <div class="foot-row">
+        ${editing ? `<button class="btn danger" data-act="del" data-id="${d.id}">삭제</button>` : `<button class="btn" data-close>취소</button>`}
+        <button class="btn primary" data-act="save">${editing ? "저장" : "접수 저장"}</button>
+      </div>
     </div>`;
 }
 function urgentNoteHTML(){
@@ -2727,18 +2737,22 @@ function resolveFullPhone(phone){
   if(d.startsWith("010")) return formatPhone010(d);  // 010-1234-5678 형식으로 통일
   return raw;                                        // 02·054·011 등은 입력한 그대로
 }
-function saveDraft(){
-  if(!draft) return;
+/* 접수를 저장합니다. 저장된 접수 건을 돌려줍니다(검증 실패 시 null).
+   opts.quiet = true 이면 "저장했습니다" 토스트 없이 저장만 합니다(바로 태그 인쇄로 이어질 때). */
+function saveDraft(opts){
+  opts = opts || {};
+  if(!draft) return null;
   const name = (draft.customer.name||"").trim();
-  if(!name){ toast("고객명을 입력해 주세요", "warn"); const el=$("#f-name"); if(el) el.focus(); return; }
+  if(!name){ toast("고객명을 입력해 주세요", "warn"); const el=$("#f-name"); if(el) el.focus(); return null; }
   const price = Number(digits(draft.price) || 0);
   refreshItem();
   const picks = (draft.picks && draft.picks.length)
     ? draft.picks.map(p=>({ cat:String(p.cat||""), group:String(p.group||""), label:String(p.label||""), cm:normCm(p.cm) }))
     : null;
+  let saved = null;
   if(draft.id){
     const j = getJob(draft.id);
-    if(!j){ toast("접수 건을 찾지 못했습니다", "warn"); return; }
+    if(!j){ toast("접수 건을 찾지 못했습니다", "warn"); return null; }
     j.customer = { name, phone: resolveFullPhone(draft.customer.phone) };
     j.item = draft.item; j.detail = (draft.detail||"").trim();
     j.picks = picks;
@@ -2750,7 +2764,8 @@ function saveDraft(){
     j.dueDate = draft.dueDate || ""; j.dueTime = normDueTime(draft.dueTime);
     j.memo = (draft.memo||"").trim(); j.photo = draft.photo;
     syncPaidAt(j);
-    toast("저장했습니다", "ok");
+    saved = j;
+    if(!opts.quiet) toast("저장했습니다", "ok");
   }else{
     const now = new Date().toISOString();
     const job = {
@@ -2768,11 +2783,13 @@ function saveDraft(){
       statusHistory:[{status:"received", at:now}]
     };
     state.jobs.push(job);
-    toast("접수 " + job.no + " 저장 완료", "ok");
+    saved = job;
+    if(!opts.quiet) toast("접수 " + job.no + " 저장 완료", "ok");
   }
   closeOverlays();
   jobModalEl = null; draft = null;
   save();
+  return saved;
 }
 /* 결제일(paidAt) 정리 — 매출은 paidAt 이 있는 건만 집계합니다.
    · 선불완료: 접수한 순간 결제된 것으로 보고 접수 시각을 결제일로 둡니다.
@@ -5334,6 +5351,15 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "save": saveDraft(); break;
+    case "save-print-tag": {
+      /* 접수 저장(신규) 또는 수정 내용 저장(상세) 후 바로 옷 태그 출력 미리보기를 엽니다.
+         미리보기 모달은 목록의 🖨 버튼과 같은 흐름(🏷 옷 태그 · 님봇 B1 · 인쇄하기)입니다. */
+      e.stopPropagation();
+      collectForm();
+      const savedJob = saveDraft({ quiet:true });
+      if(savedJob) openReceipt(savedJob.id);
+      break;
+    }
     case "del": {
       const id = actEl.dataset.id;
       if(confirm("이 접수를 삭제할까요? 되돌릴 수 없습니다.")){
