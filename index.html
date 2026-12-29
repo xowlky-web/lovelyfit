@@ -3768,6 +3768,17 @@ function nbWrap(ctx, text, maxW, maxLines){
   }
   return lines;
 }
+/* 라벨 안쪽 여백 — 203dpi 기준 1mm ≈ 8px.
+   · 오른쪽은 프린터 인쇄 끝에서 글자·바코드가 잘리지 않도록 넉넉한 안전 여백(3mm)을 둡니다.
+   · 왼쪽은 1.25mm, 위아래는 1.5mm. */
+function nbLabelPad(k){
+  return {
+    left: Math.max(6, Math.round(10*k)),
+    right: Math.max(12, Math.round(24*k)),
+    top: Math.max(8, Math.round(12*k)),
+    gap: Math.max(4, Math.round(4*k))      // 계좌 글자 끝과 바코드 좌측 Quiet Zone 사이 여분
+  };
+}
 /* 라벨 세로 배치 — 글자 크기를 라벨 높이에 맞춰 키우고, 바코드는 비중을 줄입니다.
    위(상호·고객명·품목·수선내용)는 위에서부터, 아래(바코드·금액)는 아래에서부터 쌓고,
    수선내용 자리가 남는지만 확인합니다. */
@@ -3833,8 +3844,10 @@ function nbLabelCanvas(job, prefs){
   const j = job || {};
   const cu = j.customer || {};
   const k = W / 384;
-  const pad = Math.round(12*k);
-  const inner = W - pad*2;
+  const P = nbLabelPad(k);
+  const padL = P.left, padR = P.right, pad = P.top;
+  const inner = W - padL - padR;
+  const rightX = W - padR;                 // 오른쪽 정렬 기준선(안전 여백 3mm 안쪽)
   const M = nbLabelMetrics(H, k, pad);
   const f = M.f;
   const font = (px, weight) => (weight || 700) + " " + px + "px " + NB_FONT;
@@ -3846,11 +3859,11 @@ function nbLabelCanvas(job, prefs){
   const noShown = nbClip(x, noTxt, inner*0.46);
   const noW = x.measureText(noShown).width;
   x.textAlign = "right";
-  x.fillText(noShown, W-pad, headBase);
+  x.fillText(noShown, rightX, headBase);
   x.textAlign = "left";
   x.font = font(f.shop, 800);
-  x.fillText(nbClip(x, shopNameOf(s), inner - noW - Math.round(10*k)), pad, headBase);
-  x.fillRect(pad, M.rule1, inner, M.ruleH);
+  x.fillText(nbClip(x, shopNameOf(s), inner - noW - Math.round(10*k)), padL, headBase);
+  x.fillRect(padL, M.rule1, inner, M.ruleH);
 
   /* 고객명 + 연락처 */
   const nameBase = M.nameBase;
@@ -3860,11 +3873,11 @@ function nbLabelCanvas(job, prefs){
     x.font = font(f.phone, 700);
     phoneW = x.measureText(phone).width;
     x.textAlign = "right";
-    x.fillText(phone, W-pad, Math.round(nameBase - 3*k));
+    x.fillText(phone, rightX, Math.round(nameBase - 3*k));
     x.textAlign = "left";
   }
   x.font = font(f.name, 800);
-  x.fillText(nbClip(x, cu.name || "-", inner - (phoneW ? phoneW + Math.round(10*k) : 0)), pad, nameBase);
+  x.fillText(nbClip(x, cu.name || "-", inner - (phoneW ? phoneW + Math.round(10*k) : 0)), padL, nameBase);
 
   /* 품목 + 완료예정(날짜·시간) */
   const itemBase = M.itemBase;
@@ -3881,11 +3894,11 @@ function nbLabelCanvas(job, prefs){
       dueW = x.measureText(dueTxt).width;
     }
     x.textAlign = "right";
-    x.fillText(nbClip(x, dueTxt, maxDueW), W-pad, itemBase);
+    x.fillText(nbClip(x, dueTxt, maxDueW), rightX, itemBase);
     x.textAlign = "left";
   }
   x.font = font(f.item, 800);
-  x.fillText(nbClip(x, j.item || "-", inner - (dueW ? dueW + Math.round(10*k) : 0)), pad, itemBase);
+  x.fillText(nbClip(x, j.item || "-", inner - (dueW ? dueW + Math.round(10*k) : 0)), padL, itemBase);
 
   /* 바코드 위치: 아래쪽(금액 → 구분선 → 번호 → 바코드)에서 위로 계산 */
   const bcTop  = M.bcTop;
@@ -3900,23 +3913,22 @@ function nbLabelCanvas(job, prefs){
     const limit = bcTop - Math.round(4*k);
     if(limit >= M.detFirst){
       const maxLines = Math.min(3, Math.max(1, Math.floor((limit - M.detFirst)/lh) + 1));
-      nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, pad, M.detFirst + i*lh));
+      nbWrap(x, detText, inner, maxLines).forEach((ln, i)=>x.fillText(ln, padL, M.detFirst + i*lh));
     }
   }
 
-  /* 바코드 + 입금 계좌 — 계좌가 있으면 왼쪽에 계좌(농협 / 3021598355641 / (박*연)),
-     바코드(+ 접수번호)는 오른쪽 정렬. Code128 좌우 Quiet Zone(10모듈)은 침범하지 않고
-     계좌 영역과 사이에 간격을 둡니다. 계좌가 없으면 예전처럼 가운데 정렬. */
+  /* 바코드 + 입금 계좌 — 계좌가 있으면 왼쪽에 2줄로 크게(농협 (박*연) / 3021598355641),
+     바코드(+ 접수번호)는 오른쪽 안전 여백에 맞춰 우측 정렬. Code128 좌우 Quiet Zone(10모듈)은
+     침범하지 않고 계좌 영역과 사이에 간격을 둡니다. 계좌가 없으면 예전처럼 가운데 정렬. */
   const bankInfo = shopBankInfo(s);
   let acc = null;
   if(bankInfo){
-    const accNumPx0 = Math.max(10, Math.round(f.det * 0.9));
-    const accSmallPx = Math.max(8, Math.round(accNumPx0 * 0.68));
+    /* 열전사에서도 또렷하게 — 예금주를 은행명과 한 줄로 묶고 계좌번호와 같은 큰 글씨(800)로 */
+    const accPx0 = Math.max(9, Math.round(f.det * 0.9));
     const accLines = [];
-    if(bankInfo.bank && bankInfo.num) accLines.push({ t: bankInfo.bank, px: accSmallPx });
-    if(bankInfo.num) accLines.push({ t: bankInfo.num, px: accNumPx0 });
-    else if(bankInfo.bank) accLines.push({ t: bankInfo.bank, px: accNumPx0 });
-    if(bankInfo.holder) accLines.push({ t: "(" + bankInfo.holder + ")", px: accSmallPx });
+    const accHead = [bankInfo.bank, bankInfo.holder ? "(" + bankInfo.holder + ")" : ""].filter(Boolean).join(" ");
+    if(accHead) accLines.push({ t: accHead, px: accPx0 });
+    if(bankInfo.num) accLines.push({ t: bankInfo.num, px: accPx0 });
     const measureAll = () => {
       let w = 0;
       accLines.forEach(ln => { x.font = font(ln.px, 800); w = Math.max(w, x.measureText(ln.t).width); });
@@ -3929,7 +3941,7 @@ function nbLabelCanvas(job, prefs){
       accLines.forEach(ln => { ln.px = Math.max(7, Math.floor(ln.px * ratio)); });
       accW = measureAll();
     }
-    acc = { lines: accLines, w: accW, gap: Math.max(8, Math.round(12*k)) };
+    acc = { lines: accLines, w: accW, gap: P.gap };
   }
   const bcUsable = acc ? Math.max(60, inner - acc.w - acc.gap) : inner;
   const info = nbBarcodeFor(noTxt, bcUsable);
@@ -3937,7 +3949,7 @@ function nbLabelCanvas(job, prefs){
     const m = info.m;
     const bits = info.bits;
     const totalW = (bits.length + 20)*m;
-    const rightEdge = W - pad;
+    const rightEdge = rightX;
     const x0 = acc ? (rightEdge - 10*m - bits.length*m) : (Math.round((W - totalW)/2) + 10*m);
     let i = 0;
     while(i < bits.length){
@@ -3956,8 +3968,8 @@ function nbLabelCanvas(job, prefs){
       for(let li = acc.lines.length - 1; li >= 0; li--){
         const ln = acc.lines[li];
         x.font = font(ln.px, 800);
-        x.fillText(nbClip(x, ln.t, acc.w), pad, yBase);
-        yBase -= Math.round(ln.px * 0.95) + lineGap;
+        x.fillText(nbClip(x, ln.t, acc.w), padL, yBase);
+        yBase -= Math.round(ln.px * 1.15) + lineGap;
       }
       if(noTxt){
         x.font = font(f.bc, 800);
@@ -3974,7 +3986,7 @@ function nbLabelCanvas(job, prefs){
   }
 
   /* 금액 + 결제상태 */
-  x.fillRect(pad, M.rule2, inner, M.ruleH);
+  x.fillRect(padL, M.rule2, inner, M.ruleH);
   const priceBase = M.priceBase;
   const payTxt = [PAY_STATUS[j.payStatus], PAY_METHODS[j.payMethod]].filter(Boolean).join(" · ");
   let payW = 0;
@@ -3982,11 +3994,11 @@ function nbLabelCanvas(job, prefs){
     x.font = font(f.pay, 800);
     payW = x.measureText(payTxt).width;
     x.textAlign = "right";
-    x.fillText(payTxt, W-pad, priceBase - Math.round(1*k));
+    x.fillText(payTxt, rightX, priceBase - Math.round(1*k));
     x.textAlign = "left";
   }
   x.font = font(f.price, 800);
-  x.fillText(nbClip(x, won(j.price), inner - (payW ? payW + Math.round(8*k) : 0)), pad, priceBase);
+  x.fillText(nbClip(x, won(j.price), inner - (payW ? payW + Math.round(8*k) : 0)), padL, priceBase);
 
   return c;
 }
@@ -4292,8 +4304,9 @@ function nbPrefetch(){
 window.lovelyfitLabel = { canvas:nbLabelCanvas, prefs:labelPrefs, btState:nbBtState, sample:nbSampleJob,
   bankLine:shopBankLine, bankInfo:shopBankInfo, receiptCanvas:receiptCardCanvas, receiptText:receiptMessageText,
   receiptSmsHref:receiptSmsHref, barcodeFor:nbBarcodeFor, phoneText:nbPhoneText,
-  metrics:(prefs)=>{ const p = prefs || labelPrefs; const sz = NB_SIZES[p.size] || NB_SIZES["50x30"]; const k = sz.w/384; const pad = Math.round(12*k);
-    return Object.assign({ W:sz.w, H:sz.h, k, pad, inner:sz.w-pad*2 }, nbLabelMetrics(sz.h, k, pad)); } };
+  metrics:(prefs)=>{ const p = prefs || labelPrefs; const sz = NB_SIZES[p.size] || NB_SIZES["50x30"]; const k = sz.w/384; const P = nbLabelPad(k);
+    return Object.assign({ W:sz.w, H:sz.h, k, pad:P.left, padL:P.left, padR:P.right, padT:P.top, gap:P.gap, inner:sz.w-P.left-P.right },
+      nbLabelMetrics(sz.h, k, P.top)); } };
 
 /* =====================================================================
    바코드 스캔 — 옷 태그(님봇 B1 라벨)의 Code128 바코드로 접수를 바로 엽니다.
