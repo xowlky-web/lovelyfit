@@ -652,6 +652,14 @@ textarea.input{min-height:74px;resize:vertical;line-height:1.5}
 .tag-price{font-size:17px;font-weight:850;margin-top:8px;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:baseline}
 .tag-price span{font-size:11px;font-weight:700;color:#777;letter-spacing:0}
 .tag-memo{font-size:10.5px;color:#555;margin-top:6px;border-top:1px dotted #ccc;padding-top:5px;line-height:1.4}
+.rc-bank{display:flex;justify-content:center;align-items:center;margin-top:7px;padding:6px 10px;border-radius:8px;background:#f8f1e5;border:1px solid #eee0cb;font-size:12.5px;font-weight:800;color:#243049;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-align:center}
+.rc-send{margin:12px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:#fffdf8}
+.rc-send-head{display:flex;align-items:baseline;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.rc-send-head b{font-size:13px;font-weight:850;letter-spacing:-.02em}
+.rc-send-head span{margin-left:auto;font-size:11px;font-weight:700;color:#8f8574;white-space:nowrap}
+.rc-send-btns{display:flex;flex-direction:column;gap:8px}
+.rc-send-btns .btn{width:100%;min-width:0;justify-content:center;text-align:center;text-decoration:none}
+.rc-send-hint{margin-top:8px;font-size:10.8px;line-height:1.5;color:#9a9080}
 .barcode{display:flex;align-items:flex-end;gap:0;height:40px;margin:12px 0 3px;justify-content:center}
 .barcode i{display:block;background:#111;height:100%;margin-right:1.5px}
 .barcode .guard{width:3px;background:#111;margin-right:5px}
@@ -1333,9 +1341,15 @@ const PAY_METHODS = { card:"카드", cash:"현금", transfer:"계좌이체" };
    단, ?shop= 으로 들어온 다른 매장에는 이 번호를 절대 폴백하지 않습니다. */
 const DEFAULT_SHOP_PHONE = "010-4639-9084";
 const DEFAULT_SHOP_NAME = IS_MAIN_SHOP ? "러블리핏 수선실" : "우리 수선실";
+/* 본 매장 입금 계좌 — 설정이 비어 있어도 접수증·라벨·문자에는 이 계좌가 표시됩니다.
+   ?shop= 으로 들어온 다른 매장에는 절대 폴백하지 않습니다. */
+const DEFAULT_SHOP_BANK = "농협 3021598355641";
+const DEFAULT_SHOP_BANK_HOLDER = "박*연";
 const DEFAULT_SETTINGS = {
   shopName: DEFAULT_SHOP_NAME,
   shopPhone: IS_MAIN_SHOP ? DEFAULT_SHOP_PHONE : "",
+  shopBank: IS_MAIN_SHOP ? DEFAULT_SHOP_BANK : "",
+  shopBankHolder: IS_MAIN_SHOP ? DEFAULT_SHOP_BANK_HOLDER : "",
   receiptFooter: "방문해 주셔서 감사합니다.\n수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다.",
   smsTemplate: "[{shop}] {name}님, 맡기신 {item} 수선이 완료되었습니다! 편하실 때 방문해 주세요. (금액: {price}원)",
   urgentAlertHours: 3,
@@ -1350,6 +1364,37 @@ const shopPhoneOf = s => {
   if(v) return v;
   return IS_MAIN_SHOP ? DEFAULT_SHOP_PHONE : "";
 };
+/* 입금 계좌: 본 매장은 비어 있으면 기본 계좌(농협 3021598355641)를, 다른 매장은 폴백 없이 빈 값 */
+const shopBankOf = s => {
+  const v = String((s && s.shopBank) || "").trim();
+  if(v) return v;
+  return IS_MAIN_SHOP ? DEFAULT_SHOP_BANK : "";
+};
+/* 예금주: 본 매장 기본 '박*연' · 다른 매장은 빈 값 */
+const shopBankHolderOf = s => {
+  const v = String((s && s.shopBankHolder) || "").trim();
+  if(v) return v;
+  return IS_MAIN_SHOP ? DEFAULT_SHOP_BANK_HOLDER : "";
+};
+/* 화면·문자·PNG용 계좌 한 줄 — "농협 3021598355641(박*연)" (부가 단어 없이) */
+function shopBankLine(s){
+  const base = shopBankOf(s);
+  if(!base) return "";
+  const holder = shopBankHolderOf(s);
+  if(!holder || /\([^()]*\)\s*$/.test(base)) return base;
+  return base + "(" + holder + ")";
+}
+/* 님봇 B1 라벨처럼 좁은 곳에 줄을 나눠 그릴 때 쓰는 조각 */
+function shopBankInfo(s){
+  let base = shopBankOf(s);
+  if(!base) return null;
+  let holder = shopBankHolderOf(s);
+  const pm = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(base);
+  if(pm){ base = pm[1].trim(); if(!holder) holder = pm[2].trim(); }
+  const mm = /^(.*?)([0-9][0-9\- ]*)$/.exec(base);
+  if(mm) return { bank: mm[1].trim(), num: mm[2].replace(/\s+/g, ""), holder, line: shopBankLine(s) };
+  return { bank: "", num: base, holder, line: shopBankLine(s) };
+}
 
 /* =====================================================================
    샘플 데이터 구분
@@ -3161,6 +3206,7 @@ function barcodeHTML(code){
 function receiptHTML(j){
   const s = state.settings;
   const phone = shopPhoneOf(s);
+  const bankLine = shopBankLine(s);
   return `<div class="paper">
     <div class="rc-shop">
       <span class="mk">🧵</span>
@@ -3181,6 +3227,7 @@ function receiptHTML(j){
       <span class="k">${PAY_STATUS[j.payStatus]||""} · ${PAY_METHODS[j.payMethod]||""}</span>
       <span class="v">${won(j.price)}</span>
     </div>
+    ${bankLine ? `<div class="rc-bank" data-rc-bank>${esc(bankLine)}</div>` : ""}
     ${barcodeHTML(j.no)}
     <div class="bc-num">${esc(j.no)}</div>
     <div class="rc-foot">${esc(s.receiptFooter || "")}</div>
@@ -3201,6 +3248,277 @@ function tagHTML(j){
     ${j.memo ? `<div class="tag-memo">${esc(j.memo.slice(0,70))}</div>` : ""}
   </div>`;
 }
+/* ================= 고객님께 접수증 문자 보내기 · 접수증 카드 PNG ================= */
+function receiptMessageText(job){
+  const j = job || {};
+  const s = (state && state.settings) || {};
+  const cu = j.customer || {};
+  const lines = [];
+  lines.push("[" + shopNameOf(s) + "] 접수증 안내");
+  lines.push("접수번호: " + (j.no || "-"));
+  lines.push("고객명: " + (cu.name || "-"));
+  lines.push("품목: " + (j.item || "-"));
+  if(j.detail) lines.push("수선내용: " + j.detail);
+  lines.push("완료예정: " + fmtDueFullWd(j));
+  const pay = [PAY_STATUS[j.payStatus], PAY_METHODS[j.payMethod]].filter(Boolean).join(" · ");
+  lines.push("금액: " + won(j.price) + (pay ? " (" + pay + ")" : ""));
+  const bank = shopBankLine(s);
+  if(bank) lines.push(bank);
+  const phone = shopPhoneOf(s);
+  if(phone) lines.push("문의: " + phone);
+  return lines.join("\n");
+}
+function receiptSmsHref(job){
+  const j = job || {};
+  const phone = digits(j.customer && j.customer.phone);
+  if(!phone) return "";
+  return "sms:" + phone + "?body=" + encodeURIComponent(receiptMessageText(j));
+}
+function rcSendHTML(j){
+  const phone = digits(j.customer && j.customer.phone);
+  const phoneDisp = phone ? phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3") : "";
+  const href = receiptSmsHref(j);
+  const to = phone ? [String((j.customer && j.customer.name) || "").trim(), phoneDisp].filter(Boolean).join(" · ") : "연락처 없음";
+  return '<div class="rc-send" data-rc-send>' +
+    '<div class="rc-send-head"><b>📩 고객님께 접수증 보내기</b><span>' + esc(to) + '</span></div>' +
+    '<div class="rc-send-btns">' +
+      '<a class="btn primary" id="rcSmsLink" data-act="receipt-sms" data-id="' + esc(j.id) + '"' + (href ? ' href="' + esc(href) + '"' : '') + '>📩 접수증 문자 보내기</a>' +
+      '<button type="button" class="btn" id="rcShareBtn" data-act="receipt-share" data-id="' + esc(j.id) + '">📷 접수증 이미지+문자 공유</button>' +
+    '</div>' +
+    '<div class="rc-send-hint">' + (phone ? '수선접수증 카드와 안내 문구가 문자·카톡에 바로 첨부됩니다.' : '고객 연락처가 없어 문자를 보낼 수 없습니다. 접수 상세에서 연락처를 먼저 입력해 주세요.') + '</div>' +
+  '</div>';
+}
+function rcRoundRect(ctx, rx, ry, rw, rh, rr){
+  const r = Math.min(rr, rw/2, rh/2);
+  ctx.beginPath();
+  ctx.moveTo(rx + r, ry);
+  ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+  ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+  ctx.arcTo(rx, ry + rh, rx, ry, r);
+  ctx.arcTo(rx, ry, rx + rw, ry, r);
+  ctx.closePath();
+}
+/* 글자 사이 간격을 준 가운데 정렬 (Canvas letterSpacing 미지원 브라우저는 글자별로) */
+function rcSpacedText(ctx, text, cx, y, gap){
+  const t = String(text == null ? "" : text);
+  try{
+    if("letterSpacing" in ctx){
+      ctx.textAlign = "center";
+      ctx.letterSpacing = gap + "px";
+      ctx.fillText(t, cx, y);
+      ctx.letterSpacing = "0px";
+      ctx.textAlign = "left";
+      return;
+    }
+  }catch(e){}
+  const chars = Array.from(t);
+  let total = 0;
+  ctx.textAlign = "left";
+  chars.forEach(ch => { total += ctx.measureText(ch).width + gap; });
+  total -= gap;
+  let px = cx - total/2;
+  chars.forEach(ch => { ctx.fillText(ch, px, y); px += ctx.measureText(ch).width + gap; });
+}
+/* 정식 수선접수증 카드(receiptHTML과 같은 내용)를 고해상도 PNG로 그립니다 — 문자·카톡 공유용 */
+function receiptCardCanvas(job, scale){
+  const j = job || {};
+  const s = (state && state.settings) || {};
+  const cu = j.customer || {};
+  const sc = scale || 3;
+  const W = 520, padX = 24, shareW = W - padX*2, MAXH = 1500;
+  const work = document.createElement("canvas");
+  work.width = Math.round(W*sc); work.height = Math.round(MAXH*sc);
+  const x = work.getContext("2d");
+  if(!x) return work;
+  x.scale(sc, sc);
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, MAXH);
+  x.textBaseline = "alphabetic";
+  const fontOf = (px, weight) => (weight || 700) + " " + px + "px " + NB_FONT;
+  const navy = "#243049", ink = "#1d1d1d", gray = "#6d6d6d";
+  let y = 24;
+
+  /* 머리글: 상호명 + 전화 */
+  x.fillStyle = "#f7e4d8";
+  rcRoundRect(x, padX, y, 34, 34, 9); x.fill();
+  x.font = "19px " + NB_FONT; x.fillStyle = ink; x.textAlign = "center";
+  x.fillText("🧵", padX + 17, y + 25);
+  x.textAlign = "left";
+  x.font = fontOf(20, 800); x.fillStyle = ink;
+  x.fillText(nbClip(x, shopNameOf(s), shareW - 130), padX + 44, y + 24);
+  const phone = shopPhoneOf(s);
+  if(phone){
+    x.font = fontOf(13.5, 600); x.fillStyle = "#555"; x.textAlign = "right";
+    x.fillText(phone, W - padX, y + 23); x.textAlign = "left";
+  }
+  y += 34 + 12;
+  x.fillStyle = navy; x.fillRect(padX, y, shareW, 2.4); y += 2.4 + 24;
+
+  /* 제목 */
+  x.font = fontOf(15, 800); x.fillStyle = "#444";
+  rcSpacedText(x, "수선접수증", W/2, y, 5);
+  y += 22;
+  if(j.urgent){
+    x.font = fontOf(12, 900); x.fillStyle = "#b8332a";
+    const uw = x.measureText("🚨 긴급").width;
+    rcRoundRect(x, padX, y - 13, uw + 18, 24, 6); x.strokeStyle = "#b8332a"; x.lineWidth = 1.6; x.stroke();
+    x.fillText("🚨 긴급", padX + 9, y + 5);
+    y += 30;
+  }else{
+    y += 4;
+  }
+
+  /* 본문 행들 */
+  const rows = [
+    ["접수번호", String(j.no || "-"), true],
+    ["접수일시", fmtDateTimeWd(j.createdAt), false],
+    ["고객명", String(cu.name || "-"), true],
+    ["연락처", String(cu.phone || "-"), false],
+    ["품목", String(j.item || "-"), false],
+    ["수선내용", String(j.detail || "-"), false],
+    ["완료예정", fmtDueFullWd(j), false]
+  ];
+  if(j.memo) rows.push(["메모", String(j.memo), false]);
+  const kw = 78, vx = padX + kw + 10, vw = shareW - kw - 10;
+  rows.forEach(row => {
+    const k = row[0], v = row[1], big = row[2];
+    const fs = big ? 17 : 15, lh = big ? 23 : 21;
+    x.font = fontOf(fs, 700);
+    const lines = nbWrap(x, v, vw, 12);
+    if(!lines.length) lines.push("-");
+    const base = y + (big ? 17 : 16);
+    x.font = fontOf(15, 700); x.fillStyle = gray;
+    x.fillText(k, padX, base);
+    x.font = fontOf(fs, 700); x.fillStyle = ink;
+    lines.forEach((ln, i)=>x.fillText(ln, vx, base + i*lh));
+    y = base + (lines.length - 1)*lh + 9;
+    x.save(); x.strokeStyle = "#e2dbcd"; x.lineWidth = 1; x.setLineDash([2, 3]);
+    x.beginPath(); x.moveTo(padX, y); x.lineTo(W - padX, y); x.stroke(); x.restore();
+    y += 7;
+  });
+
+  /* 결제 · 금액 */
+  x.fillStyle = navy; x.fillRect(padX, y, shareW, 2.4); y += 2.4 + 25;
+  const payTxt = [PAY_STATUS[j.payStatus], PAY_METHODS[j.payMethod]].filter(Boolean).join(" · ");
+  x.font = fontOf(14, 700); x.fillStyle = "#666";
+  x.fillText(payTxt, padX, y);
+  x.font = fontOf(24, 800); x.fillStyle = ink; x.textAlign = "right";
+  x.fillText(won(j.price), W - padX, y + 1); x.textAlign = "left";
+  y += 15;
+
+  /* 입금 계좌 — "농협 3021598355641(박*연)" */
+  const bank = shopBankLine(s);
+  if(bank){
+    y += 13;
+    const chipH = 32;
+    x.fillStyle = "#f8f1e5";
+    rcRoundRect(x, padX, y, shareW, chipH, 8); x.fill();
+    x.font = fontOf(15, 800); x.fillStyle = navy;
+    x.textAlign = "center";
+    x.fillText(nbClip(x, bank, shareW - 20), W/2, y + 21);
+    x.textAlign = "left";
+    y += chipH;
+  }
+
+  /* Code128 바코드 */
+  const bc = nbBarcodeFor(j.no, shareW);
+  if(bc && bc.bits){
+    y += 20;
+    const m = Math.min(3, bc.m || 1);
+    const totalW = (bc.bits.length + 20) * m;
+    const bcH = 46;
+    const bx = Math.round((W - totalW) / 2) + 10*m;
+    x.fillStyle = ink;
+    let i = 0;
+    while(i < bc.bits.length){
+      if(bc.bits.charAt(i) === "1"){
+        let run = 1;
+        while(bc.bits.charAt(i+run) === "1") run++;
+        x.fillRect(bx + i*m, y, run*m, bcH);
+        i += run;
+      }else i++;
+    }
+    y += bcH + 20;
+    x.font = fontOf(15, 700); x.fillStyle = "#333";
+    rcSpacedText(x, String(j.no || ""), W/2, y, 3.5);
+    y += 12;
+  }
+
+  /* 하단 문구 · 상호/전화 */
+  y += 12;
+  x.save(); x.strokeStyle = "#ddd5c6"; x.lineWidth = 1; x.setLineDash([3, 3]);
+  x.beginPath(); x.moveTo(padX, y); x.lineTo(W - padX, y); x.stroke(); x.restore();
+  y += 22;
+  const foot = String(s.receiptFooter || "").trim();
+  if(foot){
+    x.font = fontOf(13, 500); x.fillStyle = "#777";
+    foot.split("\n").forEach(part => {
+      nbWrap(x, part, shareW, 6).forEach(ln => { x.fillText(ln, padX, y); y += 19; });
+    });
+    y += 4;
+  }
+  x.font = fontOf(13, 600); x.fillStyle = "#999"; x.textAlign = "center";
+  x.fillText([shopNameOf(s), phone].filter(Boolean).join(" · "), W/2, y);
+  x.textAlign = "left";
+  y += 26;
+
+  const H = Math.max(120, Math.ceil(y));
+  const out = document.createElement("canvas");
+  out.width = Math.round(W*sc); out.height = Math.round(H*sc);
+  const o = out.getContext("2d");
+  o.fillStyle = "#ffffff"; o.fillRect(0, 0, out.width, out.height);
+  o.drawImage(work, 0, 0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+function receiptCardFile(j){
+  try{
+    const canvas = receiptCardCanvas(j, 3);
+    const base = "러블리핏_접수증_" + String((j && j.no) || "receipt").replace(/[^\w\-]+/g, "_");
+    const file = dataURLToFile(canvas.toDataURL("image/png"), base);
+    return { canvas, file };
+  }catch(e){ return null; }
+}
+async function shareReceiptWithText(id){
+  const j = getJob(id);
+  if(!j) return;
+  const phone = digits(j.customer && j.customer.phone);
+  if(!phone){ toast("고객 연락처가 없어 접수증을 보낼 수 없어요. 접수 상세에서 연락처를 추가해 주세요.", "warn"); return; }
+  const text = receiptMessageText(j);
+  let made = null;
+  try{ made = receiptCardFile(j); }catch(e){ made = null; }
+  const files = (made && made.file) ? [made.file] : [];
+  const canFiles = !!(files.length && navigator.canShare && (()=>{ try{ return navigator.canShare({ files }); }catch(e){ return false; } })());
+  if(navigator.share && canFiles){
+    try{
+      await navigator.share({ files, text });
+      markNotified(j.id);
+      toast("접수증 이미지와 문자 문구를 공유했어요.", "ok");
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError"){ toast("공유를 취소했어요"); return; }
+    }
+  }
+  if(navigator.share){
+    try{
+      await navigator.share({ text });
+      markNotified(j.id);
+      toast("이 기기에서는 이미지를 함께 보낼 수 없어 문구만 공유했어요.", "warn");
+      return;
+    }catch(err){
+      if(err && err.name === "AbortError"){ toast("공유를 취소했어요"); return; }
+    }
+  }
+  /* 공유 미지원 → 접수증 이미지를 저장하고 안내 */
+  let saved = false;
+  if(made && made.file){
+    try{
+      const url = URL.createObjectURL(made.file);
+      saved = downloadDataURL(url, made.file.name);
+      setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 8000);
+    }catch(e){ saved = false; }
+  }
+  toast(saved ? "접수증 이미지를 저장했어요. 문자 앱에서 사진을 첨부해 보내 주세요."
+              : "이 브라우저에서는 공유가 안 됩니다. 접수증 문자 보내기를 눌러 주세요.", saved ? "ok" : "warn");
+}
 function openReceipt(id){
   const j = getJob(id);
   if(!j) return;
@@ -3215,7 +3533,7 @@ function openReceipt(id){
         <button data-act="rc-mode" data-mode="receipt" style="flex:1">🧾 접수증</button>
       </div>
     </div>
-    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${tagHTML(j)}</div>${nbPanelHTML(j)}</div>
+    <div class="sheet-body"><div class="paper-wrap" id="rcBody">${tagHTML(j)}</div>${rcSendHTML(j)}${nbPanelHTML(j)}</div>
     <div class="sheet-foot">
       <button class="btn" data-close>닫기</button>
       <button class="btn primary" data-act="do-print" data-id="${j.id}">🖨 인쇄하기</button>
@@ -3258,7 +3576,7 @@ const NB_LIB_URLS = [
   "https://unpkg.com/@mmote/niimbluelib@0.50.0/dist/umd/niimbluelib.min.js",
   "https://cdn.jsdelivr.net/npm/@mmote/niimbluelib@0.50.0/dist/umd/niimbluelib.min.js"
 ];
-const labelPrefs = { size:"50x30", copies:1, density:2, phone:"last4" };
+const labelPrefs = { size:"50x30", copies:1, density:2, phone:"full" };
 const nbRt = { lib:null, loading:null, client:null, printing:false };
 
 function nbLoadPrefs(){
@@ -3269,6 +3587,7 @@ function nbLoadPrefs(){
       const c = parseInt(p.copies, 10); if(c >= 1 && c <= 5) labelPrefs.copies = c;
       const d = parseInt(p.density, 10); if(d >= 1 && d <= 5) labelPrefs.density = d;
       if(p.phone === "full") labelPrefs.phone = "full";
+      else if(p.phone === "last4") labelPrefs.phone = "last4";
     }
   }catch(e){}
 }
@@ -3543,13 +3862,41 @@ function nbLabelCanvas(job, prefs){
     }
   }
 
-  /* 바코드 (Code128 · 좌우 여백과 바 두께는 그대로) */
-  const info = nbBarcodeFor(noTxt, inner);
+  /* 바코드 + 입금 계좌 — 계좌가 있으면 왼쪽에 계좌(농협 / 3021598355641 / (박*연)),
+     바코드(+ 접수번호)는 오른쪽 정렬. Code128 좌우 Quiet Zone(10모듈)은 침범하지 않고
+     계좌 영역과 사이에 간격을 둡니다. 계좌가 없으면 예전처럼 가운데 정렬. */
+  const bankInfo = shopBankInfo(s);
+  let acc = null;
+  if(bankInfo){
+    const accNumPx0 = Math.max(10, Math.round(f.det * 0.9));
+    const accSmallPx = Math.max(8, Math.round(accNumPx0 * 0.68));
+    const accLines = [];
+    if(bankInfo.bank && bankInfo.num) accLines.push({ t: bankInfo.bank, px: accSmallPx });
+    if(bankInfo.num) accLines.push({ t: bankInfo.num, px: accNumPx0 });
+    else if(bankInfo.bank) accLines.push({ t: bankInfo.bank, px: accNumPx0 });
+    if(bankInfo.holder) accLines.push({ t: "(" + bankInfo.holder + ")", px: accSmallPx });
+    const measureAll = () => {
+      let w = 0;
+      accLines.forEach(ln => { x.font = font(ln.px, 800); w = Math.max(w, x.measureText(ln.t).width); });
+      return w;
+    };
+    let accW = measureAll();
+    const accMaxW = Math.round(inner * 0.44);
+    if(accW > accMaxW){
+      const ratio = accMaxW / accW;
+      accLines.forEach(ln => { ln.px = Math.max(7, Math.floor(ln.px * ratio)); });
+      accW = measureAll();
+    }
+    acc = { lines: accLines, w: accW, gap: Math.max(8, Math.round(12*k)) };
+  }
+  const bcUsable = acc ? Math.max(60, inner - acc.w - acc.gap) : inner;
+  const info = nbBarcodeFor(noTxt, bcUsable);
   if(info){
     const m = info.m;
-    const totalW = (info.bits.length + 20)*m;
-    const x0 = Math.round((W - totalW)/2) + 10*m;
     const bits = info.bits;
+    const totalW = (bits.length + 20)*m;
+    const rightEdge = W - pad;
+    const x0 = acc ? (rightEdge - 10*m - bits.length*m) : (Math.round((W - totalW)/2) + 10*m);
     let i = 0;
     while(i < bits.length){
       if(bits.charAt(i) === "1"){
@@ -3559,7 +3906,24 @@ function nbLabelCanvas(job, prefs){
         i += run;
       }else i++;
     }
-    if(noTxt){
+    if(acc){
+      /* 왼쪽 계좌 — 아래(예금주)부터 위로 쌓고, 바코드 quiet zone 앞 gap 확보 */
+      x.textAlign = "left";
+      let yBase = bcNumBase;
+      const lineGap = Math.max(1, Math.round(1*k));
+      for(let li = acc.lines.length - 1; li >= 0; li--){
+        const ln = acc.lines[li];
+        x.font = font(ln.px, 800);
+        x.fillText(nbClip(x, ln.t, acc.w), pad, yBase);
+        yBase -= Math.round(ln.px * 0.95) + lineGap;
+      }
+      if(noTxt){
+        x.font = font(f.bc, 800);
+        x.textAlign = "right";
+        x.fillText(nbClip(x, noTxt, bits.length*m), rightEdge, bcNumBase);
+        x.textAlign = "left";
+      }
+    }else if(noTxt){
       x.font = font(f.bc, 800);
       x.textAlign = "center";
       x.fillText(nbClip(x, noTxt, inner), W/2, bcNumBase);
@@ -3811,8 +4175,8 @@ function nbDensityOptions(){
   return [1,2,3,4,5].map(n=>'<option value="' + n + '"' + (labelPrefs.density === n ? " selected" : "") + '>' + n + (n === 2 ? " (기본)" : "") + '</option>').join("");
 }
 function nbPhoneOptions(){
-  return '<option value="last4"' + (labelPrefs.phone === "last4" ? " selected" : "") + '>끝 4자리</option>' +
-         '<option value="full"' + (labelPrefs.phone === "full" ? " selected" : "") + '>전체</option>';
+  return '<option value="full"' + (labelPrefs.phone === "full" ? " selected" : "") + '>전체</option>' +
+         '<option value="last4"' + (labelPrefs.phone === "last4" ? " selected" : "") + '>끝 4자리</option>';
 }
 function nbBadgeHTML(){
   return nbRt.client && nbRt.client.isConnected()
@@ -3884,6 +4248,8 @@ function nbPrefetch(){
 }
 /* 지원·점검용 손잡이 (라벨 캔버스를 밖에서 그려 볼 수 있게) */
 window.lovelyfitLabel = { canvas:nbLabelCanvas, prefs:labelPrefs, btState:nbBtState, sample:nbSampleJob,
+  bankLine:shopBankLine, bankInfo:shopBankInfo, receiptCanvas:receiptCardCanvas, receiptText:receiptMessageText,
+  receiptSmsHref:receiptSmsHref, barcodeFor:nbBarcodeFor, phoneText:nbPhoneText,
   metrics:(prefs)=>{ const p = prefs || labelPrefs; const sz = NB_SIZES[p.size] || NB_SIZES["50x30"]; const k = sz.w/384; const pad = Math.round(12*k);
     return Object.assign({ W:sz.w, H:sz.h, k, pad, inner:sz.w-pad*2 }, nbLabelMetrics(sz.h, k, pad)); } };
 
@@ -4886,6 +5252,15 @@ function settingsViewHTML(){
             <input class="input" id="s-phone" data-set="shopPhone" value="${esc(shopPhoneOf(s))}" placeholder="010-0000-0000" inputmode="tel">
           </div>
           <div class="field">
+            <label for="s-bank">입금 계좌번호</label>
+            <input class="input" id="s-bank" data-set="shopBank" value="${esc(shopBankOf(s))}" placeholder="예) 국민은행 12345678901234" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="s-bank-holder">예금주</label>
+            <input class="input" id="s-bank-holder" data-set="shopBankHolder" value="${esc(shopBankHolderOf(s))}" placeholder="예) 홍길동" autocomplete="off">
+            <div class="hint">접수증·님봇 라벨·고객 문자에 <b>은행명 계좌번호(예금주)</b> 형태로 표시됩니다.${IS_MAIN_SHOP ? " 본 매장 기본 계좌: <b>농협 3021598355641(박*연)</b>" : " 비워 두면 표시하지 않습니다."}</div>
+          </div>
+          <div class="field">
             <label for="s-foot">접수증 하단 인쇄 문구</label>
             <textarea class="input" id="s-foot" data-set="receiptFooter" placeholder="방문해 주셔서 감사합니다.">${esc(s.receiptFooter)}</textarea>
             <div class="hint">줄바꿈도 그대로 인쇄됩니다.</div>
@@ -5370,6 +5745,21 @@ document.addEventListener("click", async e=>{
       break;
     }
     case "sms": markNotified(actEl.dataset.id); break;
+    case "receipt-sms": {
+      e.stopPropagation();
+      const j = getJob(actEl.dataset.id);
+      if(!j) break;
+      const phone = digits(j.customer && j.customer.phone);
+      if(!phone){
+        e.preventDefault();
+        toast("고객 연락처가 없어 문자를 보낼 수 없어요. 접수 상세에서 연락처를 추가해 주세요.", "warn");
+        break;
+      }
+      markNotified(j.id);
+      /* href(sms:...) 기본 동작으로 문자 앱을 열어요 */
+      break;
+    }
+    case "receipt-share": { e.stopPropagation(); await shareReceiptWithText(actEl.dataset.id); break; }
     case "share-photo": { await sharePhotoWithText(actEl.dataset.id); break; }
     case "copy-msg": {
       const ta = $("#msgText");
