@@ -9,3 +9,11 @@
 ## 고칠 때
 
 `index.html`을 수정해 `main`에 푸시하면 GitHub Pages에 그대로 반영됩니다(1~2분).
+
+## 공식 홈페이지 (`home/`)
+
+손님용 수선실 안내와 사장님용 스마트관리 도입안내를 한 페이지에 담은 공식 홈페이지입니다. 상단 탭으로 오가며(`#store` / `#business`, `?tab=business`), 앱(`index.html`)·계좌이체(`pay.html`)와는 별개 파일입니다.
+
+- 주소: https://xowlky-web.github.io/lovelyfit/home/
+- 파일: `home/index.html` + `home/assets/` (로고·실제 화면 캡처·오픈채팅 QR)
+- 메뉴판은 `index.html`의 `const MENU`(9개 대분류·92개 품목)를 옮겨 둔 것이라, 앱 메뉴판을 바꾸면 `home/index.html`의 `MENU`도 함께 맞춰 주세요.

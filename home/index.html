@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<title>러블리핏 | 구미 상모동 의류 수선·리폼 아틀리에</title>
+<meta name="description" content="구미 상모동 러블리핏 의류 수선·리폼 아틀리에 — 9개 대분류 92개 품목 공개 메뉴판, 매장 주소·전화·계좌이체 안내. 수선실·세탁소 사장님을 위한 스마트관리 도입안내도 함께합니다.">
+<link rel="canonical" href="https://xowlky-web.github.io/lovelyfit/home/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="러블리핏">
+<meta property="og:title" content="러블리핏 | 구미 상모동 의류 수선·리폼 아틀리에">
+<meta property="og:description" content="아끼는 옷 한 벌, 한 치까지 다시 맞춰 드립니다. 수선 품목·가격표와 매장 안내, 그리고 수선실 사장님용 스마트관리 도입안내.">
+<meta property="og:url" content="https://xowlky-web.github.io/lovelyfit/home/">
+<meta property="og:image" content="https://xowlky-web.github.io/lovelyfit/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ============================================================
+   러블리핏 공식 홈페이지 — 손님용 수선실 안내 + 사장님용 도입안내
+   단일 파일 · 외부 의존: Pretendard 폰트 CDN
+   ============================================================ */
+:root{
+  --ivory:#FAF7F2;
+  --paper:#FFFDF9;
+  --cream:#F3ECE1;
+  --cream-2:#EFE6D8;
+  --navy:#1E2A3A;
+  --navy-2:#2A3A50;
+  --ink:#1E2A3A;
+  --ink-2:#48566A;
+  --muted:#867D6D;
+  --terra:#C86D51;
+  --terra-d:#A9542F;
+  --terra-soft:#F8E6DA;
+  --gold:#F3C56B;
+  --gold-2:#E7B14E;
+  --gold-soft:#FBEFD2;
+  --sage:#4F7A5F;
+  --line:#E9DFD0;
+  --line-2:#F1E9DC;
+  --head-h:68px;
+  --pad:20px;
+  --r:22px;
+  --shadow:0 1px 2px rgba(30,42,58,.05), 0 22px 44px -28px rgba(30,42,58,.38);
+  --shadow-sm:0 1px 2px rgba(30,42,58,.05), 0 10px 22px -16px rgba(30,42,58,.3);
+  --font:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);font-weight:450;font-size:16px;line-height:1.62;
+  letter-spacing:-.012em;color:var(--ink);background:var(--ivory);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+img{max-width:100%}
+::selection{background:var(--terra-soft);color:var(--ink)}
+:focus-visible{outline:2.5px solid var(--terra);outline-offset:3px;border-radius:8px}
+[id]{scroll-margin-top:calc(var(--head-h) + 16px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 상단 고정 헤더 ---------- */
+.site-head{
+  position:sticky;top:0;z-index:60;
+  background:rgba(250,247,242,.9);
+  -webkit-backdrop-filter:saturate(1.35) blur(16px);backdrop-filter:saturate(1.35) blur(16px);
+  border-bottom:1px solid rgba(226,214,197,.85);
+}
+.head-in{max-width:1180px;margin:0 auto;padding:11px var(--pad);display:flex;align-items:center;gap:18px;min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:0 0 auto}
+.brand img{display:block;height:30px;width:auto}
+.brand-sub{font-size:11.5px;line-height:1.3;color:var(--muted);letter-spacing:-.005em;padding-left:12px;border-left:1px solid var(--line);white-space:nowrap}
+.brand-sub b{display:block;font-weight:700;color:var(--ink-2)}
+.switch{margin-left:auto;display:flex;gap:3px;padding:4px;border-radius:999px;background:var(--cream-2);border:1px solid #E5D8C4;box-shadow:inset 0 1px 2px rgba(30,42,58,.05)}
+.switch a{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:999px;white-space:nowrap;
+  font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:#6C6454;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.switch a svg{width:15px;height:15px;opacity:.7}
+.switch a:hover{color:var(--ink)}
+.switch a[aria-selected="true"]{background:var(--navy);color:#fff;box-shadow:0 10px 20px -12px rgba(30,42,58,.85)}
+.switch a[aria-selected="true"] svg{opacity:.95}
+.switch a:focus-visible{outline-offset:2px}
+
+/* ---------- 버튼 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;padding:0 22px;border-radius:15px;
+  font-size:16px;font-weight:700;letter-spacing:-.025em;line-height:1.2;text-align:center;
+  border:1px solid transparent;cursor:pointer;
+  transition:transform .12s ease,background .18s ease,box-shadow .18s ease,border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn svg{width:19px;height:19px;flex:0 0 19px}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:0 16px 28px -18px rgba(30,42,58,.95)}
+.btn-primary:hover{background:#17222F}
+.btn-terra{background:var(--terra);color:#fff;box-shadow:0 16px 28px -18px rgba(200,109,81,.95)}
+.btn-terra:hover{background:var(--terra-d)}
+.btn-ghost{background:var(--paper);color:var(--navy);border-color:var(--line);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:#D6C3AB;background:#fff}
+.btn-kakao{background:#FEE500;color:#1B1A0F;box-shadow:0 16px 28px -18px rgba(254,229,0,.9);font-weight:800}
+.btn-kakao:hover{background:#F5DC00}
+.btn-light{background:rgba(255,255,255,.1);color:#FFFDF8;border-color:rgba(255,255,255,.24)}
+.btn-light:hover{background:rgba(255,255,255,.17)}
+.btn-sm{min-height:44px;padding:0 16px;font-size:14.5px;border-radius:12px}
+.btn-block{width:100%}
+
+/* ---------- 공통 섹션 ---------- */
+.panel{display:block}
+.sec{padding:78px 0 84px;border-top:1px solid var(--line);position:relative}
+.sec-head{max-width:740px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--terra-d);text-transform:uppercase}
+.eyebrow::before{content:"";width:18px;border-top:2px solid var(--terra);opacity:.7}
+.eyebrow.light{color:var(--gold)}
+.eyebrow.light::before{border-color:var(--gold)}
+.sec h2{font-size:clamp(26px,3.3vw,40px);font-weight:800;letter-spacing:-.045em;line-height:1.18;margin-top:12px;color:var(--ink)}
+.sec-lead{margin-top:16px;font-size:16.5px;line-height:1.72;color:var(--ink-2);max-width:660px}
+.sec-lead b{color:var(--ink);font-weight:700}
+
+/* ============================================================
+   탭 1 — 손님용 수선실 안내
+   ============================================================ */
+.shero{
+  position:relative;overflow:hidden;padding:62px 0 58px;
+  background:
+    radial-gradient(820px 500px at 88% 6%, rgba(200,109,81,.15), transparent 62%),
+    radial-gradient(640px 440px at 4% 0%, rgba(243,197,107,.2), transparent 62%),
+    var(--ivory);
+}
+.shero::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:22px;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(90deg, rgba(30,42,58,.28) 0 1px, transparent 1px 12px) bottom / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, rgba(30,42,58,.42) 0 1px, transparent 1px 60px) bottom / 100% 16px no-repeat;
+}
+.shero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center;position:relative;z-index:1}
+.shero h1{font-size:clamp(31px,4.6vw,56px);font-weight:800;letter-spacing:-.05em;line-height:1.14;margin-top:18px;color:var(--ink)}
+.shero h1 em{font-style:normal;color:var(--terra);position:relative;white-space:nowrap}
+.shero .lead{margin-top:22px;font-size:clamp(15.5px,1.5vw,18px);line-height:1.72;color:var(--ink-2);max-width:560px}
+.shero .lead b{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.hero-facts li{display:inline-flex;align-items:center;gap:7px}
+.hero-facts svg{width:16px;height:16px;color:var(--sage);flex:0 0 16px}
+
+/* 히어로 아트 — 수선 접수표 티켓 */
+.hero-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:400px}
+.hero-art .glow{position:absolute;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 35% 30%, rgba(200,109,81,.34), rgba(243,197,107,.2) 55%, transparent 72%);filter:blur(6px)}
+.hero-art .ring{position:absolute;width:330px;height:330px;border-radius:50%;border:1.5px dashed rgba(200,109,81,.45)}
+.ticket{
+  position:relative;width:300px;background:var(--paper);border:1px solid #EADFCF;border-radius:20px;
+  padding:22px 22px 18px;transform:rotate(-2.4deg);
+  box-shadow:0 40px 70px -38px rgba(30,42,58,.55), 0 2px 0 #fff inset;
+}
+.ticket::before,.ticket::after{content:"";position:absolute;top:120px;width:22px;height:22px;border-radius:50%;background:var(--ivory);border:1px solid #EADFCF}
+.ticket::before{left:-12px;clip-path:inset(0 0 0 50%)}
+.ticket::after{right:-12px;clip-path:inset(0 50% 0 0)}
+.tk-top{display:flex;justify-content:space-between;align-items:baseline}
+.tk-brand{font-size:17px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.tk-no{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.tk-cut{border-top:2px dashed #E3D5C0;margin:14px 0 14px}
+.tk-item{font-size:12.5px;font-weight:700;color:var(--terra-d);letter-spacing:.02em}
+.tk-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px}
+.tk-name{font-size:22px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.tk-cm{font-size:15px;font-weight:800;color:#3E5E86;background:#E9F0F8;border-radius:9px;padding:3px 9px;font-variant-numeric:tabular-nums}
+.tk-row2{display:flex;justify-content:space-between;align-items:baseline}
+.tk-row2 span{font-size:12.5px;color:var(--muted);font-weight:600}
+.tk-row2 b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.tk-bars{height:42px;margin-top:12px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#1E2A3A 0 2px,transparent 2px 4px,#1E2A3A 4px 5px,transparent 5px 8px,#1E2A3A 8px 12px,transparent 12px 14px,#1E2A3A 14px 15px,transparent 15px 19px);
+  opacity:.88}
+.tk-foot{margin-top:9px;font-size:12.5px;color:var(--ink-2);text-align:center;font-weight:600}
+.art-note{position:absolute;bottom:14px;right:6px;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);padding:7px 12px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.art-note i{width:9px;height:9px;border-radius:50%;background:var(--terra);display:inline-block}
+.art-note i:nth-child(2){background:var(--gold-2)}
+.art-note i:nth-child(3){background:var(--sage)}
+
+/* ---------- 01 메뉴판 ---------- */
+.menu-tools{position:sticky;top:var(--head-h);z-index:40;padding:12px 0 12px;margin:0 -8px;background:rgba(250,247,242,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.menu-tools .inner{padding:0 8px}
+.search{position:relative}
+.search svg.sico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted);pointer-events:none}
+.search input{
+  width:100%;height:54px;border-radius:16px;border:1px solid var(--line);background:var(--paper);
+  padding:0 48px 0 46px;font-family:inherit;font-size:16px;font-weight:550;color:var(--ink);
+  box-shadow:var(--shadow-sm);transition:border-color .15s ease,box-shadow .15s ease;appearance:none;-webkit-appearance:none;
+}
+.search input::placeholder{color:#A29785;font-weight:450}
+.search input:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 4px rgba(200,109,81,.14), var(--shadow-sm)}
+.search .clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;display:none;align-items:center;justify-content:center;color:var(--ink-2)}
+.search .clear svg{width:16px;height:16px}
+.search.has .clear{display:inline-flex}
+.search .clear:hover{background:var(--cream)}
+.chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:999px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink-2);
+  font-size:14px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+}
+.chip b{font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:#D6C3AB;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed="true"] b{color:#A9B8CB}
+.menu-meta{margin-top:16px;font-size:13.5px;color:var(--muted);font-weight:550}
+.menu-meta b{color:var(--terra-d);font-weight:750}
+.menu-list{margin-top:14px;display:flex;flex-direction:column;gap:16px}
+.menu-cat{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px 24px 14px;box-shadow:var(--shadow-sm)}
+.menu-cat-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+.menu-cat h3{font-size:20px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.menu-cat h3 mark{background:#FBE3B6}
+.menu-cat-h span{font-size:12.5px;font-weight:650;color:var(--muted)}
+.menu-group{margin-top:19px}
+.menu-gname{font-size:12.5px;font-weight:750;letter-spacing:.04em;color:var(--terra-d);margin-bottom:1px}
+.menu-items{display:grid;grid-template-columns:1fr;column-gap:44px}
+.menu-items.plain{margin-top:2px}
+.mi{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dotted #E4D8C6;min-width:0}
+.mi:last-child{border-bottom-color:transparent}
+.mi .lb{font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:-.022em}
+.mi .dots{flex:1 1 14px;min-width:12px;border-bottom:1.5px dotted #DCCDB7;transform:translateY(-4px)}
+.mi .pr{font-size:15.5px;font-weight:750;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mi .pr.consult{color:var(--terra-d);font-weight:700;font-size:13.5px;letter-spacing:-.01em}
+mark{background:#FBE3B6;color:inherit;border-radius:3px;padding:0 1px}
+.menu-empty{margin-top:14px;padding:44px 24px;text-align:center;background:var(--paper);border:1.5px dashed #DFD1BC;border-radius:24px}
+.menu-empty .eico{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:var(--terra-soft);color:var(--terra-d);display:grid;place-items:center}
+.menu-empty .eico svg{width:26px;height:26px}
+.menu-empty h3{font-size:19px;font-weight:800;letter-spacing:-.03em}
+.menu-empty p{margin-top:8px;color:var(--ink-2);font-size:15px;line-height:1.65}
+.menu-empty .btn{margin-top:18px}
+.menu-foot{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 24px;background:linear-gradient(120deg,#FBF2E6,#F8EADF);border:1px solid #F0DCCB;border-radius:22px}
+.menu-foot p{font-size:14.5px;color:var(--ink-2);line-height:1.6;max-width:640px}
+.menu-foot b{color:var(--ink);font-weight:750}
+
+/* ---------- 02 이용 안내 ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:26px 26px 26px;box-shadow:var(--shadow-sm)}
+.step .sico{width:46px;height:46px;border-radius:14px;background:var(--terra-soft);color:var(--terra-d);display:grid;place-items:center;margin-bottom:18px}
+.step .sico svg{width:23px;height:23px}
+.step .n{position:absolute;top:26px;right:26px;font-size:12.5px;font-weight:800;letter-spacing:.1em;color:#C9BBA6}
+.step h3{font-size:19.5px;font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.step p{margin-top:9px;font-size:15px;line-height:1.68;color:var(--ink-2)}
+.notice{margin-top:16px;display:flex;align-items:flex-start;gap:10px;padding:15px 18px;border-radius:16px;background:var(--cream);border:1px solid #EADFCE;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.notice svg{width:17px;height:17px;flex:0 0 17px;margin-top:2px;color:var(--terra-d)}
+.notice b{font-weight:750;color:var(--ink)}
+
+/* ---------- 03 매장 정보 & 계좌이체 ---------- */
+.info-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:18px;align-items:stretch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow)}
+.card > .card-lab{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.1em;color:var(--terra-d);text-transform:uppercase}
+.card > .card-lab svg{width:15px;height:15px}
+.card h3{margin-top:10px;font-size:22px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.kv{display:flex;gap:14px;padding:15px 0;border-bottom:1px dashed var(--line)}
+.kv:last-of-type{border-bottom:0}
+.kv .k{flex:0 0 78px;font-size:13.5px;font-weight:650;color:var(--muted);padding-top:2px}
+.kv .v{font-size:16px;font-weight:650;color:var(--ink);line-height:1.55;letter-spacing:-.02em}
+.kv .v small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.kv .v a{color:var(--terra-d);font-weight:750;font-variant-numeric:tabular-nums}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pay-card{background:linear-gradient(158deg,#2B3B54 0%,#1E2A3A 58%,#18222F 100%);color:#F6F1E8;border-color:transparent;box-shadow:0 34px 60px -34px rgba(30,42,58,.85);position:relative;overflow:hidden}
+.pay-card::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(200,109,81,.5),transparent 68%);pointer-events:none}
+.pay-card .card-lab{color:var(--gold)}
+.pay-card .bank{margin-top:16px;font-size:15px;font-weight:750;color:#F3C9B7;letter-spacing:.01em}
+.pay-card .num{margin-top:2px;font-size:clamp(27px,3vw,34px);font-weight:800;letter-spacing:.005em;color:#FFFDF8;font-variant-numeric:tabular-nums;line-height:1.25;word-break:keep-all}
+.pay-card .holder{margin-top:4px;font-size:14.5px;color:#B8C4D4;font-weight:600}
+.pay-card .pay-note{margin-top:20px;font-size:13.5px;line-height:1.65;color:#B8C4D4;position:relative;z-index:1}
+.pay-card .card-actions{position:relative;z-index:1;margin-top:18px}
+.pay-card .btn-ghost{background:rgba(255,255,255,.09);color:#FFFDF8;border-color:rgba(255,255,255,.22);box-shadow:none}
+.pay-card .btn-ghost:hover{background:rgba(255,255,255,.16)}
+
+/* ============================================================
+   탭 2 — 사장님용 도입안내 (B2B)
+   ============================================================ */
+.bhero{
+  position:relative;overflow:hidden;padding:64px 0 52px;color:#F3EEE4;
+  background:
+    radial-gradient(920px 540px at 90% -12%, rgba(200,109,81,.46), transparent 62%),
+    radial-gradient(720px 460px at 2% 108%, rgba(243,197,107,.17), transparent 60%),
+    linear-gradient(164deg,#23314A 0%,#1E2A3A 52%,#17212E 100%);
+}
+.bhero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:58px 58px;
+  -webkit-mask-image:radial-gradient(760px 480px at 24% 6%,#000,transparent 76%);mask-image:radial-gradient(760px 480px at 24% 6%,#000,transparent 76%);
+}
+.bhero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center}
+.badge-eb{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:rgba(243,197,107,.13);border:1px solid rgba(243,197,107,.42);color:var(--gold);font-size:13px;font-weight:750;letter-spacing:-.01em}
+.badge-eb i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(243,197,107,.2)}
+.bhero h1{margin-top:20px;font-size:clamp(30px,4.3vw,54px);font-weight:800;letter-spacing:-.05em;line-height:1.16;color:#FFFDF8}
+.bhero h1 em{font-style:normal;color:var(--gold)}
+.bhero .lead{margin-top:20px;font-size:clamp(15.5px,1.5vw,18px);line-height:1.72;color:#C6D0DD;max-width:620px}
+.bhero .lead b{color:#FFFDF8;font-weight:700}
+.bhero .cta-row{margin-top:28px}
+.bhero .openchat-url{margin-top:14px;font-size:13.5px;color:#9FB0C4;font-weight:550;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bhero .openchat-url a{color:var(--gold);font-weight:700;border-bottom:1px solid rgba(243,197,107,.4);padding-bottom:1px}
+.bhero .openchat-url a:hover{border-bottom-color:var(--gold)}
+.effect{margin-top:38px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:16px 20px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(243,197,107,.26)}
+.effect .lab{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+.effect ol{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.effect li{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#D5DEEA;letter-spacing:-.02em;white-space:nowrap}
+.effect li.eff-lead{color:#FFFDF8;font-weight:750}
+.effect li:last-child{color:var(--gold);font-weight:800}
+.effect .arr{color:var(--gold);opacity:.7;width:15px;height:15px;flex:0 0 15px}
+
+/* 시연 영상 — 클릭 재생 */
+.video-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.video{
+  position:relative;width:min(272px,74vw);aspect-ratio:9/16;border-radius:28px;overflow:hidden;display:block;
+  background:
+    radial-gradient(220px 220px at 74% 16%, rgba(200,109,81,.55), transparent 66%),
+    radial-gradient(240px 260px at 14% 88%, rgba(243,197,107,.24), transparent 66%),
+    linear-gradient(165deg,#2C3D57 0%,#18222F 70%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 46px 80px -38px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.14);
+  cursor:pointer;text-align:left;color:#FFFDF8;padding:0;
+}
+.video .v-top{position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between}
+.video .v-top img{height:16px;width:auto;opacity:.95}
+.video .v-top span{font-size:10.5px;font-weight:750;letter-spacing:.1em;color:#E9D8B8;border:1px solid rgba(233,216,184,.4);padding:3px 8px;border-radius:999px}
+.video .v-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#FFFDF8;color:var(--navy);display:grid;place-items:center;box-shadow:0 0 0 12px rgba(255,253,248,.14),0 20px 34px -14px rgba(0,0,0,.7);transition:transform .18s ease}
+.video .v-play svg{width:28px;height:28px;margin-left:4px}
+.video:hover .v-play{transform:translate(-50%,-50%) scale(1.06)}
+.video .v-bottom{position:absolute;left:18px;right:18px;bottom:20px;text-align:left}
+.video .v-bottom b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.03em;line-height:1.32;color:#FFFDF8}
+.video .v-bottom span{display:block;margin-top:5px;font-size:12px;color:#B9C6D8;font-weight:600}
+.video-frame{position:relative;width:min(272px,74vw);aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 46px 80px -38px rgba(0,0,0,.9);background:#0E1620;border:1px solid rgba(255,255,255,.16)}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-link{font-size:13px;font-weight:650;color:#B9C6D8;display:inline-flex;align-items:center;gap:6px}
+.video-link:hover{color:#fff}
+.video-link svg{width:14px;height:14px}
+
+/* 핵심 기능 */
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:6px}
+.feat{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:30px 30px 28px;box-shadow:var(--shadow-sm);overflow:hidden}
+.feat .fico{width:52px;height:52px;border-radius:15px;background:linear-gradient(150deg,#FBEDE3,#F4D4C2);color:var(--terra-d);display:grid;place-items:center;margin-bottom:20px;border:1px solid #F1D8C8}
+.feat .fico svg{width:26px;height:26px}
+.feat .fn{position:absolute;top:26px;right:28px;font-size:34px;font-weight:800;letter-spacing:-.04em;color:#EFE5D5;line-height:1;font-variant-numeric:tabular-nums}
+.feat h3{font-size:21px;font-weight:800;letter-spacing:-.04em;color:var(--ink);line-height:1.3}
+.feat p{margin-top:10px;font-size:15.5px;line-height:1.7;color:var(--ink-2)}
+.feat p b{color:var(--ink);font-weight:700}
+.mini-feats{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mini-feats .mlab{font-size:13px;font-weight:750;color:var(--muted);margin-right:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--cream);border:1px solid #EADFCE;font-size:13.5px;font-weight:650;color:var(--ink-2);letter-spacing:-.02em}
+.pill svg{width:14px;height:14px;color:var(--terra-d)}
+
+/* 실제 화면 미리보기 */
+.shots{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:6px}
+.shot{grid-column:span 6;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.shot.c{grid-column:span 5}
+.shot.d{grid-column:span 7}
+.shot .ph{flex:1;background:linear-gradient(180deg,#FBF6EE,#F4EBDD);padding:14px;display:flex;align-items:center;justify-content:center}
+.shot img{display:block;width:100%;height:auto;border-radius:13px;border:1px solid rgba(233,223,208,.9);box-shadow:0 14px 26px -18px rgba(30,42,58,.45)}
+.shot figcaption{display:flex;align-items:center;gap:9px;padding:14px 18px 16px;font-size:14px;font-weight:700;color:var(--ink-2);letter-spacing:-.02em}
+.shot figcaption i{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--terra-d)}
+
+/* 도입 패키지 (다크 섹션) */
+.sec.pricing{
+  border-top:0;color:#F3EEE4;
+  background:
+    radial-gradient(860px 520px at 88% 0%, rgba(200,109,81,.26), transparent 62%),
+    radial-gradient(680px 440px at 0% 100%, rgba(243,197,107,.1), transparent 60%),
+    linear-gradient(180deg,#1B2636 0%,#1E2A3A 42%,#18222F 100%);
+}
+.sec.pricing .eyebrow{color:var(--gold)}
+.sec.pricing .eyebrow::before{border-color:var(--gold)}
+.sec.pricing h2{color:#FFFDF8}
+.sec.pricing .sec-lead{color:#B9C5D4}
+.sec.pricing .sec-lead b{color:#FFFDF8}
+.price-grid{display:grid;grid-template-columns:1.22fr .78fr;gap:18px;align-items:start;margin-top:4px}
+.price-col{display:flex;flex-direction:column;gap:18px}
+.pcard{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:28px 28px 26px;overflow:hidden}
+.pcard .pc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pc-lab{font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--gold)}
+.pc-badge{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;background:var(--terra);color:#fff;font-size:12px;font-weight:750;letter-spacing:-.01em}
+.pc-badge.soft{background:rgba(243,197,107,.16);color:var(--gold);border:1px solid rgba(243,197,107,.35)}
+.price-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px}
+.price-line s{font-size:16px;font-weight:600;color:rgba(255,255,255,.52);text-decoration-thickness:1.5px}
+.price-line b{font-size:clamp(34px,4.2vw,50px);font-weight:800;letter-spacing:-.045em;line-height:1.05;color:#FFFDF8;font-variant-numeric:tabular-nums}
+.price-line b.gold{color:var(--gold)}
+.price-line .won{font-size:19px;font-weight:750;color:#D8E0EA}
+.pc-sub{margin-top:6px;font-size:15px;color:#C6D0DD;line-height:1.6;font-weight:550}
+.ticks{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.ticks li{position:relative;padding-left:26px;font-size:14.5px;line-height:1.6;color:#D3DCE8;font-weight:500}
+.ticks li svg{position:absolute;left:0;top:4px;width:16px;height:16px;color:var(--gold)}
+.ticks li b{color:#FFFDF8;font-weight:700}
+.pc-note{margin-top:14px;font-size:12.5px;color:#93A1B5;line-height:1.6}
+
+/* 장비 체크 계산기 */
+.calc .pc-note{margin-top:6px}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);margin-top:14px}
+.seg button{height:34px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:700;color:#B7C3D2;letter-spacing:-.02em;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"]{background:#FFFDF8;color:var(--navy)}
+.calc-opts{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.copt{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:border-color .15s,background .15s}
+.copt:hover{border-color:rgba(243,197,107,.4)}
+.copt input{position:absolute;opacity:0;width:1px;height:1px}
+.copt .box{flex:0 0 24px;width:24px;height:24px;border-radius:8px;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s,color .15s}
+.copt .box svg{width:14px;height:14px}
+.copt input:checked + .box{background:var(--terra);border-color:var(--terra);color:#fff}
+.copt input:focus-visible + .box{outline:2.5px solid var(--gold);outline-offset:2px}
+.copt .ot{flex:1;min-width:0;font-size:15px;font-weight:650;color:#FFFDF8;letter-spacing:-.02em;line-height:1.4}
+.copt .ot small{display:block;font-size:12px;font-weight:500;color:#93A1B5;margin-top:1px}
+.copt .op{font-size:15px;font-weight:750;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.copt.is-jeju{border-style:dashed}
+.calc-total{margin-top:16px;padding:18px 18px 16px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1)}
+.ct-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:14px;color:#B9C5D4}
+.ct-row b{font-size:14.5px;font-weight:700;color:#DCE4EE;font-variant-numeric:tabular-nums}
+.ct-row small{font-size:12px;color:#8D9CB0}
+.ct-sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:8px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.2)}
+.ct-sum span{font-size:14.5px;font-weight:750;color:#FFFDF8}
+.ct-sum span small{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:650;color:var(--gold);background:rgba(243,197,107,.14);padding:2px 8px;border-radius:999px}
+.ct-sum strong{font-size:clamp(28px,3.4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.ct-alt{margin-top:10px;font-size:13px;color:#A9B7C9;text-align:right}
+.ct-alt b{color:#DCE4EE;font-weight:700}
+.calc-foot{margin-top:12px;font-size:12px;color:#8D9CB0;line-height:1.6}
+
+/* 월 관리비 / 얼리버드 / 제주 */
+.pcard.gold{border-color:rgba(243,197,107,.45);background:linear-gradient(170deg,rgba(243,197,107,.16),rgba(243,197,107,.05))}
+.pcard.gold .pc-lab{color:var(--gold)}
+.eb-line{margin-top:12px;font-size:22px;font-weight:800;letter-spacing:-.04em;color:#FFFDF8;line-height:1.35}
+.eb-line b{color:var(--gold)}
+.pcard p.eb-note{margin-top:10px;font-size:14px;line-height:1.65;color:#D3DCE8}
+.pcard p.eb-note b{color:#FFFDF8;font-weight:700}
+.pcard .monthly-line{display:flex;align-items:baseline;gap:6px;margin-top:12px}
+.pcard .monthly-line b{font-size:clamp(34px,4vw,46px);font-weight:800;letter-spacing:-.045em;color:#FFFDF8;line-height:1;font-variant-numeric:tabular-nums}
+.pcard .monthly-line span{font-size:16px;font-weight:650;color:#C6D0DD}
+.instal{margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.24);font-size:13.5px;color:#C6D0DD;line-height:1.55}
+.instal b{color:var(--gold);font-weight:750}
+
+/* 도입 절차 */
+.flow{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.flow .step{background:var(--paper)}
+.flow .step .n{color:var(--terra);font-size:13px}
+.flow .step h3{margin-top:2px}
+
+/* FAQ */
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:6px;max-width:920px}
+.qa{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden;transition:border-color .18s ease}
+.qa[open]{border-color:#DEC9B4}
+.qa summary{display:flex;align-items:flex-start;gap:14px;padding:21px 24px;cursor:pointer;list-style:none;font-size:16.5px;font-weight:750;letter-spacing:-.03em;color:var(--ink);line-height:1.45}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary .q{flex:0 0 26px;width:26px;height:26px;border-radius:9px;background:var(--terra-soft);color:var(--terra-d);display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:-1px}
+.qa summary .qt{flex:1;min-width:0}
+.qa summary .pm{flex:0 0 22px;width:22px;height:22px;margin-top:2px;color:var(--muted);transition:transform .22s ease;position:relative}
+.qa summary .pm::before,.qa summary .pm::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
+.qa summary .pm::before{width:13px;height:2px}
+.qa summary .pm::after{width:2px;height:13px;transition:opacity .2s ease}
+.qa[open] summary .pm{color:var(--terra-d)}
+.qa[open] summary .pm::after{opacity:0}
+.qa .a{padding:0 24px 22px 64px;font-size:15px;line-height:1.72;color:var(--ink-2)}
+.qa .a b{color:var(--ink);font-weight:700}
+
+/* 최종 CTA */
+.cta-final{padding:0 0 84px}
+.cta-card{
+  position:relative;overflow:hidden;border-radius:30px;padding:52px 52px 48px;
+  background:
+    radial-gradient(520px 340px at 92% 8%, rgba(243,197,107,.24), transparent 62%),
+    radial-gradient(520px 340px at 0% 100%, rgba(200,109,81,.5), transparent 66%),
+    linear-gradient(150deg,#263650 0%,#1E2A3A 56%,#1A2432 100%);
+  color:#F3EEE4;display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:center;
+  box-shadow:0 44px 80px -46px rgba(30,42,58,.9);
+}
+.cta-card::before{content:"";position:absolute;inset:14px;border-radius:20px;border:1px dashed rgba(243,197,107,.26);pointer-events:none}
+.cta-card > *{position:relative;z-index:1}
+.cta-card h2{margin-top:14px;font-size:clamp(26px,3.4vw,42px);font-weight:800;letter-spacing:-.045em;line-height:1.2;color:#FFFDF8}
+.cta-card p{margin-top:14px;font-size:16px;line-height:1.7;color:#C6D0DD;max-width:520px}
+.cta-card .cta-row{margin-top:26px}
+.cta-card .url{margin-top:12px;font-size:13.5px;color:#9FB0C4;word-break:break-all}
+.cta-card .url a{color:var(--gold);font-weight:650;border-bottom:1px solid rgba(243,197,107,.35)}
+.cta-card .replay{margin-top:22px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:650;color:#B9C6D8}
+.cta-card .replay a{display:inline-flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.22);padding-bottom:2px}
+.cta-card .replay a:hover{color:#fff;border-color:#fff}
+.cta-card .replay svg{width:15px;height:15px}
+.cta-qr{display:flex;flex-direction:column;align-items:center;gap:12px}
+.cta-qr .qr-tile{background:#FFFDF8;padding:14px;border-radius:22px;box-shadow:0 24px 40px -24px rgba(0,0,0,.7);width:min(226px,100%)}
+.cta-qr .qr-tile img{display:block;width:100%;height:auto;border-radius:8px}
+.cta-qr span{font-size:13px;font-weight:650;color:#C6D0DD;text-align:center;line-height:1.5}
+.cta-qr span b{color:#FFFDF8}
+
+/* ---------- 푸터 ---------- */
+.foot{border-top:1px solid var(--line);background:#F5EFE5;padding:46px 0 40px}
+.foot-in{display:grid;grid-template-columns:1.1fr 1.4fr;gap:30px 40px}
+.foot-brand img{height:26px;width:auto;display:block}
+.foot-brand p{margin-top:14px;font-size:13.5px;color:var(--ink-2);line-height:1.7}
+.foot-brand p span{color:var(--muted);font-size:12.5px}
+.foot-nav{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}
+.foot-nav b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:var(--terra-d);margin-bottom:10px}
+.foot-nav a{display:block;font-size:14px;font-weight:600;color:var(--ink-2);padding:4px 0}
+.foot-nav a:hover{color:var(--terra-d)}
+.foot-meta{margin-top:30px;padding-top:20px;border-top:1px solid #E8DCCC;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.foot-meta a{color:var(--ink-2);font-weight:650}
+
+/* ---------- 모바일 하단 고정 CTA ---------- */
+.mbar{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:55;gap:8px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  background:rgba(250,247,242,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);box-shadow:0 -14px 30px -24px rgba(30,42,58,.45);
+}
+.mbar .btn{flex:1;min-height:50px;font-size:15.5px;padding:0 10px}
+.mbar.dark{background:rgba(24,34,47,.95);border-top-color:rgba(255,255,255,.12)}
+
+/* ---------- 토스트 ---------- */
+.toast{
+  position:fixed;left:50%;bottom:30px;z-index:90;transform:translate(-50%,16px);
+  background:var(--navy);color:#FFFDF8;font-size:14px;font-weight:650;letter-spacing:-.02em;
+  padding:12px 20px;border-radius:999px;box-shadow:0 20px 36px -16px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap;max-width:calc(100vw - 32px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============================================================
+   반응형
+   ============================================================ */
+@media (max-width:980px){
+  .shero-grid,.bhero-grid{grid-template-columns:1fr;gap:34px}
+  .hero-art{min-height:0;padding:6px 0 26px}
+  .bhero .video-col{order:2}
+  .price-grid{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:1fr}
+  .cta-card{grid-template-columns:1fr;padding:40px 32px}
+  .cta-qr{flex-direction:row;justify-content:flex-start;align-items:center;gap:16px}
+  .cta-qr .qr-tile{width:150px;flex:0 0 150px}
+  .cta-qr span{text-align:left}
+}
+@media (max-width:820px){
+  :root{--pad:18px}
+  .head-in{flex-wrap:wrap;justify-content:center;gap:9px;padding:9px 14px 10px;min-height:0}
+  .brand img{height:28px}
+  .brand-sub{display:none}
+  .switch{width:100%;margin-left:0}
+  .switch a{flex:1;padding:9px 6px;font-size:14px}
+  .mbar{display:flex}
+  body{padding-bottom:76px}
+  .toast{bottom:88px}
+  .sec{padding:58px 0 62px}
+  .shero{padding:40px 0 46px}
+  .bhero{padding:40px 0 40px}
+  .steps,.flow{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr}
+  .foot-in{grid-template-columns:1fr}
+  .qa summary{padding:18px 18px;font-size:15.5px}
+  .qa .a{padding:0 18px 20px 58px;font-size:14.5px}
+  .cta-final{padding-bottom:64px}
+  .cta-card{padding:34px 24px 30px;border-radius:26px}
+  .cta-qr{flex-direction:column;align-items:flex-start;gap:10px}
+  .cta-qr .qr-tile{width:158px;flex:none}
+  .menu-cat{padding:20px 18px 12px;border-radius:22px}
+  .card{padding:24px 22px;border-radius:22px}
+  .pcard{padding:24px 20px 22px;border-radius:22px}
+  .feat{padding:26px 22px 24px;border-radius:22px}
+  .step{padding:24px 22px;border-radius:22px}
+  .step .n{top:24px;right:22px}
+  .effect{padding:14px 16px;gap:8px 12px}
+  .effect li{font-size:13px}
+  .effect .arr{width:13px;height:13px;flex:0 0 13px}
+  .video,.video-frame{width:min(262px,76vw)}
+  .shots{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:4px calc(var(--pad) * -1) 0;padding:2px var(--pad) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .shots::-webkit-scrollbar{display:none}
+  .shot{flex:0 0 84%;scroll-snap-align:center;grid-column:auto}
+  .shot.c,.shot.d{grid-column:auto}
+  .shot .ph{padding:10px}
+  .foot{padding:36px 0 30px}
+  .foot-nav{grid-template-columns:1fr 1fr;gap:16px 18px}
+  .foot-meta{margin-top:22px;font-size:12.5px}
+  .cta-row .btn{flex:1 1 auto}
+  .shero .cta-row .btn{flex:1 1 calc(50% - 5px)}
+  .shero .cta-row .btn:last-child{flex-basis:100%}
+  .bhero .cta-row .btn{flex:1 1 100%}
+  .ticket{width:min(286px,84vw)}
+  .hero-art .glow,.hero-art .ring{width:min(300px,86vw);height:min(300px,86vw)}
+  .art-note{bottom:2px;right:0}
+  .menu-tools{margin:0 calc(var(--pad) * -1);padding:10px 0}
+  .menu-tools .inner{padding:0 var(--pad)}
+}
+@media (max-width:390px){
+  .shero h1{font-size:29px}
+  .bhero h1{font-size:28px}
+  .switch a{font-size:13px;padding:9px 4px}
+}
+@media (min-width:821px){
+  .chips{flex-wrap:wrap;overflow:visible}
+}
+@media (min-width:760px){
+  .menu-items{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 상단 고정 헤더 ================= -->
+<header class="site-head" id="top">
+  <div class="head-in">
+    <a class="brand" href="#store" aria-label="러블리핏 — 수선실 안내">
+      <img src="assets/logo-wordmark.png" alt="러블리핏" width="71" height="30">
+      <span class="brand-sub"><b>구미 상모동</b>의류 수선·리폼 아틀리에</span>
+    </a>
+    <nav class="switch" role="tablist" aria-label="페이지 구분">
+      <a role="tab" id="tab-store" href="#store" aria-controls="panel-store" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 4.6 4h14.8L21 10.5"/><path d="M5 10.5V20h14v-9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+        수선실 안내
+      </a>
+      <a role="tab" id="tab-business" href="#business" aria-controls="panel-business" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/><path d="M8.5 7V5.2A2.2 2.2 0 0 1 10.7 3h2.6a2.2 2.2 0 0 1 2.2 2.2V7"/><path d="M2.5 12.5h19"/></svg>
+        사장님용 도입안내
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================
+     탭 1 — 손님용 : 구미 상모동 러블리핏 수선실
+     ============================================================ -->
+<section id="panel-store" class="panel" role="tabpanel" aria-labelledby="tab-store">
+
+  <!-- 히어로 -->
+  <div class="shero">
+    <div class="wrap shero-grid">
+      <div>
+        <span class="eyebrow">구미 상모동 · 의류 수선 &amp; 리폼 아틀리에</span>
+        <h1>아끼는 옷 한 벌,<br><em>한 치</em>까지 다시 맞춰 드립니다.</h1>
+        <p class="lead">러블리핏은 구미 상모동에서 의류 수선과 리폼을 하는 작은 아틀리에입니다. 바지 기장 <b>3,000원부터</b> 코트·오리털·가죽 수선까지 — 매장에서 쓰는 메뉴판 <b>9개 대분류 · 92개 품목</b>을 그대로 열어 보여 드립니다.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="tel:010-4639-9084">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            전화 문의
+          </a>
+          <a class="btn btn-ghost" href="https://map.naver.com/p/search/%EA%B2%BD%EB%B6%81%20%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EC%83%81%EB%AA%A8%EB%A1%9C8%EA%B8%B8%2046" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            오시는 길
+          </a>
+          <a class="btn btn-ghost" href="../pay.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>
+            계좌이체 안내
+          </a>
+        </div>
+        <ul class="hero-facts">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>9개 대분류 · 92개 품목 공개 메뉴판</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>바코드 옷태그로 내 옷을 정확하게</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>완성되면 문자로 안내</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="glow"></span>
+        <span class="ring"></span>
+        <div class="ticket">
+          <div class="tk-top"><span class="tk-brand">러블리핏</span><span class="tk-no">LF-0112-01</span></div>
+          <div class="tk-cut"></div>
+          <div class="tk-item">여성바지 · 기장</div>
+          <div class="tk-row"><span class="tk-name">일반 기장</span><span class="tk-cm">-3 cm</span></div>
+          <div class="tk-cut"></div>
+          <div class="tk-row2"><span>참고가</span><b>3,000원~</b></div>
+          <div class="tk-bars"></div>
+          <div class="tk-foot">완성되면 문자로 알려드려요</div>
+        </div>
+        <span class="art-note"><i></i><i></i><i></i>수선 접수표 예시</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 01 수선 품목 & 가격표 -->
+  <section class="sec" id="menu" aria-labelledby="menu-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">01 — Menu &amp; Price</span>
+        <h2 id="menu-title">수선 품목 &amp; 가격표</h2>
+        <p class="sec-lead">매장에서 쓰는 메뉴판 그대로입니다. 품목을 검색하거나 분류를 눌러 찾아보세요. 표시된 가격은 <b>참고가</b>이며, 소재와 상태에 따라 매장에서 정확한 견적을 안내해 드립니다.</p>
+      </div>
+
+      <div class="menu-tools">
+        <div class="inner">
+          <div class="search" id="searchBox">
+            <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+            <label class="sr" for="menuSearch">수선 품목 검색</label>
+            <input id="menuSearch" type="search" placeholder="품목 검색 — 예: 기장, 지퍼, 오리털" autocomplete="off" enterkeyhint="search" spellcheck="false">
+            <button class="clear" id="menuClear" type="button" aria-label="검색어 지우기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div class="chips" id="catChips" role="group" aria-label="품목 대분류"></div>
+        </div>
+      </div>
+
+      <p class="menu-meta" id="menuMeta" aria-live="polite"></p>
+      <div class="menu-list" id="menuList"></div>
+      <div class="menu-empty" id="menuEmpty" hidden>
+        <div class="eico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/><path d="M8.5 11h5"/></svg></div>
+        <h3 id="emptyTitle">찾으시는 품목이 없나요?</h3>
+        <p id="emptyText">다른 단어로 검색하시거나 매장으로 전화 주세요. 친절하게 안내해 드립니다.</p>
+        <a class="btn btn-primary btn-sm" id="emptyCall" href="tel:010-4639-9084">전화 문의 010-4639-9084</a>
+        <button class="btn btn-ghost btn-sm" id="emptyAll" type="button" hidden>전체 카테고리에서 찾기</button>
+      </div>
+
+      <div class="menu-foot">
+        <p><b>찾으시는 품목이 없나요?</b> 목록에 없는 리폼도 상담해 드립니다. 표시된 가격은 참고가(원)이며, 소재·봉제 상태에 따라 달라질 수 있습니다.</p>
+        <a class="btn btn-primary btn-sm" href="tel:010-4639-9084">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          010-4639-9084
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 이용 안내 -->
+  <section class="sec" id="guide" aria-labelledby="guide-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">02 — How it works</span>
+        <h2 id="guide-title">접수부터 픽업까지,<br>세 번이면 충분합니다</h2>
+        <p class="sec-lead">복잡한 절차 없이 매장에서 그대로 이어집니다. 접수할 때 옷과 원하시는 길이를 말씀해 주시면 나머지는 저희가 챙깁니다.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="n">STEP 01</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
+          <h3>접수</h3>
+          <p>매장에서 옷과 원하시는 길이를 말씀해 주세요. 메뉴판 그대로 품목과 수선 내용을 확인하고 접수합니다.</p>
+        </article>
+        <article class="step">
+          <span class="n">STEP 02</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4"/></svg></div>
+          <h3>옷태그 · 완성 안내</h3>
+          <p>접수한 옷에는 접수번호 바코드가 찍힌 옷태그를 붙여 드립니다. 수선이 끝나면 문자로 알려드립니다.</p>
+        </article>
+        <article class="step">
+          <span class="n">STEP 03</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg></div>
+          <h3>픽업 · 결제</h3>
+          <p>완성 안내를 받고 편하실 때 방문해 주세요. 카드·현금·계좌이체 모두 되고, 계좌이체는 QR로 간편하게 하실 수 있습니다.</p>
+        </article>
+      </div>
+      <div class="notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>
+        <span><b>보관 안내</b> — 수선물품은 완료 안내 후 30일이 지나면 임의 처리됩니다. 편하실 때 방문해 주세요.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 매장 정보 & 계좌이체 -->
+  <section class="sec" id="info" aria-labelledby="info-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">03 — Visit &amp; Pay</span>
+        <h2 id="info-title">오시는 길 &amp; 계좌이체</h2>
+        <p class="sec-lead">방문 전 전화로 확인하시면 대기 없이 안내받으실 수 있습니다.</p>
+      </div>
+      <div class="info-grid">
+        <article class="card">
+          <span class="card-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>Visit</span>
+          <h3>러블리핏 매장 정보</h3>
+          <div class="kv"><span class="k">주소</span><span class="v">경북 구미시 상모로8길 46, 1층</span></div>
+          <div class="kv"><span class="k">전화</span><span class="v"><a href="tel:010-4639-9084">010-4639-9084</a></span></div>
+          <div class="kv"><span class="k">영업시간</span><span class="v">전화로 확인해 주세요<small>정확한 영업시간은 전화로 안내해 드립니다.</small></span></div>
+          <div class="card-actions">
+            <a class="btn btn-ghost btn-sm" href="https://map.naver.com/p/search/%EA%B2%BD%EB%B6%81%20%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EC%83%81%EB%AA%A8%EB%A1%9C8%EA%B8%B8%2046" target="_blank" rel="noopener">네이버 지도</a>
+            <a class="btn btn-ghost btn-sm" href="https://map.kakao.com/?q=%EA%B2%BD%EB%B6%81%20%EA%B5%AC%EB%AF%B8%EC%8B%9C%20%EC%83%81%EB%AA%A8%EB%A1%9C8%EA%B8%B8%2046" target="_blank" rel="noopener">카카오맵</a>
+            <a class="btn btn-primary btn-sm" href="tel:010-4639-9084">전화 걸기</a>
+          </div>
+        </article>
+        <article class="card pay-card" id="pay-card">
+          <span class="card-lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Bank Transfer</span>
+          <h3 style="color:#FFFDF8">계좌이체 안내</h3>
+          <div class="bank">NH농협은행</div>
+          <div class="num" id="acctNum">302-1598-3556-41</div>
+          <div class="holder">예금주 박*연</div>
+          <p class="pay-note">입금하실 때는 수선 접수 시 안내받은 금액을 확인해 주세요. QR 화면에서 금액을 입력하시면 카카오뱅크·토스뱅크 등 주요 은행 앱이나 토스 바로 송금으로 이어집니다.</p>
+          <div class="card-actions">
+            <button class="btn btn-terra btn-sm" id="copyAcct" type="button" data-acct="3021598355641">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.2A2.2 2.2 0 0 1 2 12.8V4.2A2.2 2.2 0 0 1 4.2 2h8.6A2.2 2.2 0 0 1 15 4.2V5"/></svg>
+              계좌번호 복사
+            </button>
+            <a class="btn btn-ghost btn-sm" href="../pay.html">
+              계좌이체 QR 열기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ============================================================
+     탭 2 — 사장님용 : 러블리핏 스마트관리 도입안내 (B2B)
+     ============================================================ -->
+<section id="panel-business" class="panel" role="tabpanel" aria-labelledby="tab-business" hidden>
+
+  <!-- B2B 히어로 -->
+  <div class="bhero">
+    <div class="wrap">
+      <div class="bhero-grid">
+        <div>
+          <span class="badge-eb"><i></i>초기 1~5호점 얼리버드 · 5곳 한정</span>
+          <h1>종이 수선표·장부 3권,<br>이제 <em>태블릿 하나</em>로<br>끝내세요.</h1>
+          <p class="lead">‘러블리핏’ 수선실에서 매일 실제로 쓰는 <b>수선실 전용 접수·라벨·매출 시스템</b>입니다. 프로그램 세팅부터 전국 방문 설치, 1~2시간 대면 교육까지 한 번에 도입하세요.</p>
+          <div class="cta-row">
+            <a class="btn btn-kakao" href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.5 4.7 3.9 6.1l-1 3.6c-.1.3.2.5.5.3l4.3-2.8c.5.1 1 .1 1.5.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3 12 3z"/></svg>
+              1:1 도입 상담하기
+            </a>
+            <a class="btn btn-light" href="#demo">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l11-6.8c.6-.4.6-1.3 0-1.7l-11-6.8c-.7-.5-1.6 0-1.6.8z"/></svg>
+              시연 영상 보기
+            </a>
+          </div>
+          <p class="openchat-url">카카오톡 1:1 오픈채팅 <a href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener">open.kakao.com/o/suouf61i</a></p>
+          <div class="effect" aria-label="도입 효과">
+            <span class="lab">도입 효과</span>
+            <ol>
+              <li class="eff-lead">고객 관리가 곧 매출이 됩니다</li>
+              <li><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>체계적인 고객 이력·완성 안내</li>
+              <li><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>고객 관리의 질 향상</li>
+              <li><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>재방문율 상승</li>
+              <li><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>수선실 매출 상승</li>
+            </ol>
+          </div>
+        </div>
+        <div class="video-col" id="demo">
+          <div class="video-wrap">
+            <button class="video" id="videoPlay" type="button" aria-label="러블리핏 수선실 시연 영상 재생">
+              <span class="v-top"><img src="assets/logo-wordmark.png" alt=""><span>DEMO · 0:58</span></span>
+              <span class="v-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l11-6.8c.6-.4.6-1.3 0-1.7l-11-6.8c-.7-.5-1.6 0-1.6.8z"/></svg></span>
+              <span class="v-bottom"><b>수선실 스마트관리<br>시연 영상</b><span>접수 → 옷태그 → 완성 안내 → 매출</span></span>
+            </button>
+            <a class="video-link" href="https://youtube.com/shorts/ItAXJpYbfEU" target="_blank" rel="noopener">
+              유튜브에서 보기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 01 핵심 기능 4가지 -->
+  <section class="sec" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">01 — Features</span>
+        <h2 id="features-title">핵심 기능 4가지</h2>
+        <p class="sec-lead">수선실 일 하루 동선 그대로 만들었습니다. 접수하고, 옷태그를 붙이고, 완성되면 알리고, 날짜별로 매출을 셉니다.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat">
+          <span class="fn">01</span>
+          <div class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg></div>
+          <h3>대분류 터치 접수 · ±cm 조절</h3>
+          <p>매장 메뉴판 그대로 정리된 <b>9개 대분류·92종 품목</b>을 톡톡 누르고, <b>±cm</b>로 길이를 맞춰 접수합니다. 매장 맞춤 메뉴판은 사전에 입력해 드립니다.</p>
+        </article>
+        <article class="feat">
+          <span class="fn">02</span>
+          <div class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3" y="8" width="18" height="9" rx="2.2"/><path d="M7 14h10v6.5H7z"/><path d="M9.5 17h5"/></svg></div>
+          <h3>님봇 B1 바코드 옷태그 자동 인쇄</h3>
+          <p>블루투스 라벨프린터 <b>님봇 B1</b>로 접수번호 바코드가 찍힌 옷태그가 바로 나옵니다. 고객명·수선 품목·완성 예정일·금액·입금 계좌까지 한 장에 정리됩니다.</p>
+        </article>
+        <article class="feat">
+          <span class="fn">03</span>
+          <div class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.5a6 6 0 0 0-12 0c0 6.5-2.8 6.5-2.8 8.5h17.6c0-2-2.8-2-2.8-8.5"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></svg></div>
+          <h3>완성 안내 문자 · 긴급건 알람</h3>
+          <p>긴급건을 체크하면 찾으러 오는 시간 <b>3시간 전</b>에 화면·소리·진동으로 알려 드립니다. 수선이 끝나면 완성 사진과 문구를 손님께 <b>한 번에</b> 보냅니다.</p>
+        </article>
+        <article class="feat">
+          <span class="fn">04</span>
+          <div class="fico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M8 14.5h2.2M13.8 14.5H16M8 18h2.2"/></svg></div>
+          <h3>매출 달력 · 계좌이체 QR 결제</h3>
+          <p>결제한 건은 날짜별 <b>매출 달력</b>에 자동으로 쌓이고, 오늘 매출·이번 달 누적·미수금·품목별 비중까지 한 화면에서 정리됩니다. 손님용 <b>계좌이체 QR</b>도 카운터에서 바로 띄웁니다.</p>
+        </article>
+      </div>
+      <div class="mini-feats">
+        <span class="mlab">그 밖에 매일 쓰는 기능</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>단골 치수 메모 자동</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>수선 전·후 사진 저장</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>접수증 이미지·문자 공유</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>계좌이체 QR (토스·은행 앱 연결)</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>바코드 스캔으로 접수 찾기</span>
+        <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>긴급건 알람 소리 설정</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 실제 화면 미리보기 -->
+  <section class="sec" id="shots" aria-labelledby="shots-title" style="border-top:0;padding-top:8px">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">02 — Real Screens</span>
+        <h2 id="shots-title">실제 화면 미리보기</h2>
+        <p class="sec-lead">러블리핏 수선실에서 매일 쓰는 화면 그대로입니다. 목업이 아니라, 지금 매장에서 접수하고 출력하는 화면입니다.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot a">
+          <div class="ph"><img src="assets/shot-categories.png" alt="9개 대분류 접수 화면 — 여성상의·여성바지·스커트 등 대분류를 누르고 품목을 고르는 화면" loading="lazy" width="860" height="660"></div>
+          <figcaption><i>01</i>9개 대분류 터치 접수</figcaption>
+        </figure>
+        <figure class="shot b">
+          <div class="ph"><img src="assets/shot-stepper.png" alt="선택한 수선 품목의 길이를 -cm, + 버튼으로 조절하는 화면" loading="lazy" width="860" height="660"></div>
+          <figcaption><i>02</i>±cm 길이 조절</figcaption>
+        </figure>
+        <figure class="shot c">
+          <div class="ph"><img src="assets/shot-label.png" alt="님봇 B1으로 출력한 바코드 옷태그 예시 — 고객명, 수선 품목, 완료 예정일, 금액, 바코드" loading="lazy" width="384" height="240"></div>
+          <figcaption><i>03</i>바코드 옷태그 (님봇 B1)</figcaption>
+        </figure>
+        <figure class="shot d">
+          <div class="ph"><img src="assets/shot-calendar.png" alt="날짜별 매출과 건수가 표시되는 월간 매출 달력 화면" loading="lazy" width="860" height="687"></div>
+          <figcaption><i>04</i>일·월 매출 달력</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 도입 패키지 & 가격 -->
+  <section class="sec pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">03 — Pricing</span>
+        <h2 id="pricing-title">투명한 도입 패키지</h2>
+        <p class="sec-lead">초기 구축비 1회 + 월 관리비 · <b>부가세(VAT) 포함</b> 금액입니다. 기본 도입비에 프로그램 세팅과 전국 방문 설치·교육이 모두 들어 있고, 장비는 <b>필요한 항목만 체크</b>해 더하시면 됩니다.</p>
+      </div>
+
+      <div class="price-grid">
+        <!-- 왼쪽: 기본 도입비 + 장비 체크 계산기 -->
+        <div class="price-col">
+          <article class="pcard">
+            <div class="pc-head">
+              <span class="pc-lab">기본 도입비</span>
+              <span class="pc-badge">1~5호점 얼리버드</span>
+            </div>
+            <div class="price-line"><s>정가 590,000원</s><b class="gold">390,000</b><span class="won">원</span></div>
+            <p class="pc-sub">프로그램 세팅 + 전국 방문 설치·출장 · 1~2시간 대면 교육 포함</p>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>프로그램 세팅 · <b>매장 맞춤 메뉴판 사전 입력</b> (9개 대분류·92개 품목)</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>전국 방문 설치·출장 · <b>1~2시간 대면 교육</b> · 내륙 왕복 출장비 포함</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>본인 휴대폰만으로 사용 시 <b>추가 장비 없이 기본 도입비만</b> 진행</li>
+            </ul>
+            <div class="instal"><span>3회 분납 가능</span><span>정가 <b>330,000원 × 3회</b> · 얼리버드도 분납 가능</span></div>
+          </article>
+
+          <article class="pcard calc" id="calc">
+            <div class="pc-head">
+              <span class="pc-lab">선택 장비 체크</span>
+              <span class="pc-badge soft">필요한 항목만 체크</span>
+            </div>
+            <p class="pc-note">안 쓰는 장비는 빼고, 필요한 것만 더하시면 됩니다. 아래에서 체크해 보시면 합계가 바로 바뀝니다.</p>
+            <div class="seg" role="group" aria-label="합계 기준 선택">
+              <button type="button" data-basis="early" aria-pressed="true">얼리버드 기준</button>
+              <button type="button" data-basis="list" aria-pressed="false">정가 기준</button>
+            </div>
+            <div class="calc-opts">
+              <label class="copt"><input type="checkbox" data-add="300000" data-kind="equip" checked><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ot">갤럭시 탭 A9 LTE <small>신품 · 기존 태블릿 보유 시 미체크</small></span><span class="op">+300,000원</span></label>
+              <label class="copt"><input type="checkbox" data-add="70000" data-kind="equip" checked><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ot">님봇 B1 블루투스 라벨 프린터 <small>라벨지 포함</small></span><span class="op">+70,000원</span></label>
+              <label class="copt"><input type="checkbox" data-add="30000" data-kind="equip" checked><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ot">전용 태블릿 거치대</span><span class="op">+30,000원</span></label>
+              <label class="copt is-jeju"><input type="checkbox" data-add="200000" data-kind="jeju"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ot">제주도 방문 <small>왕복 출장비 별도 — 제주·도서 지역만 체크</small></span><span class="op">+200,000원</span></label>
+            </div>
+            <div class="calc-total" aria-live="polite">
+              <div class="ct-row"><span>기본 도입비</span><b id="calcBase">390,000원</b></div>
+              <div class="ct-row"><span>선택 장비 <small id="calcEquipCnt">3종</small></span><b id="calcEquip">400,000원</b></div>
+              <div class="ct-row" id="calcJejuRow" hidden><span>제주도 왕복 출장비</span><b>200,000원</b></div>
+              <div class="ct-sum"><span>합계 <small id="calcBasisLabel">얼리버드 기준</small></span><strong id="calcTotal">790,000원</strong></div>
+              <div class="ct-alt" id="calcAlt">정가 기준 <b>990,000원</b></div>
+            </div>
+            <p class="calc-foot">표시 금액은 모두 부가세(VAT) 포함입니다. 장비 3종을 모두 체크하면 기본 장비 전체 제공 패키지가 됩니다. 실제 견적과 일정은 1:1 상담에서 안내해 드립니다.</p>
+          </article>
+        </div>
+
+        <!-- 오른쪽: 월 관리비 / 얼리버드 조건 / 제주 -->
+        <div class="price-col">
+          <article class="pcard">
+            <div class="pc-head">
+              <span class="pc-lab">월 관리비</span>
+              <span class="pc-badge soft">계약 후 1년 동결</span>
+            </div>
+            <div class="monthly-line"><b>19,900</b><span>원 / 월</span></div>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>데이터 백업 · 업데이트 · 원격 지원 포함</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>약정 없음</b> · 부가세(VAT) 포함</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>매장 와이파이 연결 기준 · LTE 사용 시 사장님 명의 유심 현장 셀프개통 지원 <small style="color:#93A1B5">(통신료 별도)</small></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1년 동결 후 조정 시 <b>3개월 전 사전 안내</b></li>
+            </ul>
+          </article>
+
+          <article class="pcard gold">
+            <span class="pc-lab">얼리버드 조건</span>
+            <p class="eb-line">초기 <b>1~5호점</b> · <b>5곳 한정</b></p>
+            <p class="eb-note">도입 후기 및 현장 사진 협조 시 적용 · <b>5곳 마감 후 정가 복귀</b></p>
+          </article>
+
+          <article class="pcard">
+            <span class="pc-lab">제주·도서 지역</span>
+            <p class="eb-note" style="margin-top:10px">제주도 왕복 출장비 <b>+200,000원</b> 별도<br>장비 3종 모두 체크 시 정가 <b>1,190,000원</b> / 얼리버드 <b>990,000원</b></p>
+          </article>
+
+          <article class="pcard cta-mini">
+            <span class="pc-lab">맞춤 견적</span>
+            <p class="eb-note" style="margin-top:10px">내 매장에 맞는 장비 구성이 궁금하신가요? <b>매장명·지역</b>을 남겨 주시면 맞는 구성을 안내해 드립니다.</p>
+            <a class="btn btn-kakao btn-sm btn-block" href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener" style="margin-top:16px">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.5 4.7 3.9 6.1l-1 3.6c-.1.3.2.5.5.3l4.3-2.8c.5.1 1 .1 1.5.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3 12 3z"/></svg>
+              1:1 도입 상담하기
+            </a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 도입 절차 3단계 -->
+  <section class="sec" id="process" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">04 — Process</span>
+        <h2 id="process-title">도입 절차 3단계</h2>
+        <p class="sec-lead">상담부터 설치·교육까지, 매장을 찾아가 함께 마칩니다.</p>
+      </div>
+      <div class="flow">
+        <article class="step">
+          <span class="n">01</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-5.2a8.3 8.3 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg></div>
+          <h3>카카오톡 1:1 상담</h3>
+          <p>오픈채팅에 <b>매장명과 지역</b>을 남겨 주세요. 매장 규모와 쓰고 계신 장비에 맞는 구성을 안내해 드립니다.</p>
+        </article>
+        <article class="step">
+          <span class="n">02</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <h3>방문 시연 · 설치</h3>
+          <p>매장으로 직접 찾아가 실제 화면을 시연하고, 매장 메뉴판 입력·장비 연결·설치까지 그 자리에서 마칩니다.</p>
+        </article>
+        <article class="step">
+          <span class="n">03</span>
+          <div class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8.5 8h7M8.5 11.5h5"/></svg></div>
+          <h3>1~2시간 대면 교육</h3>
+          <p>접수·옷태그 출력·완성 안내·매출 확인까지 함께 해 보고 바로 시작합니다. 이후 데이터 백업·업데이트·원격 지원이 이어집니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 FAQ -->
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">05 — FAQ</span>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details class="qa" name="faq" open>
+          <summary><span class="q">Q</span><span class="qt">태블릿이 이미 있는데, 장비를 꼭 다 사야 하나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">아닙니다. 기본 도입비에는 프로그램 세팅·방문 설치·교육이 포함되고, 장비는 필요한 항목만 체크해 더하시면 됩니다. 기존 태블릿이 있으면 갤럭시 탭 A9 LTE(+300,000원)를 빼고 휴대폰만으로 쓰셔도 추가 장비 없이 기본 도입비만으로 진행합니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">님봇 B1 라벨 프린터는 무엇을 뽑나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">블루투스 라벨 프린터 <b>님봇 B1</b>(+70,000원, 라벨지 포함)로 접수번호 바코드가 찍힌 옷태그를 바로 출력합니다. 고객명, 수선 품목, 완성 예정일, 금액, 입금 계좌까지 한 장에 담깁니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">월 관리비에는 무엇이 포함되나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">데이터 백업, 업데이트, 원격 지원이 포함됩니다. 월 19,900원(부가세 포함)으로 계약 후 1년 동안 동결되며 약정은 없습니다. 1년 동결 후 조정이 필요하면 3개월 전에 미리 안내해 드립니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">인터넷이 없는 매장인데 괜찮을까요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">매장 와이파이 연결을 기준으로 설치합니다. LTE로 쓰셔야 한다면 사장님 명의 유심 개통을 현장에서 도와드립니다. 통신료는 별도입니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">제주도·도서 지역도 설치되나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">전국 방문 설치로 진행합니다. 제주도는 왕복 출장비 200,000원이 별도로 더해집니다. 장비 3종을 모두 체크하면 정가 1,190,000원, 얼리버드 990,000원입니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">얼리버드 조건이 어떻게 되나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">초기 <b>1~5호점, 5곳 한정</b>입니다. 도입 후기와 현장 사진 협조 시 적용되고, 5곳이 마감되면 정가로 돌아갑니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">분납도 되나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">네, <b>3회 분납</b>이 가능합니다. 정가 기준 330,000원 × 3회이며 얼리버드도 분납할 수 있습니다. 자세한 일정은 1:1 상담에서 안내해 드립니다.</div>
+        </details>
+        <details class="qa" name="faq">
+          <summary><span class="q">Q</span><span class="qt">사용법을 잘 모르는데 따라갈 수 있을까요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a">설치 때 <b>1~2시간 대면 교육</b>이 포함되어 있습니다. 실제 수선실에서 매일 쓰는 화면 그대로라 접수, 옷태그 출력, 완성 안내, 매출 확인 순서만 익히면 바로 쓰실 수 있습니다.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 최종 CTA -->
+  <section class="cta-final" id="consult" aria-labelledby="consult-title">
+    <div class="wrap">
+      <div class="cta-card">
+        <div>
+          <span class="eyebrow light">Contact</span>
+          <h2 id="consult-title">매장으로 직접 찾아가<br>시연해 드립니다.</h2>
+          <p>매장명과 지역을 남겨 주시면 도입 일정과 구성을 안내해 드립니다. 카카오톡 1:1 오픈채팅으로 편하게 문의해 주세요.</p>
+          <div class="cta-row">
+            <a class="btn btn-kakao" href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.9 3 2.8 6.2 2.8 10.2c0 2.5 1.5 4.7 3.9 6.1l-1 3.6c-.1.3.2.5.5.3l4.3-2.8c.5.1 1 .1 1.5.1 5.1 0 9.2-3.2 9.2-7.2S17.1 3 12 3z"/></svg>
+              카카오톡 1:1 문의하기
+            </a>
+          </div>
+          <p class="url"><a href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener">https://open.kakao.com/o/suouf61i</a></p>
+          <div class="replay">
+            <a href="#demo">시연 영상 다시 보기</a>
+            <a href="#pricing">도입 가격 다시 보기</a>
+          </div>
+        </div>
+        <div class="cta-qr">
+          <div class="qr-tile"><img src="assets/qr-openchat.svg" alt="카카오톡 오픈채팅 1:1 문의 QR코드" width="198" height="198" loading="lazy"></div>
+          <span><b>QR 스캔</b> 또는 링크 클릭<br>매장명 / 지역을 남겨주세요</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+</main>
+
+<!-- ================= 푸터 ================= -->
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <img src="assets/logo-wordmark.png" alt="러블리핏" width="62" height="26">
+      <p>구미 상모동 의류 수선·리폼 아틀리에<br><span>러블리 핏 · 사업자등록번호 490-66-00500</span></p>
+    </div>
+    <nav class="foot-nav" aria-label="바로가기">
+      <div>
+        <b>수선실 안내</b>
+        <a href="#menu">수선 품목·가격표</a>
+        <a href="#guide">이용 안내</a>
+        <a href="#info">매장 정보</a>
+        <a href="../pay.html">계좌이체 안내</a>
+      </div>
+      <div>
+        <b>사장님용 도입안내</b>
+        <a href="#features">핵심 기능</a>
+        <a href="#pricing">도입 가격</a>
+        <a href="#process">도입 절차</a>
+        <a href="#faq">자주 묻는 질문</a>
+        <a href="#consult">1:1 도입 상담</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap foot-meta">
+    <span>경북 구미시 상모로8길 46, 1층 · <a href="tel:010-4639-9084">010-4639-9084</a></span>
+    <span>© 2027 러블리핏. All rights reserved.</span>
+  </div>
+</footer>
+
+<!-- 모바일 하단 고정 CTA -->
+<div class="mbar" id="mbarStore" aria-label="빠른 메뉴">
+  <a class="btn btn-primary" href="tel:010-4639-9084">전화 문의</a>
+  <a class="btn btn-ghost" href="../pay.html">계좌이체 QR</a>
+</div>
+<div class="mbar dark" id="mbarBiz" aria-label="빠른 메뉴" hidden>
+  <a class="btn btn-kakao" href="https://open.kakao.com/o/suouf61i" target="_blank" rel="noopener">1:1 도입 상담하기</a>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   데이터 — 매장 메뉴판 (lovelyfit-repo/index.html 의 const MENU 를 그대로 옮김)
+   9개 대분류 · 92개 품목
+   ============================================================ */
+const MENU = [{"key":"여성상의","groups":[{"name":"전체","items":[{"label":"전체 리폼","price":"70,000~"}]},{"name":"품","items":[{"label":"품","price":"20,000~"}]},{"name":"기장","items":[{"label":"총장","price":"20,000~"}]},{"name":"소매","items":[{"label":"일반 소매 줄임","price":"7,000~"},{"label":"소매 위로 줄임","price":"30,000~"},{"label":"카우스 소매 트임 줄임","price":"15,000~"},{"label":"소매통","price":"7,000~"},{"label":"일반 늘임","price":"10,000~"},{"label":"덧단 늘임","price":"15,000~20,000~"}]},{"name":"안감","items":[{"label":"안감교체","price":"상담후결정"}]},{"name":"어깨","items":[{"label":"어깨 품","price":"40,000~"}]},{"name":"디자인","items":[{"label":"디자인 변경","price":"상담후결정"}]}]},{"key":"여성바지","groups":[{"name":"전체","items":[{"label":"전체 수선","price":"20,000~"}]},{"name":"기장","items":[{"label":"일반 기장","price":"3,000~"},{"label":"트임·가브라·기장우라","price":"6,000~"},{"label":"덧단 늘임","price":"6,000~"}]},{"name":"허리","items":[{"label":"양쪽 작업","price":"15,000~"},{"label":"늘임·줄임","price":"15,000~"},{"label":"콘솔 작업","price":"15,000~"}]},{"name":"통","items":[{"label":"무릎 아래","price":"7,000~"},{"label":"전체 통","price":"10,000~"}]}]},{"key":"스커트","groups":[{"name":"기장","items":[{"label":"일반 폭 줄임","price":"8,000~"},{"label":"기장 줄임","price":"8,000~15,000~"},{"label":"늘임","price":"10,000~"},{"label":"덧단 늘임","price":"15,000~"}]},{"name":"허리/품","items":[{"label":"양쪽 작업","price":"15,000~"},{"label":"옆 지퍼허리","price":"15,000~"}]}]},{"key":"남성상의","groups":[{"name":"전체","items":[{"label":"전체 리폼","price":"80,000~"}]},{"name":"품","items":[{"label":"품","price":"20,000~"}]},{"name":"기장","items":[{"label":"총장","price":"25,000~"}]},{"name":"소매","items":[{"label":"일반 소매 줄임","price":"10,000~"},{"label":"소매 위로 줄임","price":"50,000~"},{"label":"소매통","price":"7,000~"},{"label":"덧단 늘임","price":"15,000~"}]},{"name":"안감","items":[{"label":"안감교체","price":"상담후결정"}]},{"name":"어깨","items":[{"label":"어깨 품","price":"60,000~"}]},{"name":"디자인","items":[{"label":"디자인 변경","price":"상담후결정"}]}]},{"key":"와이셔츠","groups":[{"name":"기장","items":[{"label":"일반 기장","price":"10,000~"},{"label":"트임 기장","price":"10,000~15,000"}]},{"name":"소매","items":[{"label":"라운드 기장","price":"10,000~"},{"label":"비조 줄임","price":"10,000~"},{"label":"소매 위로 줄임","price":"15,000~"}]},{"name":"품","items":[{"label":"일반 수선","price":"10,000~"},{"label":"트임 품 수선","price":"15,000~"}]},{"name":"어깨","items":[{"label":"어깨","price":"20,000~"}]}]},{"key":"남성하의","groups":[{"name":"전체","items":[{"label":"전체 수선","price":"18,000~"}]},{"name":"기장","items":[{"label":"일반 기장","price":"3,000~"},{"label":"민자·가브라","price":"5,000~"},{"label":"덧단 늘임","price":"6,000~"}]},{"name":"허리","items":[{"label":"허리 줄임","price":"7,000~"},{"label":"양쪽 작업(다데)","price":"15,000~"},{"label":"늘임(고리이동)","price":"10,000~"}]},{"name":"통","items":[{"label":"무릎 아래","price":"7,000~"},{"label":"전체 통","price":"10,000~"}]}]},{"key":"부속","groups":[{"name":"지퍼교환","items":[{"label":"청바지","price":"10,000~"},{"label":"일반바지","price":"10,000~"},{"label":"스커트 콘솔","price":"10,000~"},{"label":"원피스 콘솔","price":"15,000~"},{"label":"점퍼 지퍼","price":"30,000~"}]}]},{"key":"청바지·특수","groups":[{"name":"청바지","items":[{"label":"전체 수선","price":"25,000~"},{"label":"양쪽 허리 줄임","price":"10,000~"},{"label":"허리 늘임·덧단","price":"15,000~"},{"label":"일반 기장","price":"3,000~"},{"label":"단 살림 기장","price":"8,000~10,000"},{"label":"한쪽 무릎 밑 통","price":"7,000~"},{"label":"전체 통","price":"10,000~"},{"label":"기장 수술 만듬","price":"10,000~"},{"label":"기장 수술 트임 만듬","price":"15,000~"}]},{"name":"오리털","items":[{"label":"소매","price":"15,000~"},{"label":"시보리 소매","price":"25,000~"},{"label":"오리털 바지 기장","price":"10,000~"},{"label":"시보리 기장","price":"25,000~"}]},{"name":"실크 블라우스","items":[{"label":"소매","price":"10,000~"},{"label":"특수 소매","price":"15,000~20,000"},{"label":"소매 위로 줄임","price":"15,000~"},{"label":"품·통","price":"15,000~"},{"label":"기장","price":"7,000~15,000"}]},{"name":"토끼털","items":[{"label":"소매","price":"20,000~"},{"label":"총기장","price":"50,000~"}]}]},{"key":"소재별 기타","groups":[{"name":"핸드메이드","items":[{"label":"소매","price":"20,000~"},{"label":"총 기장","price":"50,000~"},{"label":"전체 수선","price":"상담후결정"}]},{"name":"가죽","items":[{"label":"소매","price":"20,000~30,000"},{"label":"어깨","price":"30,000~"},{"label":"품","price":"20,000~"}]},{"name":"밍크","items":[{"label":"총장","price":"40,000~"},{"label":"소매","price":"30,000~"},{"label":"총 기장","price":"70,000~"}]},{"name":"코트","items":[{"label":"소매","price":"상담후결정"}]},{"name":"니트","items":[{"label":"품","price":"20,000~"},{"label":"소매 줄임","price":"10,000~"},{"label":"소매 위로 줄임","price":"15,000~"}]}]}];
+
+(function(){
+  "use strict";
+  var $ = function(s, r){ return (r||document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  /* ---------- 1. 라우팅 (탭 전환: #store / #business, ?tab=business) ---------- */
+  var TABS = {
+    store:    { panel: "panel-store",    btn: "tab-store",    title: "러블리핏 | 구미 상모동 의류 수선·리폼 아틀리에" },
+    business: { panel: "panel-business", btn: "tab-business", title: "러블리핏 스마트관리 도입안내 | 수선실·세탁소 사장님용" }
+  };
+  // 사장님용 탭에 속한 해시들 (나머지는 모두 수선실 안내 탭)
+  var BUSINESS_HASHES = { business:1, features:1, shots:1, pricing:1, process:1, faq:1, consult:1, demo:1, calc:1 };
+  var currentTab = null;
+
+  function tabForHash(h){ return BUSINESS_HASHES[h] ? "business" : "store"; }
+
+  function setTab(tab){
+    Object.keys(TABS).forEach(function(k){
+      var on = (k === tab);
+      var panel = document.getElementById(TABS[k].panel);
+      var btn = document.getElementById(TABS[k].btn);
+      if(panel) panel.hidden = !on;
+      if(btn){
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.tabIndex = on ? 0 : -1;
+      }
+    });
+    var ms = $("#mbarStore"), mb = $("#mbarBiz");
+    if(ms) ms.hidden = (tab !== "store");
+    if(mb) mb.hidden = (tab !== "business");
+    document.title = TABS[tab].title;
+    document.documentElement.setAttribute("data-tab", tab);
+  }
+
+  function replaceHash(hash){
+    try{
+      var u = new URL(location.href);
+      u.searchParams.delete("tab");
+      u.hash = "#" + hash;
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }catch(e){}
+  }
+
+  // 탭이 바뀔 때는 부드러운 스크롤 애니메이션 없이 즉시 맨 위로
+  function jumpTop(){
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    if(document.body) document.body.scrollTop = 0;
+  }
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function scrollBehaviorName(){ return reduceMotion ? "auto" : "smooth"; }
+
+  function onRoute(){
+    var raw = (location.hash || "").replace(/^#/, "");
+    var h = "";
+    try{ h = decodeURIComponent(raw); }catch(e){ h = raw; }
+    var tab = tabForHash(h);
+    var changed = (currentTab !== tab);
+    setTab(tab);
+    currentTab = tab;
+
+    if(!h || h === "store" || h === "business"){ jumpTop(); return; }
+    var el = document.getElementById(h);
+    if(!el){ jumpTop(); return; }
+    if(changed){
+      // 탭이 바뀌었으면 먼저 새 탭을 보여 주고 해당 위치로 (애니메이션 없이)
+      jumpTop();
+      setTimeout(function(){ try{ el.scrollIntoView({ block: "start", behavior: "instant" }); }catch(e){ el.scrollIntoView(true); } }, 0);
+    }else{
+      // 같은 탭 안 이동은 부드럽게
+      setTimeout(function(){ try{ el.scrollIntoView({ block: "start", behavior: scrollBehaviorName() }); }catch(e){ el.scrollIntoView(true); } }, 0);
+    }
+  }
+
+  window.addEventListener("hashchange", onRoute);
+  window.addEventListener("popstate", onRoute);
+
+  // 페이지 안 앵커(#store, #business, #menu, #pricing …)는 직접 제어한다.
+  // (브라우저 기본 해시 스크롤이 탭 전환 직전 위치로 향하는 것을 막고, 바로 위로 정확히 보낸다)
+  document.addEventListener("click", function(e){
+    if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var href = a.getAttribute("href");
+    if(!href || href === "#") return;
+    e.preventDefault();
+    if(location.hash === href){
+      // 같은 위치를 다시 눌렀을 때
+      if(href === "#store" || href === "#business"){ jumpTop(); return; }
+      var cur = document.getElementById(href.slice(1));
+      if(cur){ try{ cur.scrollIntoView({ block: "start", behavior: scrollBehaviorName() }); }catch(_e){ cur.scrollIntoView(true); } }
+      return;
+    }
+    try{ history.pushState(null, "", location.pathname + location.search + href); }catch(_e){ location.hash = href; return; }
+    onRoute();
+  });
+
+  // 첫 진입: ?tab=business 지원 (해시가 없을 때만)
+  try{
+    var sp = new URLSearchParams(location.search);
+    var t = sp.get("tab");
+    if(!location.hash && (t === "business" || t === "store")){
+      history.replaceState(null, "", location.pathname + location.search + "#" + t);
+    }
+  }catch(e){}
+  onRoute();
+
+  /* ---------- 2. 유틸 ---------- */
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function reEsc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function hl(text, q){
+    var t = String(text);
+    if(!q) return esc(t);
+    var re = new RegExp(reEsc(q), "gi");
+    var out = "", last = 0, m;
+    while((m = re.exec(t))){
+      if(m[0].length === 0){ re.lastIndex++; continue; }
+      out += esc(t.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length;
+    }
+    return out + esc(t.slice(last));
+  }
+  // 메뉴판 문구를 손님용 표기로만 다듬는다 (숫자·범위는 원본 그대로)
+  function fmtPrice(p){
+    var s = String(p == null ? "" : p).trim();
+    if(!s) return "";
+    if(s === "상담후결정") return "상담 후 결정";
+    // "15,000~20,000~" 처럼 범위 끝에 ~ 가 하나 더 붙은 표기만 정리
+    if(/~[^~]*\d\s*~\s*$/.test(s) || /~.*~\s*$/.test(s)) s = s.replace(/~\s*$/, "");
+    if(/~$/.test(s)) s = s.replace(/~$/, "원~");
+    else if(/\d$/.test(s)) s += "원";
+    return s;
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("#toast");
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- 3. 품목·가격표 렌더 + 검색 + 분류 필터 ---------- */
+  var TOTAL_ITEMS = 0;
+  MENU.forEach(function(c){ c.groups.forEach(function(g){ TOTAL_ITEMS += g.items.length; }); });
+
+  var catState = "전체";
+  var queryState = "";
+
+  var chipsBox = $("#catChips");
+  var chipHtml = '<button type="button" class="chip" data-cat="전체" aria-pressed="true">전체 <b>' + TOTAL_ITEMS + '</b></button>';
+  MENU.forEach(function(c){
+    var n = 0; c.groups.forEach(function(g){ n += g.items.length; });
+    chipHtml += '<button type="button" class="chip" data-cat="' + esc(c.key) + '" aria-pressed="false">' + esc(c.key) + ' <b>' + n + '</b></button>';
+  });
+  chipsBox.innerHTML = chipHtml;
+
+  var menuList = $("#menuList"), menuMeta = $("#menuMeta"), menuEmpty = $("#menuEmpty");
+  var emptyTitle = $("#emptyTitle"), emptyText = $("#emptyText"), emptyAll = $("#emptyAll"), emptyCall = $("#emptyCall");
+
+  function itemHtml(it){
+    var consult = (it.price === "상담후결정");
+    return '<div class="mi"><span class="lb">' + hl(it.label, queryState.trim().toLowerCase()) + '</span><span class="dots" aria-hidden="true"></span><span class="pr' + (consult ? " consult" : "") + '">' + esc(fmtPrice(it.price)) + '</span></div>';
+  }
+
+  function renderMenu(){
+    var q = queryState.trim().toLowerCase();
+    var html = "", total = 0, catsShown = 0;
+
+    MENU.forEach(function(c){
+      if(catState !== "전체" && c.key !== catState) return;
+      var namedHtml = "", plainItems = [], plainOpen = true, catCount = 0;
+      c.groups.forEach(function(g){
+        var items = g.items.filter(function(it){
+          if(!q) return true;
+          return (it.label + " " + g.name + " " + c.key).toLowerCase().indexOf(q) !== -1;
+        });
+        if(!items.length) return;
+        catCount += items.length;
+        // 그룹 이름이 품목 이름에 그대로 들어 있으면(예: 품→품, 안감→안감교체) 그룹 제목 없이 품목만 보여 준다.
+        // 맨 앞에 몰려 있는 그룹들은 제목 없이 범주 머리 바로 아래에 붙이고, 뒤에 나오는 그룹은 제자리에 둔다.
+        var hideLabel = (items.length === 1 && (g.name === items[0].label || items[0].label.indexOf(g.name) === 0));
+        if(hideLabel && plainOpen){ items.forEach(function(it){ plainItems.push(it); }); }
+        else{
+          plainOpen = false;
+          namedHtml += '<div class="menu-group">' + (hideLabel ? '' : '<div class="menu-gname">' + hl(g.name, q) + '</div>') + '<div class="menu-items">' + items.map(itemHtml).join("") + '</div></div>';
+        }
+      });
+      if(!catCount) return;
+      total += catCount; catsShown++;
+      html += '<section class="menu-cat" aria-label="' + esc(c.key) + '">' +
+        '<div class="menu-cat-h"><h3>' + hl(c.key, q) + '</h3><span>' + catCount + '개 품목</span></div>' +
+        (plainItems.length ? '<div class="menu-items plain">' + plainItems.map(itemHtml).join("") + '</div>' : '') +
+        namedHtml + '</section>';
+    });
+
+    if(total){
+      menuList.innerHTML = html;
+      menuList.hidden = false;
+      menuEmpty.hidden = true;
+      if(q){
+        menuMeta.innerHTML = "‘<b>" + esc(queryState.trim()) + "</b>’ 검색 결과 <b>" + total + "</b>개" + (catState !== "전체" ? " · " + esc(catState) : "");
+      }else if(catState !== "전체"){
+        menuMeta.innerHTML = "‘<b>" + esc(catState) + "</b>’ <b>" + total + "</b>개 품목 · 전체 " + TOTAL_ITEMS + "개";
+      }else{
+        menuMeta.innerHTML = "전체 <b>" + TOTAL_ITEMS + "</b>개 품목 · 9개 대분류";
+      }
+    }else{
+      menuList.innerHTML = "";
+      menuList.hidden = true;
+      menuEmpty.hidden = false;
+      var needAll = (catState !== "전체");
+      emptyAll.hidden = !needAll;
+      if(q){
+        emptyTitle.textContent = "‘" + queryState.trim() + "’ 검색 결과가 없습니다";
+        emptyText.textContent = needAll
+          ? "‘" + catState + "’ 분류에는 없습니다. 전체 카테고리에서 다시 찾아보시거나 전화로 문의해 주세요."
+          : "다른 단어로 검색하시거나 매장으로 전화 주세요. 목록에 없는 리폼도 상담해 드립니다.";
+      }else{
+        emptyTitle.textContent = "품목이 없습니다";
+        emptyText.textContent = "전화로 문의해 주세요.";
+      }
+      menuMeta.innerHTML = "검색 결과 <b>0</b>개";
+    }
+  }
+
+  function setCat(cat){
+    catState = cat;
+    $$(".chip", chipsBox).forEach(function(ch){
+      ch.setAttribute("aria-pressed", ch.getAttribute("data-cat") === cat ? "true" : "false");
+    });
+    renderMenu();
+  }
+
+  chipsBox.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest(".chip") : null;
+    if(btn) setCat(btn.getAttribute("data-cat"));
+  });
+
+  var searchInput = $("#menuSearch"), searchBox = $("#searchBox"), menuClear = $("#menuClear");
+  function syncClear(){ searchBox.classList.toggle("has", searchInput.value.length > 0); }
+  searchInput.addEventListener("input", function(){
+    queryState = searchInput.value;
+    syncClear();
+    renderMenu();
+  });
+  searchInput.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ searchInput.value = ""; queryState = ""; syncClear(); renderMenu(); }
+  });
+  menuClear.addEventListener("click", function(){
+    searchInput.value = ""; queryState = ""; syncClear(); renderMenu(); searchInput.focus();
+  });
+  emptyAll.addEventListener("click", function(){
+    setCat("전체");
+    searchInput.focus();
+  });
+  renderMenu();
+
+  /* ---------- 4. 계좌번호 복사 ---------- */
+  function copyText(text){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }, function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+  var copyBtn = $("#copyAcct");
+  copyBtn.addEventListener("click", function(){
+    var num = copyBtn.getAttribute("data-acct");
+    copyText(num).then(function(ok){
+      toast(ok ? "계좌번호가 복사되었습니다" : "계좌번호를 길게 눌러 복사해 주세요");
+    });
+  });
+
+  /* ---------- 5. 선택 장비 체크 계산기 ---------- */
+  var calcBox = $("#calc");
+  var calcInputs = $$("input[type=checkbox]", calcBox);
+  var basisBtns = $$(".seg button", calcBox);
+  var basis = "early";
+  var BASES = { early: 390000, list: 590000 };
+  var BASIS_LABEL = { early: "얼리버드 기준", list: "정가 기준" };
+
+  function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
+
+  function updateCalc(){
+    var equip = 0, equipCnt = 0, jeju = 0;
+    calcInputs.forEach(function(i){
+      if(!i.checked) return;
+      var v = parseInt(i.getAttribute("data-add"), 10) || 0;
+      if(i.getAttribute("data-kind") === "jeju") jeju += v;
+      else { equip += v; equipCnt++; }
+    });
+    var base = BASES[basis];
+    var otherBase = BASES[basis === "early" ? "list" : "early"];
+    var total = base + equip + jeju;
+    var other = otherBase + equip + jeju;
+
+    $("#calcBase").textContent = won(base);
+    $("#calcEquip").textContent = won(equip);
+    $("#calcEquipCnt").textContent = equipCnt + "종";
+    $("#calcJejuRow").hidden = (jeju === 0);
+    $("#calcBasisLabel").textContent = BASIS_LABEL[basis];
+    $("#calcTotal").textContent = won(total);
+    $("#calcAlt").innerHTML = (basis === "early" ? "정가 기준 " : "얼리버드 기준 ") + "<b>" + won(other) + "</b>";
+  }
+  calcInputs.forEach(function(i){ i.addEventListener("change", updateCalc); });
+  basisBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      basis = b.getAttribute("data-basis");
+      basisBtns.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      updateCalc();
+    });
+  });
+  updateCalc();
+
+  /* ---------- 6. 시연 영상 — 클릭하면 유튜브 임베드 재생 ---------- */
+  var videoPlay = $("#videoPlay");
+  if(videoPlay){
+    videoPlay.addEventListener("click", function(){
+      var wrap = videoPlay.parentNode;
+      var frame = document.createElement("div");
+      frame.className = "video-frame";
+      frame.id = "videoFrame";
+      var ifr = document.createElement("iframe");
+      ifr.src = "https://www.youtube.com/embed/ItAXJpYbfEU?autoplay=1&playsinline=1&rel=0";
+      ifr.title = "러블리핏 수선실 스마트관리 시연 영상";
+      ifr.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+      ifr.setAttribute("allowfullscreen", "");
+      ifr.setAttribute("loading", "eager");
+      frame.appendChild(ifr);
+      wrap.replaceChild(frame, videoPlay);
+    });
+  }
+
+  /* ---------- 7. 헤더 높이 동기화 (sticky 검색바·앵커 offset용) ---------- */
+  function syncHead(){
+    var h = document.querySelector(".site-head");
+    if(h) document.documentElement.style.setProperty("--head-h", h.offsetHeight + "px");
+  }
+  window.addEventListener("resize", syncHead);
+  if(window.ResizeObserver){ new ResizeObserver(syncHead).observe(document.querySelector(".site-head")); }
+  syncHead();
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(syncHead); }
+  window.addEventListener("load", syncHead);
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "러블리핏",
+  "alternateName": "러블리 핏",
+  "description": "구미 상모동 의류 수선·리폼 아틀리에 — 수선 품목·가격표와 매장 안내, 수선실 스마트관리 도입안내.",
+  "url": "https://xowlky-web.github.io/lovelyfit/home/",
+  "image": "https://xowlky-web.github.io/lovelyfit/icon-512.png",
+  "telephone": "+82-10-4639-9084",
+  "priceRange": "₩",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "상모로8길 46, 1층",
+    "addressLocality": "구미시",
+    "addressRegion": "경상북도",
+    "addressCountry": "KR"
+  }
+}
+</script>
+</body>
+</html>
