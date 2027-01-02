@@ -819,6 +819,36 @@ details.sync-guide .inner{padding:11px 13px}
 .shake{animation:shake .34s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 
+/* ============ 매장 계정 로그인 (Firebase Auth) ============ */
+.auth-card{
+  width:min(372px,100%);background:var(--paper);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow-lg);padding:22px 22px 18px;text-align:left;
+}
+.auth-card .auth-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-bottom:16px}
+.auth-card .auth-head h2{font-size:20px;font-weight:850;letter-spacing:-.035em}
+.auth-card .auth-head p{margin:0;font-size:12.5px;color:#8f8574}
+.auth-card .field{margin-bottom:12px}
+.auth-card label{display:block;font-size:12px;font-weight:800;color:#6f6553;margin-bottom:5px}
+.auth-card .input{width:100%;height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:#fffdf8;font-size:15px;font-weight:650}
+.auth-card .input:focus{outline:none;border-color:#e2bda4;box-shadow:0 0 0 3px #f7e4d8}
+.auth-btn{width:100%;height:48px;border-radius:13px;background:var(--terra);color:#fff;font-size:15px;font-weight:850;letter-spacing:-.01em;box-shadow:0 8px 18px -12px rgba(194,101,63,.9)}
+.auth-btn:disabled{opacity:.55;cursor:not-allowed}
+.auth-btn.ghost{background:var(--paper);color:var(--ink-2);border:1px solid var(--line);box-shadow:none}
+.auth-msg{min-height:20px;font-size:12.5px;font-weight:750;color:var(--danger);text-align:center;margin:10px 0 0;line-height:1.5}
+.auth-note{margin:12px 0 0;padding:10px 12px;border-radius:11px;background:#f8f1e5;border:1px solid #eee0cb;font-size:11.8px;line-height:1.6;color:#7a6c56}
+.auth-note b{color:var(--ink-2)}
+.auth-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.auth-link{font-size:11.8px;font-weight:750;color:var(--terra-d);padding:4px 2px}
+.auth-email{font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center;word-break:break-all;margin:2px 0 10px}
+.auth-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#3d6a4d;background:var(--sage-soft);border:1px solid #cfe4d6;border-radius:999px;padding:3px 9px;vertical-align:2px;margin-left:6px}
+.auth-badge.off{background:#f1e9da;color:#8d8168;border-color:#e7dcc8}
+.auth-banner{
+  position:sticky;top:0;z-index:95;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  background:#3f5547;color:#fff;padding:8px 12px;font-size:12px;font-weight:750;letter-spacing:-.01em;
+  box-shadow:0 6px 16px -12px rgba(0,0,0,.6);text-align:center;
+}
+.auth-banner button{background:#fff;color:#3f5547;font-weight:850;font-size:11.5px;border-radius:999px;padding:5px 12px;flex:0 0 auto}
+
 /* ============ 반응형 ============ */
 @media (max-width:1020px){
   .settings-grid{grid-template-columns:1fr}
@@ -3764,7 +3794,8 @@ function isSampleJob(j){
    ===================================================================== */
 const SDK_URLS = [
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
-  "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js",
+  "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"
 ];
 const SYNC_LABEL = { off:"미연결", connecting:"연결 중…", online:"실시간 연결됨", offline:"오프라인", error:"연결 오류" };
 
@@ -3936,14 +3967,7 @@ async function connectSync(){
   try{
     const ready = await ensureFirebaseSDK();
     if(!ready) throw new Error("Firebase SDK를 불러오지 못했습니다");
-    let app = firebase.apps.find(a=>a.name==="lovelyfitApp");
-    if(app){
-      const cur = app.options || {};
-      const same = ["apiKey","databaseURL","projectId","appId"].every(k=>String(cur[k]||"")===String(sync.config[k]||""));
-      if(!same){ await dropSyncApp(); app = null; }
-    }
-    if(!app) app = firebase.initializeApp(sync.config, "lovelyfitApp");
-    sync.app = app;
+    const app = await ensureFirebaseApp();
     sync.db = firebase.database(app);
     sync.pushed = { jobs:new Map(), settings:"" };
     sync.initialJobs = false;
@@ -3961,6 +3985,19 @@ async function connectSync(){
   }
 }
 
+/* lovelyfitApp 하나만 유지 — 설정이 바뀌면 지우고 다시 만듭니다. (Auth 도 같은 앱을 씁니다) */
+async function ensureFirebaseApp(){
+  let app = firebase.apps.find(a=>a.name==="lovelyfitApp");
+  if(app){
+    const cur = app.options || {};
+    const same = ["apiKey","databaseURL","projectId","appId"].every(k=>String(cur[k]||"")===String(sync.config[k]||""));
+    if(!same){ await dropSyncApp(); app = null; }
+  }
+  if(!app) app = firebase.initializeApp(sync.config, "lovelyfitApp");
+  sync.app = app;
+  return app;
+}
+
 function attachSyncListeners(){
   const db = sync.db;
   if(!db) return;
@@ -3973,9 +4010,9 @@ function attachSyncListeners(){
     }else if(sync.status !== "error"){
       setSyncStatus("offline");
     }
-  }, err=>setSyncStatus("error", err.message));
-  db.ref(basePath() + "/jobs").on("value", handleRemoteJobs, err=>setSyncStatus("error", "접수 읽기 실패: " + err.message));
-  db.ref(basePath() + "/settings").on("value", handleRemoteSettings, err=>setSyncStatus("error", "설정 읽기 실패: " + err.message));
+  }, err=>{ if(!handleSyncDenied(err)) setSyncStatus("error", err.message); });
+  db.ref(basePath() + "/jobs").on("value", handleRemoteJobs, err=>{ if(!handleSyncDenied(err)) setSyncStatus("error", "접수 읽기 실패: " + err.message); });
+  db.ref(basePath() + "/settings").on("value", handleRemoteSettings, err=>{ if(!handleSyncDenied(err)) setSyncStatus("error", "설정 읽기 실패: " + err.message); });
 }
 
 /* ---------------- 클라우드 → 이 기기 ---------------- */
@@ -4085,7 +4122,7 @@ function pushJobToCloud(j){
   const json = stableJson(j);
   sync.pushed.jobs.set(j.id, json);
   sync.db.ref(basePath() + "/jobs/" + j.id).set(canonical(j))
-    .catch(err=>{ sync.pushed.jobs.delete(j.id); setSyncStatus("error", "접수 저장 실패: " + err.message); });
+    .catch(err=>{ sync.pushed.jobs.delete(j.id); if(!handleSyncDenied(err)) setSyncStatus("error", "접수 저장 실패: " + err.message); });
 }
 function syncPush(){
   if(!sync.db || !sync.canWrite) return;
@@ -4099,20 +4136,20 @@ function syncPush(){
     if(!job) return;
     pushed = true;
     jobsRef.child(id).set(canonical(job))
-      .catch(err=>{ sync.pushed.jobs.delete(id); setSyncStatus("error", "접수 저장 실패: " + err.message); });
+      .catch(err=>{ sync.pushed.jobs.delete(id); if(!handleSyncDenied(err)) setSyncStatus("error", "접수 저장 실패: " + err.message); });
   });
   Array.from(sync.pushed.jobs.keys()).forEach(id=>{
     if(cur.has(id)) return;
     sync.pushed.jobs.delete(id);
     pushed = true;
-    jobsRef.child(id).remove().catch(err=>setSyncStatus("error", "접수 삭제 실패: " + err.message));
+    jobsRef.child(id).remove().catch(err=>{ if(!handleSyncDenied(err)) setSyncStatus("error", "접수 삭제 실패: " + err.message); });
   });
   const sJson = stableJson(state.settings);
   if(sync.initialSettings && sync.pushed.settings !== sJson){
     sync.pushed.settings = sJson;
     pushed = true;
     sync.db.ref(basePath() + "/settings").set(canonical(state.settings))
-      .catch(err=>{ sync.pushed.settings = ""; setSyncStatus("error", "설정 저장 실패: " + err.message); });
+      .catch(err=>{ sync.pushed.settings = ""; if(!handleSyncDenied(err)) setSyncStatus("error", "설정 저장 실패: " + err.message); });
   }
   if(pushed) sync.cloudEmpty = false;
   updateSyncBadge();
@@ -7481,6 +7518,28 @@ function pinCardHTML(){
       </div>
     </div>`;
 }
+function accountCardHTML(){
+  if(!firebaseAuthAvailable() || !(sync.config && sync.config.databaseURL)) return "";
+  const u = authState.user;
+  const email = (u && (u.email || u.uid)) || "";
+  const nm = shopNameOf(state.settings) + (IS_MAIN_SHOP ? "" : " (" + URL_SHOP_KEY + ")");
+  const badge = u ? `<span class="auth-badge">로그인됨</span>` : (authState.legacy ? `<span class="auth-badge off">임시 연결</span>` : `<span class="auth-badge off">로그아웃</span>`);
+  const stateHtml = u
+    ? `<b>${esc(email)}</b> 계정으로 로그인되어 있습니다.<br>매장 <b>${esc(nm)}</b> 접근 권한이 확인되었습니다.`
+    : authState.legacy
+      ? `아직 로그인하지 않았습니다. 지금은 <b>보안 잠금 전 임시 연결</b>로 동작 중입니다.`
+      : `로그인 정보가 없습니다.`;
+  return `
+    <div class="card" id="accountCard">
+      <h3>👤 매장 계정 ${badge}</h3>
+      <p class="desc">매장 데이터는 승인된 계정으로 로그인한 기기만 읽고 쓸 수 있습니다. 태블릿·폰은 한 번 로그인하면 계속 유지됩니다.</p>
+      <div class="sync-state" id="accountState" style="margin:0 0 13px">${stateHtml}</div>
+      <div class="dz-btns">
+        ${u ? `<button class="btn danger" data-act="auth-logout">🚪 로그아웃</button>`
+            : `<button class="btn primary" data-act="auth-open">🔑 로그인</button>`}
+      </div>
+    </div>`;
+}
 /* ================= 📋 매장 맞춤 메뉴판 ================= */
 let menuEdit = null;
 function menuStats(menu){
@@ -7732,6 +7791,7 @@ function settingsViewHTML(){
 
       <div>
         ${syncCardHTML()}
+        ${accountCardHTML()}
         ${nbSettingsCardHTML()}
         ${pinCardHTML()}
         <div class="card">
@@ -7827,6 +7887,345 @@ function bindSettings(){
       setAlarmSound(inp.value, true);
     });
   });
+}
+
+/* =====================================================================
+   매장 계정 로그인 (Firebase Auth · 이메일/비밀번호)
+   ---------------------------------------------------------------------
+   · DB 규칙은 members/{uid}/shops/{shopId} === true 인 계정만
+     shops/{shopId} 를 읽고 쓸 수 있게 잠겨 있습니다.
+   · 로그인 세션은 LOCAL 유지 — 태블릿은 최초 1회만 로그인하면 계속 유지됩니다.
+   · 전환기(규칙이 아직 열려 있을 때)에는 로그인 없이도 기존처럼 동작하고
+     상단 배너로 로그인을 안내합니다. 규칙이 잠기면 로그인 화면이 뜹니다.
+   ===================================================================== */
+const authState = {
+  auth: null, user: null, ready: false, busy: false,
+  legacy: false, member: false, gateMode: "", lastEmail: ""
+};
+const authFlow = { seq: 0, connectedKey: "" };
+
+function firebaseAuthAvailable(){
+  return typeof firebase !== "undefined" && typeof firebase.auth === "function";
+}
+function isPermissionError(err){
+  const m = (err && (err.message || err.code)) ? String(err.message || err.code) : String(err || "");
+  return /permission[_\s]?denied/i.test(m);
+}
+function authShopTitle(){ return shopNameOf(state.settings); }
+
+function startSyncFlow(){
+  return ensureFirebaseSDK()
+    .then(()=>{
+      if(firebaseAuthAvailable() && sync.config && sync.config.databaseURL){
+        return startAuthFlow();
+      }
+      /* 로컬 모드·테스트 스텁 등 Auth SDK 가 없는 환경 — 예전처럼 바로 연결 */
+      if(pinActive() && !unlocked) showLockScreen();
+      return connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
+    })
+    .catch(err=>{
+      /* SDK 로드 실패 — 예전 connectSync 와 같은 오류 상태로 */
+      setSyncStatus("error", (err && err.message) ? err.message : String(err));
+      if(pinActive() && !unlocked) showLockScreen();
+    });
+}
+
+async function startAuthFlow(){
+  try{
+    const app = await ensureFirebaseApp();
+    sync.db = firebase.database(app);
+    const auth = firebase.auth(app);
+    authState.auth = auth;
+    try{ await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){ console.warn("로그인 유지 설정", e); }
+    auth.onAuthStateChanged(user=>{ handleAuthState(user).catch(err=>console.warn("로그인 상태 처리", err)); });
+  }catch(err){
+    console.warn("Firebase Auth 초기화", err);
+    if(pinActive() && !unlocked) showLockScreen();
+    connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
+  }
+}
+
+function detachSync(){
+  try{
+    if(sync.db){
+      sync.db.ref(".info/connected").off();
+      sync.db.ref(basePath() + "/jobs").off();
+      sync.db.ref(basePath() + "/settings").off();
+    }
+  }catch(e){}
+  sync.canWrite = false;
+  sync.connected = false;
+  sync.initialJobs = false;
+  sync.initialSettings = false;
+  sync.pushed = { jobs:new Map(), settings:"" };
+  authFlow.connectedKey = "";
+  if(sync.status !== "off") setSyncStatus("off");
+}
+
+/* 규칙에 막혔을 때(권한 없음) — 비로그인 상태면 로그인 화면으로 전환 */
+function handleSyncDenied(err){
+  if(!isPermissionError(err)) return false;
+  if(!authState.user){
+    hideLegacyBanner();
+    detachSync();
+    showAuthGate("login");
+    return true;
+  }
+  return false;
+}
+
+async function handleAuthState(user){
+  authState.ready = true;
+  authState.busy = false;
+  const seq = ++authFlow.seq;
+  authState.user = user || null;
+
+  if(user){
+    const connKey = user.uid + "|" + sanitizeKey(sync.shopKey);
+    if(authFlow.connectedKey === connKey && (sync.status === "online" || sync.status === "connecting" || sync.status === "offline")) return;
+    if(authState.legacy){ hideLegacyBanner(); detachSync(); }
+    authFlow.connectedKey = "";
+    showAuthGate("checking");
+    try{
+      const app = await ensureFirebaseApp();
+      sync.db = firebase.database(app);
+      const shopKey = sanitizeKey(sync.shopKey);
+      const snap = await withTimeout(sync.db.ref("members/" + user.uid + "/shops").once("value"), 9000, "권한 확인");
+      if(seq !== authFlow.seq) return;
+      const shops = (snap.val() && typeof snap.val() === "object") ? snap.val() : {};
+      if(shops[shopKey] !== true){
+        authState.member = false;
+        showAuthGate("denied");
+        return;
+      }
+      authState.member = true;
+      hideAuthGate();
+      if(pinActive() && !unlocked) showLockScreen();
+      const res = await connectSync();
+      if(seq !== authFlow.seq) return;
+      if(res.ok){
+        authFlow.connectedKey = connKey;
+      }else if(isPermissionError(res.error)){
+        showAuthGate("denied");
+        return;
+      }
+      if(tab === "settings") render(); else updateSyncBadge();
+    }catch(err){
+      if(seq !== authFlow.seq) return;
+      if(isPermissionError(err)){
+        showAuthGate("denied");
+      }else{
+        /* 네트워크 문제 등 — 오프라인 캐시로 계속 사용할 수 있게 연결 시도 */
+        hideAuthGate();
+        if(pinActive() && !unlocked) showLockScreen();
+        connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
+      }
+    }
+    return;
+  }
+
+  /* 로그아웃(미로그인) 상태 */
+  authState.member = false;
+  authFlow.connectedKey = "";
+  detachSync();
+  await tryLegacyOrLogin(seq);
+}
+
+async function tryLegacyOrLogin(seq){
+  showAuthGate("checking");
+  try{
+    if(!sync.db){
+      const app = await ensureFirebaseApp();
+      sync.db = firebase.database(app);
+    }
+    await withTimeout(sync.db.ref(basePath() + "/jobs").limitToFirst(1).once("value"), 6000, "데이터베이스 응답");
+    if(seq !== authFlow.seq) return;
+    /* 규칙이 아직 열려 있음 → 전환기 임시 연결(매장 무중단) */
+    hideAuthGate();
+    showLegacyBanner();
+    if(pinActive() && !unlocked) showLockScreen();
+    const res = await connectSync();
+    if(seq !== authFlow.seq) return;
+    if(!res.ok && isPermissionError(res.error)){
+      hideLegacyBanner();
+      detachSync();
+      showAuthGate("login");
+    }
+  }catch(err){
+    if(seq !== authFlow.seq) return;
+    hideLegacyBanner();
+    showAuthGate("login", isPermissionError(err) ? "" : "인터넷 연결을 확인해 주세요");
+  }
+}
+
+function showLegacyBanner(){
+  authState.legacy = true;
+  let b = $("#authBanner");
+  if(!b){
+    b = document.createElement("div");
+    b.id = "authBanner";
+    b.className = "auth-banner";
+    b.setAttribute("role", "status");
+    b.innerHTML = `🔐 <span>보안 잠금 전 임시 연결 중입니다. 매장 계정으로 로그인해 주세요.</span><button type="button" data-act="auth-open">로그인</button>`;
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+}
+function hideLegacyBanner(){
+  const b = $("#authBanner");
+  if(b) b.remove();
+  authState.legacy = false;
+}
+
+function showAuthGate(mode, msg){
+  authState.gateMode = mode || "login";
+  let root = $("#authRoot");
+  if(!root){
+    root = document.createElement("div");
+    root.id = "authRoot";
+    root.className = "lock auth";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "매장 로그인");
+    document.body.appendChild(root);
+  }
+  const title = esc(authShopTitle());
+  if(authState.gateMode === "checking"){
+    root.innerHTML = `
+      <div class="lk-mark" aria-hidden="true">🧵</div>
+      <div class="auth-card">
+        <div class="auth-head">
+          <h2>${title}</h2>
+          <p>로그인 확인 중…</p>
+        </div>
+      </div>`;
+  }else if(authState.gateMode === "denied"){
+    const u = authState.user;
+    root.innerHTML = `
+      <div class="lk-mark" aria-hidden="true">🔒</div>
+      <div class="auth-card">
+        <div class="auth-head">
+          <h2>${title}</h2>
+          <p>이 계정에는 이 매장의 접근 권한이 없습니다</p>
+        </div>
+        <div class="auth-email">${esc((u && (u.email || u.uid)) || "")}</div>
+        <p class="auth-note">매장 담당자에게 이 계정의 권한 등록을 요청해 주세요. 권한이 등록된 계정으로 다시 로그인해 주세요.</p>
+        <p class="auth-msg">${esc(msg || "")}</p>
+        <div class="auth-foot" style="flex-direction:column;align-items:stretch;margin-top:4px">
+          <button type="button" class="auth-btn ghost" data-act="auth-logout">다른 계정으로 로그인</button>
+        </div>
+      </div>`;
+  }else{
+    const email = authState.lastEmail || "";
+    root.innerHTML = `
+      <div class="lk-mark" aria-hidden="true">🧵</div>
+      <div class="auth-card">
+        <div class="auth-head">
+          <h2>${title}</h2>
+          <p>매장 관리자 로그인${IS_MAIN_SHOP ? "" : " · " + esc(URL_SHOP_KEY)}</p>
+        </div>
+        <form id="authForm" novalidate autocomplete="on">
+          <div class="field">
+            <label for="authEmail">이메일</label>
+            <input class="input" id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="example@gmail.com" spellcheck="false" autocapitalize="off" value="${esc(email)}">
+          </div>
+          <div class="field">
+            <label for="authPass">비밀번호</label>
+            <input class="input" id="authPass" type="password" autocomplete="current-password" placeholder="비밀번호">
+          </div>
+          <button type="submit" class="auth-btn" id="authSubmit">로그인</button>
+        </form>
+        <p class="auth-msg" id="authMsg">${esc(msg || "")}</p>
+        <p class="auth-note">이 기기에서는 <b>한 번만 로그인</b>하면 계속 유지됩니다. 비밀번호를 잊으셨다면 아래 <b>비밀번호 재설정 메일</b>을 눌러 주세요.</p>
+        <div class="auth-foot">
+          <span style="font-size:11px;color:#9a9080">승인된 매장 계정 전용</span>
+          <button type="button" class="auth-link" data-act="auth-reset">비밀번호 재설정 메일</button>
+        </div>
+      </div>`;
+    const form = $("#authForm");
+    if(form) form.addEventListener("submit", e=>{ e.preventDefault(); authLogin(); });
+  }
+  document.body.style.overflow = "hidden";
+  $$(".app-header, main, .fab").forEach(el=>{ try{ el.inert = true; el.setAttribute("aria-hidden","true"); }catch(e){} });
+  if(authState.gateMode === "login"){
+    setTimeout(()=>{
+      const e = $("#authEmail");
+      if(e && !e.value){ try{ e.focus(); }catch(err){} }
+      else { const p = $("#authPass"); if(p){ try{ p.focus(); }catch(err){} } }
+    }, 60);
+  }
+}
+
+function hideAuthGate(){
+  const el = $("#authRoot");
+  if(el) el.remove();
+  authState.gateMode = "";
+  $$(".app-header, main, .fab").forEach(el=>{ try{ el.inert = false; el.removeAttribute("aria-hidden"); }catch(e){} });
+  if(!$$("#modalRoot .overlay").length && !$("#lockRoot")) document.body.style.overflow = "";
+}
+
+function authSetMsg(text){
+  const m = $("#authMsg");
+  if(m) m.textContent = text || "";
+}
+function authSetBusy(busy){
+  const b = $("#authSubmit");
+  if(b){ b.disabled = !!busy; b.textContent = busy ? "로그인 중…" : "로그인"; }
+}
+function authErrorMessage(err){
+  const code = String((err && err.code) || "");
+  if(code.indexOf("invalid-email") >= 0) return "이메일 형식이 올바르지 않습니다";
+  if(code.indexOf("user-not-found") >= 0 || code.indexOf("wrong-password") >= 0 || code.indexOf("invalid-credential") >= 0 || code.indexOf("invalid-login-credentials") >= 0) return "이메일 또는 비밀번호가 맞지 않습니다";
+  if(code.indexOf("too-many-requests") >= 0) return "로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요";
+  if(code.indexOf("user-disabled") >= 0) return "사용이 중지된 계정입니다. 매장 담당자에게 문의해 주세요";
+  if(code.indexOf("network-request-failed") >= 0) return "인터넷 연결을 확인해 주세요";
+  if(code.indexOf("missing-password") >= 0) return "비밀번호를 입력해 주세요";
+  return (err && err.message) ? err.message : "로그인하지 못했습니다. 다시 시도해 주세요";
+}
+async function authLogin(){
+  if(authState.busy) return;
+  const emailEl = $("#authEmail"), passEl = $("#authPass");
+  const email = (emailEl && emailEl.value ? emailEl.value : "").trim();
+  const pass = (passEl && passEl.value) ? passEl.value : "";
+  if(!email){ authSetMsg("이메일을 입력해 주세요"); if(emailEl) emailEl.focus(); return; }
+  if(!pass){ authSetMsg("비밀번호를 입력해 주세요"); if(passEl) passEl.focus(); return; }
+  if(!authState.auth){ authSetMsg("로그인 기능을 준비하지 못했습니다. 잠시 후 새로고침해 주세요"); return; }
+  authState.busy = true;
+  authState.lastEmail = email;
+  authSetMsg("");
+  authSetBusy(true);
+  try{
+    await authState.auth.signInWithEmailAndPassword(email, pass);
+    /* 성공하면 onAuthStateChanged → handleAuthState 가 이어서 처리합니다. */
+  }catch(err){
+    authState.busy = false;
+    authSetBusy(false);
+    authSetMsg(authErrorMessage(err));
+  }
+}
+async function authLogout(){
+  if(!authState.auth) return;
+  if(!confirm("이 기기에서 로그아웃할까요?\n다시 사용하려면 이메일·비밀번호로 로그인해야 합니다.")) return;
+  try{ await authState.auth.signOut(); }catch(err){ console.warn("로그아웃", err); }
+  authState.user = null;
+  authState.member = false;
+  authFlow.connectedKey = "";
+  detachSync();
+  hideLegacyBanner();
+  showAuthGate("login");
+  if(tab === "settings") render();
+}
+async function authSendReset(){
+  const emailEl = $("#authEmail");
+  const email = ((emailEl && emailEl.value) || authState.lastEmail || "").trim();
+  if(!email){ authSetMsg("먼저 이메일을 입력해 주세요"); if(emailEl) emailEl.focus(); return; }
+  if(!authState.auth){ authSetMsg("로그인 기능을 준비하지 못했습니다"); return; }
+  try{
+    await authState.auth.sendPasswordResetEmail(email);
+    authSetMsg("");
+    toast("비밀번호 재설정 메일을 보냈습니다. 받은편지함을 확인해 주세요", "ok");
+  }catch(err){
+    authSetMsg(authErrorMessage(err));
+  }
 }
 
 /* ================= 동기화 · PIN 동작 ================= */
@@ -8730,6 +9129,10 @@ document.addEventListener("click", async e=>{
     case "pin-save": pinSave(); break;
     case "pin-off": pinOff(); break;
     case "pin-lock": pinLockNow(); break;
+    case "auth-login": authLogin(); break;
+    case "auth-logout": authLogout(); break;
+    case "auth-reset": authSendReset(); break;
+    case "auth-open": showAuthGate("login"); break;
     case "nb-print": {
       e.stopPropagation();
       nbPrintJob(actEl.dataset.id ? getJob(actEl.dataset.id) : nbPreviewJob());
@@ -9278,9 +9681,10 @@ nbLoadPrefs();
 render();
 applyShopManifest();
 startUrgentWatch();
-if(pinActive() && !unlocked) showLockScreen();
 if(sync.config && sync.config.databaseURL){
-  connectSync().then(res=>{ if(!res.ok && tab==="settings") render(); });
+  startSyncFlow();
+}else{
+  if(pinActive() && !unlocked) showLockScreen();
 }
 setTimeout(nbPrefetch, 1800);
 </script>
